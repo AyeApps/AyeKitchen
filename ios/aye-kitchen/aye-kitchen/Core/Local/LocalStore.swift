@@ -41,6 +41,8 @@ final class LocalStore {
     private(set) var hasUnbackedChanges = false
 
     private var accountId: String?
+    /// Cuenta abierta (nula en previews y sin sesión). La usa `DraftStore` para guardar junto a esta cuenta.
+    var openAccountId: String? { accountId }
     private var saveTask: Task<Void, Never>?
     /// Avisa a `BackupService` que hubo un cambio (para el respaldo automático).
     var onChange: (() -> Void)?

@@ -32,6 +32,7 @@ enum LocalReset {
     static func eraseAllData(accountId: String) {
         LocalStore.shared.replaceAll(with: KitchenData.empty(deviceId: LocalStore.deviceId), backedUp: false)
         ReferenceStore.shared.deleteAllLocalFiles()
+        DraftStore.shared.discardAll()
         OnboardingFlags.resetBusinessSetup(accountId: accountId)
         OnboardingFlags.resetWelcome()
         FirstSteps.reset()
