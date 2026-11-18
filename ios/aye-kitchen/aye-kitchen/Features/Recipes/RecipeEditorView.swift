@@ -270,17 +270,26 @@ struct RecipeEditorView: View {
                 }
             }
         } else {
+            // El campo se queda fijo al centro; solo cambian las palabras a los lados (usuario, 2026-11-18).
             HStack(spacing: Spacing.sm) {
                 Text(yieldPrefixText)
                     .font(.body)
                     .foregroundStyle(.inkPrimary)
+                    .lineLimit(2)
+                    .multilineTextAlignment(.trailing)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+                    .contentTransition(.opacity)
 
                 yieldQuantityField
 
                 Text(yieldUnitWord)
                     .font(.body)
                     .foregroundStyle(.inkPrimary)
+                    .lineLimit(2)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentTransition(.opacity)
             }
+            .animation(Motion.animation(Motion.tap, reduceMotion: reduceMotion), value: model.yieldUnit)
         }
     }
 
