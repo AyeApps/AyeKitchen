@@ -53,8 +53,122 @@ public enum IngredientSuggestions {
     /// Sugerencia para un nombre escrito por la persona, o nulo si no se reconoce.
     /// Reglas en el spec K9 (`docs/agy/2026-11-18/K9-sugerencias-por-nombre.md`).
     public static func match(name: String) -> IngredientSuggestion? {
-        // K9: implementar.
-        nil
+        let rawKey = KitchenData.catalogGroupKey(name)
+        guard !rawKey.isEmpty else { return nil }
+
+        // Coincidencia exacta con la clave tal cual (gana sobre cualquier otra por regla 5)
+        if let exact = exactNameLookup[rawKey] {
+            return exact.suggestion
+        }
+
+        let variants = pluralVariants(for: rawKey)
+        var bestCandidate: Candidate?
+
+        for variant in variants {
+            for item in indexedTable {
+                let isMatch = (variant == item.key) || variant.hasPrefix(item.key + " ")
+                if isMatch {
+                    let candidate = Candidate(
+                        suggestion: item.suggestion,
+                        suggestionIndex: item.suggestionIndex,
+                        length: item.key.count,
+                        isExactRawMatch: false
+                    )
+                    if let best = bestCandidate {
+                        if candidate.isBetterThan(best) {
+                            bestCandidate = candidate
+                        }
+                    } else {
+                        bestCandidate = candidate
+                    }
+                }
+            }
+        }
+
+        return bestCandidate?.suggestion
+    }
+
+    // MARK: - Estructuras y funciones privadas para búsqueda (K9)
+
+    private struct IndexedName: Sendable {
+        let key: String
+        let suggestionIndex: Int
+        let suggestion: IngredientSuggestion
+    }
+
+    private struct Candidate {
+        let suggestion: IngredientSuggestion
+        let suggestionIndex: Int
+        let length: Int
+        let isExactRawMatch: Bool
+
+        func isBetterThan(_ other: Candidate) -> Bool {
+            if self.isExactRawMatch != other.isExactRawMatch {
+                return self.isExactRawMatch
+            }
+            if self.length != other.length {
+                return self.length > other.length
+            }
+            return self.suggestionIndex < other.suggestionIndex
+        }
+    }
+
+    private static let indexedTable: [IndexedName] = {
+        var list: [IndexedName] = []
+        for (index, suggestion) in all.enumerated() {
+            for name in suggestion.names {
+                let key = KitchenData.catalogGroupKey(name)
+                if !key.isEmpty {
+                    list.append(IndexedName(key: key, suggestionIndex: index, suggestion: suggestion))
+                }
+            }
+        }
+        return list
+    }()
+
+    private static let exactNameLookup: [String: (index: Int, suggestion: IngredientSuggestion)] = {
+        var map: [String: (index: Int, suggestion: IngredientSuggestion)] = [:]
+        for (index, suggestion) in all.enumerated() {
+            for name in suggestion.names {
+                let key = KitchenData.catalogGroupKey(name)
+                if !key.isEmpty && map[key] == nil {
+                    map[key] = (index: index, suggestion: suggestion)
+                }
+            }
+        }
+        return map
+    }()
+
+    private static func pluralVariants(for key: String) -> [String] {
+        let words = key.components(separatedBy: " ").filter { !$0.isEmpty }
+        guard !words.isEmpty else { return [] }
+
+        let v1 = key
+
+        let v2Words = words.map { word -> String in
+            if word.count >= 4 && word.hasSuffix("s") {
+                return String(word.dropLast())
+            }
+            return word
+        }
+        let v2 = v2Words.joined(separator: " ")
+
+        let v3Words = words.map { word -> String in
+            if word.count >= 5 && word.hasSuffix("es") {
+                return String(word.dropLast(2))
+            }
+            return word
+        }
+        let v3 = v3Words.joined(separator: " ")
+
+        var variants = [v1]
+        if v2 != v1 {
+            variants.append(v2)
+        }
+        if v3 != v1 && v3 != v2 {
+            variants.append(v3)
+        }
+        return variants
     }
 
     private typealias C = SuggestedConversion
