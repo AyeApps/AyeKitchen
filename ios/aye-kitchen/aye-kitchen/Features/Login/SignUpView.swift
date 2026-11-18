@@ -71,7 +71,7 @@ struct SignUpView: View {
                 .padding(.top, Spacing.lg)
                 .padding(.bottom, Spacing.xxl)
             }
-            .scrollDismissesKeyboard(.interactively)
+            .keyboardDismissable()
             .background(.canvasBackground)
             .navigationTitle("Crear cuenta")
             .navigationBarTitleDisplayMode(.inline)

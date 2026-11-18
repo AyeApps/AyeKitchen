@@ -34,7 +34,7 @@ struct CatalogFilterSheet: View {
                 groupSection
                 priceSection
             }
-            .scrollDismissesKeyboard(.interactively)
+            .keyboardDismissable()
             .navigationTitle("Filtrar y ordenar")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

@@ -78,7 +78,7 @@ struct CustomUnitFormView: View {
                 }
                 .padding(Spacing.xl)
             }
-            .scrollDismissesKeyboard(.interactively)
+            .keyboardDismissable()
             .background(.canvasBackground)
             .navigationTitle(isEditing ? "Editar unidad" : "Nueva unidad")
             .navigationBarTitleDisplayMode(.inline)

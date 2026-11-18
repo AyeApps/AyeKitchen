@@ -100,6 +100,7 @@ struct CostVersionNameSheet: View {
                 }
                 .padding(Spacing.xl)
             }
+            .keyboardDismissable()
             .background(.canvasBackground)
             .navigationTitle(mode.title)
             .navigationBarTitleDisplayMode(.inline)

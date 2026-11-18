@@ -64,7 +64,7 @@ struct AddExtraCostSheet: View {
                 }
                 .padding(Spacing.xl)
             }
-            .scrollDismissesKeyboard(.interactively)
+            .keyboardDismissable()
             .background(.canvasBackground)
             .navigationTitle("Costo fijo")
             .navigationBarTitleDisplayMode(.inline)

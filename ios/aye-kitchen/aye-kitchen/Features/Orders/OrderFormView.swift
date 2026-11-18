@@ -71,7 +71,7 @@ struct OrderFormView: View {
                 }
                 .padding(Spacing.xl)
             }
-            .scrollDismissesKeyboard(.interactively)
+            .keyboardDismissable()
             .background(.canvasBackground)
             .navigationTitle(model.isEditing ? "Editar pedido" : "Nuevo pedido")
             .navigationBarTitleDisplayMode(.inline)

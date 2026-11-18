@@ -138,7 +138,7 @@ struct RecipeEditorView: View {
             }
             .padding(Spacing.xl)
         }
-        .scrollDismissesKeyboard(.interactively)
+        .keyboardDismissable()
     }
 
     // MARK: - Secciones

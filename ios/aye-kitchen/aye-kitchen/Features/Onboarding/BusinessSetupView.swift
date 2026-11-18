@@ -45,7 +45,7 @@ struct BusinessSetupView: View {
             .padding(.top, Spacing.xxl)
             .padding(.bottom, Spacing.xxl)
         }
-        .scrollDismissesKeyboard(.interactively)
+        .keyboardDismissable()
         .background(.canvasBackground)
     }
 

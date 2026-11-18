@@ -88,7 +88,7 @@ struct RecordPaymentSheet: View {
                 }
                 .padding(Spacing.xl)
             }
-            .scrollDismissesKeyboard(.interactively)
+            .keyboardDismissable()
             .background(.canvasBackground)
             .navigationTitle("Registrar pago")
             .navigationBarTitleDisplayMode(.inline)

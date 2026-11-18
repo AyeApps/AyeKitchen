@@ -88,7 +88,7 @@ struct CustomerFormView: View {
                 }
                 .padding(Spacing.xl)
             }
-            .scrollDismissesKeyboard(.interactively)
+            .keyboardDismissable()
             .background(.canvasBackground)
             .navigationTitle(isEditing ? "Editar cliente" : "Nuevo cliente")
             .navigationBarTitleDisplayMode(.inline)

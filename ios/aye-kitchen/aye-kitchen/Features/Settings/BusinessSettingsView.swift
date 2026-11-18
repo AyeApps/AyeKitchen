@@ -67,7 +67,7 @@ struct BusinessSettingsView: View {
             .padding(.horizontal, Spacing.xl)
             .padding(.vertical, Spacing.lg)
         }
-        .scrollDismissesKeyboard(.interactively)
+        .keyboardDismissable()
         .background(.canvasBackground)
         .navigationTitle("Tu negocio")
         .navigationBarTitleDisplayMode(.inline)

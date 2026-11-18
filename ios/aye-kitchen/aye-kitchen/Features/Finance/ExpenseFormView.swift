@@ -101,7 +101,7 @@ struct ExpenseFormView: View {
                 }
                 .padding(Spacing.xl)
             }
-            .scrollDismissesKeyboard(.interactively)
+            .keyboardDismissable()
             .background(.canvasBackground)
             .navigationTitle(isEditing ? "Editar gasto" : "Nuevo gasto")
             .navigationBarTitleDisplayMode(.inline)

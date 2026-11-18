@@ -132,6 +132,7 @@ struct SalePriceSheet: View {
                 }
                 .padding(Spacing.xl)
             }
+            .keyboardDismissable()
             .background(.canvasBackground)
             .navigationTitle("Tu precio")
             .navigationBarTitleDisplayMode(.inline)

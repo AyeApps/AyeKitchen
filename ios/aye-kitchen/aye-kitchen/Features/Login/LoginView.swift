@@ -38,7 +38,7 @@ struct LoginView: View {
             .padding(.top, 48)
             .padding(.bottom, Spacing.xxl)
         }
-        .scrollDismissesKeyboard(.interactively)
+        .keyboardDismissable()
         .background(.canvasBackground)
         .sheet(isPresented: $showingSignUp) {
             SignUpView(initialEmail: email)

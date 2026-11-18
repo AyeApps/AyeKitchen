@@ -332,6 +332,7 @@ struct RecordPriceSheet: View {
                 .padding(.top, Spacing.lg)
                 .padding(.bottom, Spacing.xxl)
             }
+            .keyboardDismissable()
             .background(.canvasBackground)
             .navigationTitle("Registrar precio")
             .navigationBarTitleDisplayMode(.inline)

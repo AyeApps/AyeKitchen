@@ -295,6 +295,7 @@ struct BrandFormView: View {
                 .padding(.top, Spacing.lg)
                 .padding(.bottom, Spacing.xxl)
             }
+            .keyboardDismissable()
             .background(.canvasBackground)
             .navigationTitle(model.mode.title)
             .navigationBarTitleDisplayMode(.inline)
