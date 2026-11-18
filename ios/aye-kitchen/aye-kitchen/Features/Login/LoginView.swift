@@ -24,7 +24,7 @@ struct LoginView: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 32) {
+            VStack(spacing: 24) {
                 header
                 form
                 separator
@@ -35,9 +35,10 @@ struct LoginView: View {
                     .multilineTextAlignment(.center)
             }
             .padding(.horizontal, Spacing.xxl)
-            .padding(.top, 48)
+            .padding(.top, 24)
             .padding(.bottom, Spacing.xxl)
         }
+        .scrollBounceBehavior(.basedOnSize)
         .keyboardDismissable()
         .background(.canvasBackground)
         .sheet(isPresented: $showingSignUp) {
