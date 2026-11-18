@@ -581,6 +581,14 @@ struct IngredientFormView: View {
                     TipView(IngredientConversionsTip())
                         .tipBackground(.surfaceCard)
 
+                    // Que no parezca un ejemplo: estos valores ya están puestos y se guardan (usuario, 2026-11-18).
+                    if let autofillName = autofilledConversionsName {
+                        Label("Autorrellenado para \(autofillName). Son medidas comunes; cámbialas si las tuyas son distintas.", systemImage: "wand.and.stars")
+                            .font(.footnote)
+                            .foregroundStyle(.inkMuted)
+                            .transition(.opacity)
+                    }
+
                     if model.conversions.isEmpty {
                         Text("Aún no agregas equivalencias.")
                             .font(.subheadline)
@@ -691,6 +699,13 @@ struct IngredientFormView: View {
     }
 
     // MARK: - Subvistas
+
+    /// Nombre del ingrediente (como lo escribió la persona) si alguna equivalencia sigue autorrellenada; nulo si no.
+    private var autofilledConversionsName: String? {
+        guard model.conversions.contains(where: { model.isConversionSuggested($0) }) else { return nil }
+        let trimmed = model.name.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? "este ingrediente" : trimmed
+    }
 
     private var nameField: some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
@@ -933,7 +948,7 @@ struct IngredientFormView: View {
                 }
 
                 if isSuggested {
-                    Text("Sugerida")
+                    Text("Autorrellenado")
                         .font(.caption)
                         .foregroundStyle(.inkMuted)
                         .transition(.opacity)
@@ -970,7 +985,7 @@ struct IngredientFormView: View {
                 }
 
                 if isSuggested {
-                    Text("Sugerida")
+                    Text("Autorrellenado")
                         .font(.caption)
                         .foregroundStyle(.inkMuted)
                         .transition(.opacity)
