@@ -36,6 +36,7 @@ struct FormConversion: Identifiable, Hashable, Sendable {
     var name: String = ""
     var baseUnit: BaseUnit = .g
     let originalBaseUnit: BaseUnit?
+    let originalName: String?
     var group: String = ""
     var notes: String = ""
     var conversions: [FormConversion] = []
@@ -49,6 +50,12 @@ struct FormConversion: Identifiable, Hashable, Sendable {
     var isPackageQuantityInvalid: Bool = false
     var isPriceInvalid: Bool = false
     var hasSavedIngredientWithoutPrice: Bool = false
+
+    // Estado para llenado automático (solo en memoria, no se guarda)
+    var appliedSuggestion: IngredientSuggestion? = nil
+    var autoAppliedGroup: String? = nil
+    var hasManuallyChangedBaseUnit: Bool = false
+    var autoAppliedConversions: [String: String] = [:]
 
     func resolveConversionQuantityInBase(for conversion: FormConversion) -> String? {
         if let originalBaseUnit,
@@ -85,13 +92,18 @@ struct FormConversion: Identifiable, Hashable, Sendable {
             self.name = initialName
             self.baseUnit = .g
             self.originalBaseUnit = nil
+            self.originalName = nil
             self.selectedSupplier = .none
             self.packageSize = PackageSizeInput(store: store, baseUnit: .g, conversions: [], quantityText: "")
+            if !initialName.isEmpty {
+                applySuggestionIfNeeded()
+            }
         case .edit(let ingredientId):
             if let ingredient = store.data.ingredients.first(where: { $0.id == ingredientId && $0.isActive }) {
                 self.name = ingredient.name
                 self.baseUnit = ingredient.baseUnit
                 self.originalBaseUnit = ingredient.baseUnit
+                self.originalName = ingredient.name
                 self.group = ingredient.group ?? ""
                 self.notes = ingredient.notes ?? ""
                 let index = store.data.costingIndex()
@@ -116,9 +128,121 @@ struct FormConversion: Identifiable, Hashable, Sendable {
                 self.packageSize = PackageSizeInput(store: store, baseUnit: ingredient.baseUnit, conversions: currentConvs)
             } else {
                 self.originalBaseUnit = nil
+                self.originalName = nil
                 self.packageSize = PackageSizeInput(store: store, baseUnit: .g, conversions: [])
             }
         }
+    }
+
+    /// Sugerencia automática por nombre en modo crear.
+    func applySuggestionIfNeeded() {
+        guard isCreateMode else { return }
+        guard let suggestion = IngredientSuggestions.match(name: name) else { return }
+        guard suggestion != appliedSuggestion else { return }
+
+        // Grupo: si group está vacío o es igual al que se puso solo antes, ponlo con catalogGroupTitle(for: sugerencia.group)
+        let trimmedGroup = group.trimmingCharacters(in: .whitespacesAndNewlines)
+        if trimmedGroup.isEmpty || group == autoAppliedGroup {
+            let title = store.data.catalogGroupTitle(for: suggestion.group)
+            self.group = title
+            self.autoAppliedGroup = title
+        }
+
+        // Cómo se mide: si la sugerencia trae baseUnit y la persona no ha tocado el selector, llama onBaseUnitChanged(to:)
+        if let suggestedBase = suggestion.baseUnit,
+           !hasManuallyChangedBaseUnit,
+           suggestedBase != baseUnit {
+            onBaseUnitChanged(to: suggestedBase)
+        }
+
+        // Equivalencias: primero quita las que se pusieron solas antes y cuyo quantityText sigue igual al texto con que se pusieron
+        conversions.removeAll { conv in
+            if let initialText = autoAppliedConversions[conv.unitId], conv.quantityText == initialText {
+                return true
+            }
+            return false
+        }
+        autoAppliedConversions.removeAll()
+
+        // Luego, por cada SuggestedConversion: busca la unidad por unitId en store.data.availableKitchenUnits();
+        // si no existe, si su base es igual a la del ingrediente o si ya hay una fila con ese unitId, sáltala.
+        // Si no, agrega la fila igual que addConversion(for:) pero con quantityText = Quantity.format(shownAmount), y recuérdala como puesta sola.
+        let availableUnits = store.data.availableKitchenUnits()
+        var existingUnitIds = Set(conversions.map(\.unitId))
+
+        for suggested in suggestion.conversions {
+            guard let unit = availableUnits.first(where: { $0.id == suggested.unitId }) else { continue }
+            guard unit.baseUnit != baseUnit else { continue }
+            guard !existingUnitIds.contains(unit.id) else { continue }
+
+            let formattedText = Quantity.format(suggested.shownAmount)
+            conversions.append(
+                FormConversion(
+                    id: unit.id,
+                    unitId: unit.id,
+                    unitName: unit.name,
+                    unitAbbreviation: unit.abbreviation,
+                    quantityText: formattedText,
+                    isInvalid: false,
+                    originalQuantityInBase: nil,
+                    originalShownText: nil
+                )
+            )
+            existingUnitIds.insert(unit.id)
+            autoAppliedConversions[unit.id] = formattedText
+        }
+
+        packageSize.updateConversions(currentConversions)
+        appliedSuggestion = suggestion
+    }
+
+    /// Equivalencias comunes aplicables en modo editar.
+    var applicableCommonConversions: [SuggestedConversion] {
+        guard case .edit = mode, let savedName = originalName else { return [] }
+        guard let suggestion = IngredientSuggestions.match(name: savedName) else { return [] }
+        guard suggestion.baseUnit == nil || suggestion.baseUnit == baseUnit else { return [] }
+
+        let availableUnits = store.data.availableKitchenUnits()
+        let existingUnitIds = Set(conversions.map(\.unitId))
+
+        return suggestion.conversions.filter { suggested in
+            guard let unit = availableUnits.first(where: { $0.id == suggested.unitId }) else { return false }
+            guard unit.baseUnit != baseUnit else { return false }
+            guard !existingUnitIds.contains(suggested.unitId) else { return false }
+            return true
+        }
+    }
+
+    /// Agrega a mano las equivalencias comunes en modo editar.
+    func addCommonConversions() {
+        let toAdd = applicableCommonConversions
+        guard !toAdd.isEmpty else { return }
+
+        let availableUnits = store.data.availableKitchenUnits()
+        for suggested in toAdd {
+            guard let unit = availableUnits.first(where: { $0.id == suggested.unitId }) else { continue }
+            let formattedText = Quantity.format(suggested.shownAmount)
+            conversions.append(
+                FormConversion(
+                    id: unit.id,
+                    unitId: unit.id,
+                    unitName: unit.name,
+                    unitAbbreviation: unit.abbreviation,
+                    quantityText: formattedText,
+                    isInvalid: false,
+                    originalQuantityInBase: nil,
+                    originalShownText: nil
+                )
+            )
+            autoAppliedConversions[unit.id] = formattedText
+        }
+        packageSize.updateConversions(currentConversions)
+    }
+
+    /// Verdadero si la equivalencia se puso sola (o por comunes) y su texto no ha cambiado.
+    func isConversionSuggested(_ conversion: FormConversion) -> Bool {
+        guard let initialText = autoAppliedConversions[conversion.unitId] else { return false }
+        return conversion.quantityText == initialText
     }
 
     /// Solo unidades con baseUnit distinta a la del ingrediente y que aún no estén agregadas.
@@ -369,6 +493,7 @@ struct FormConversion: Identifiable, Hashable, Sendable {
 struct IngredientFormView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var model: IngredientFormModel
     var onSave: ((Ingredient) -> Void)?
 
@@ -390,12 +515,7 @@ struct IngredientFormView: View {
         NavigationStack {
             List {
                 Section {
-                    KitchenTextField(label: "Nombre", text: $model.name)
-                        .listRowInsets(EdgeInsets(top: Spacing.xs, leading: Spacing.lg, bottom: Spacing.xs, trailing: Spacing.lg))
-                        .listRowBackground(Color.clear)
-                        .listRowSeparator(.hidden)
-
-                    buyingUnitField
+                    nameField
                         .listRowInsets(EdgeInsets(top: Spacing.xs, leading: Spacing.lg, bottom: Spacing.xs, trailing: Spacing.lg))
                         .listRowBackground(Color.clear)
                         .listRowSeparator(.hidden)
@@ -409,6 +529,13 @@ struct IngredientFormView: View {
                         .listRowInsets(EdgeInsets(top: Spacing.xs, leading: Spacing.lg, bottom: Spacing.xs, trailing: Spacing.lg))
                         .listRowBackground(Color.clear)
                         .listRowSeparator(.hidden)
+
+                    if !model.isCreateMode {
+                        buyingUnitField
+                            .listRowInsets(EdgeInsets(top: Spacing.xs, leading: Spacing.lg, bottom: Spacing.xs, trailing: Spacing.lg))
+                            .listRowBackground(Color.clear)
+                            .listRowSeparator(.hidden)
+                    }
                 }
 
                 if model.isCreateMode {
@@ -419,6 +546,11 @@ struct IngredientFormView: View {
                             .listRowSeparator(.hidden)
 
                         storePickerField
+                            .listRowInsets(EdgeInsets(top: Spacing.xs, leading: Spacing.lg, bottom: Spacing.xs, trailing: Spacing.lg))
+                            .listRowBackground(Color.clear)
+                            .listRowSeparator(.hidden)
+
+                        buyingUnitField
                             .listRowInsets(EdgeInsets(top: Spacing.xs, leading: Spacing.lg, bottom: Spacing.xs, trailing: Spacing.lg))
                             .listRowBackground(Color.clear)
                             .listRowSeparator(.hidden)
@@ -441,7 +573,7 @@ struct IngredientFormView: View {
                     } header: {
                         Text("Primera marca")
                     } footer: {
-                        Text("Opcional. El ingrediente es general, como harina de trigo; aquí va la marca que compras, dónde y a cuánto. Puedes agregar más marcas después.")
+                        Text("El ingrediente es general, como harina de trigo; aquí va la marca que compras, dónde y a cuánto. La marca, la tienda, el paquete y el precio son opcionales; puedes agregar más marcas después.")
                     }
                 }
 
@@ -458,12 +590,25 @@ struct IngredientFormView: View {
                             conversionRow(for: $conversion)
                                 .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                                     Button(role: .destructive) {
-                                        model.removeConversion(id: conversion.id)
+                                        withAnimation(Motion.animation(Motion.content, reduceMotion: reduceMotion)) {
+                                            model.removeConversion(id: conversion.id)
+                                        }
                                     } label: {
                                         Label("Quitar", systemImage: "trash")
                                     }
                                 }
                         }
+                    }
+
+                    if !model.applicableCommonConversions.isEmpty {
+                        Button {
+                            withAnimation(Motion.animation(Motion.content, reduceMotion: reduceMotion)) {
+                                model.addCommonConversions()
+                            }
+                        } label: {
+                            Text("Agregar equivalencias comunes (\(model.applicableCommonConversions.count))")
+                        }
+                        .buttonStyle(.kitchenSecondary)
                     }
 
                     Button {
@@ -498,6 +643,7 @@ struct IngredientFormView: View {
                         }
                         if let saved = model.save(onIngredientCreated: onSave) {
                             onSave?(saved)
+                            Haptics.success()
                             dismiss()
                         }
                     }
@@ -523,7 +669,9 @@ struct IngredientFormView: View {
             }
             .sheet(isPresented: $showingUnitPicker) {
                 UnitPickerSheet(units: model.availableUnits) { unit in
-                    model.addConversion(for: unit)
+                    withAnimation(Motion.animation(Motion.content, reduceMotion: reduceMotion)) {
+                        model.addConversion(for: unit)
+                    }
                 }
             }
             .sheet(isPresented: $showingBaseUnitHelp) {
@@ -533,10 +681,30 @@ struct IngredientFormView: View {
             .sheet(isPresented: $showingConversionsHelp) {
                 ConversionsHelpSheet()
             }
+            .onChange(of: model.name) { _, _ in
+                guard model.isCreateMode else { return }
+                withAnimation(Motion.animation(Motion.content, reduceMotion: reduceMotion)) {
+                    model.applySuggestionIfNeeded()
+                }
+            }
         }
     }
 
     // MARK: - Subvistas
+
+    private var nameField: some View {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            KitchenTextField(label: "Nombre", text: $model.name)
+
+            if model.isCreateMode, model.appliedSuggestion != nil {
+                Text("Llenamos el grupo, cómo se mide y las equivalencias con valores comunes. Cámbialos si los tuyos son distintos; para más precisión, pésalo en tu báscula.")
+                    .font(.footnote)
+                    .foregroundStyle(.inkMuted)
+                    .padding(.horizontal, Spacing.xs)
+                    .transition(.opacity)
+            }
+        }
+    }
 
     private var buyingUnitField: some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
@@ -545,7 +713,10 @@ struct IngredientFormView: View {
             if dynamicTypeSize.isAccessibilitySize {
                 Picker("¿Cómo lo mides en tus recetas?", selection: Binding(
                     get: { model.baseUnit },
-                    set: { model.onBaseUnitChanged(to: $0) }
+                    set: {
+                        model.hasManuallyChangedBaseUnit = true
+                        model.onBaseUnitChanged(to: $0)
+                    }
                 )) {
                     Text("Se pesa (g)").tag(BaseUnit.g)
                     Text("Es líquido (ml)").tag(BaseUnit.ml)
@@ -562,7 +733,10 @@ struct IngredientFormView: View {
             } else {
                 Picker("¿Cómo lo mides en tus recetas?", selection: Binding(
                     get: { model.baseUnit },
-                    set: { model.onBaseUnitChanged(to: $0) }
+                    set: {
+                        model.hasManuallyChangedBaseUnit = true
+                        model.onBaseUnitChanged(to: $0)
+                    }
                 )) {
                     Text("Se pesa").tag(BaseUnit.g)
                     Text("Es líquido").tag(BaseUnit.ml)
@@ -730,6 +904,7 @@ struct IngredientFormView: View {
         let isPerPiece = ConversionDisplay.isPerPiece(model.baseUnit)
         let leftLabel = isPerPiece ? "1 pieza =" : "1 \(conversion.wrappedValue.unitName) ="
         let rightLabel = isPerPiece ? conversion.wrappedValue.unitAbbreviation : model.baseUnit.rawValue
+        let isSuggested = model.isConversionSuggested(conversion.wrappedValue)
 
         if dynamicTypeSize.isAccessibilitySize {
             VStack(alignment: .leading, spacing: Spacing.xs) {
@@ -756,34 +931,50 @@ struct IngredientFormView: View {
                         .font(.body.weight(.medium))
                         .foregroundStyle(.inkPrimary)
                 }
+
+                if isSuggested {
+                    Text("Sugerida")
+                        .font(.caption)
+                        .foregroundStyle(.inkMuted)
+                        .transition(.opacity)
+                }
             }
             .padding(.vertical, Spacing.xs)
         } else {
-            HStack(spacing: Spacing.sm) {
-                Text(leftLabel)
-                    .font(.body)
-                    .foregroundStyle(.inkPrimary)
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: Spacing.sm) {
+                    Text(leftLabel)
+                        .font(.body)
+                        .foregroundStyle(.inkPrimary)
 
-                Spacer()
+                    Spacer()
 
-                TextField("0", text: conversion.quantityText)
-                    .font(.body)
-                    .keyboardType(.decimalPad)
-                    .multilineTextAlignment(.trailing)
-                    .padding(.horizontal, Spacing.md)
-                    .frame(width: 90, height: 44)
-                    .background(.surfaceInput, in: .rect(cornerRadius: Radius.control))
-                    .overlay {
-                        RoundedRectangle(cornerRadius: Radius.control)
-                            .strokeBorder(
-                                conversion.wrappedValue.isInvalid ? Color.warningText : Color.borderInput,
-                                lineWidth: conversion.wrappedValue.isInvalid ? 2 : 1
-                            )
-                    }
+                    TextField("0", text: conversion.quantityText)
+                        .font(.body)
+                        .keyboardType(.decimalPad)
+                        .multilineTextAlignment(.trailing)
+                        .padding(.horizontal, Spacing.md)
+                        .frame(width: 90, height: 44)
+                        .background(.surfaceInput, in: .rect(cornerRadius: Radius.control))
+                        .overlay {
+                            RoundedRectangle(cornerRadius: Radius.control)
+                                .strokeBorder(
+                                    conversion.wrappedValue.isInvalid ? Color.warningText : Color.borderInput,
+                                    lineWidth: conversion.wrappedValue.isInvalid ? 2 : 1
+                                )
+                        }
 
-                Text(rightLabel)
-                    .font(.body.weight(.medium))
-                    .foregroundStyle(.inkPrimary)
+                    Text(rightLabel)
+                        .font(.body.weight(.medium))
+                        .foregroundStyle(.inkPrimary)
+                }
+
+                if isSuggested {
+                    Text("Sugerida")
+                        .font(.caption)
+                        .foregroundStyle(.inkMuted)
+                        .transition(.opacity)
+                }
             }
             .padding(.vertical, Spacing.xs)
         }
@@ -923,6 +1114,10 @@ struct UnitPickerSheet: View {
 #Preview("Nuevo ingrediente - AX3") {
     IngredientFormView(mode: .create, store: .preview())
         .dynamicTypeSize(.accessibility3)
+}
+
+#Preview("Nuevo con sugerencia") {
+    IngredientFormView(mode: .create, initialName: "Harina de trigo", store: .preview())
 }
 
 #Preview("Editar ingrediente") {
