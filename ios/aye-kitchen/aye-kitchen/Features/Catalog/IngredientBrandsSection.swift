@@ -63,40 +63,40 @@ struct IngredientBrandsSection: View {
                 .font(.body.weight(.semibold))
                 .foregroundStyle(Color.accentColor)
             }
-        }
-        .onAppear {
-            IngredientCurrentBrandTip.ingredientHasBrands = !presentations.isEmpty
-        }
-        .onChange(of: presentations.isEmpty) { _, isEmpty in
-            IngredientCurrentBrandTip.ingredientHasBrands = !isEmpty
-        }
-        .sheet(isPresented: $showingAddBrandSheet) {
-            BrandFormView(mode: .create(ingredientId: ingredientId), store: store)
-        }
-        .confirmationDialog(
-            "¿Borrar \(presentationToDelete?.brand ?? "esta marca")?",
-            isPresented: $showingDeleteConfirmation,
-            titleVisibility: .visible
-        ) {
-            Button("Borrar", role: .destructive) {
-                if let pres = presentationToDelete {
-                    performDelete(pres)
+            .onAppear {
+                IngredientCurrentBrandTip.ingredientHasBrands = !presentations.isEmpty
+            }
+            .onChange(of: presentations.isEmpty) { _, isEmpty in
+                IngredientCurrentBrandTip.ingredientHasBrands = !isEmpty
+            }
+            .sheet(isPresented: $showingAddBrandSheet) {
+                BrandFormView(mode: .create(ingredientId: ingredientId), store: store)
+            }
+            .confirmationDialog(
+                "¿Borrar \(presentationToDelete?.brand ?? "esta marca")?",
+                isPresented: $showingDeleteConfirmation,
+                titleVisibility: .visible
+            ) {
+                Button("Borrar", role: .destructive) {
+                    if let pres = presentationToDelete {
+                        performDelete(pres)
+                    }
+                }
+                Button("Cancelar", role: .cancel) {
+                    presentationToDelete = nil
                 }
             }
-            Button("Cancelar", role: .cancel) {
-                presentationToDelete = nil
-            }
-        }
-        .alert("No se pudo borrar", isPresented: Binding(
-            get: { deleteErrorMessage != nil },
-            set: { if !$0 { deleteErrorMessage = nil } }
-        )) {
-            Button("Aceptar", role: .cancel) {
-                deleteErrorMessage = nil
-            }
-        } message: {
-            if let deleteErrorMessage {
-                Text(deleteErrorMessage)
+            .alert("No se pudo borrar", isPresented: Binding(
+                get: { deleteErrorMessage != nil },
+                set: { if !$0 { deleteErrorMessage = nil } }
+            )) {
+                Button("Aceptar", role: .cancel) {
+                    deleteErrorMessage = nil
+                }
+            } message: {
+                if let deleteErrorMessage {
+                    Text(deleteErrorMessage)
+                }
             }
         }
     }

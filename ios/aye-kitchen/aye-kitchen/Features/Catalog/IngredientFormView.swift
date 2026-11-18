@@ -20,8 +20,11 @@ struct FormConversion: Identifiable, Hashable, Sendable {
     let id: String
     let unitId: String
     let unitName: String
+    let unitAbbreviation: String
     var quantityText: String
     var isInvalid: Bool = false
+    let originalQuantityInBase: String?
+    let originalShownText: String?
 }
 
 // MARK: - ViewModel
@@ -32,6 +35,7 @@ struct FormConversion: Identifiable, Hashable, Sendable {
 
     var name: String = ""
     var baseUnit: BaseUnit = .g
+    let originalBaseUnit: BaseUnit?
     var group: String = ""
     var notes: String = ""
     var conversions: [FormConversion] = []
@@ -46,9 +50,23 @@ struct FormConversion: Identifiable, Hashable, Sendable {
     var isPriceInvalid: Bool = false
     var hasSavedIngredientWithoutPrice: Bool = false
 
+    func resolveConversionQuantityInBase(for conversion: FormConversion) -> String? {
+        if let originalBaseUnit,
+           originalBaseUnit == baseUnit,
+           let origInBase = conversion.originalQuantityInBase,
+           let origShown = conversion.originalShownText,
+           conversion.quantityText == origShown {
+            return origInBase
+        }
+        guard let parsed = Quantity.parse(conversion.quantityText) else {
+            return nil
+        }
+        return ConversionDisplay.quantityInBase(fromShown: parsed, baseUnit: baseUnit)
+    }
+
     private var currentConversions: [IngredientConversion] {
         conversions.compactMap { conv -> IngredientConversion? in
-            guard let qty = Quantity.parse(conv.quantityText) else { return nil }
+            guard let qty = resolveConversionQuantityInBase(for: conv) else { return nil }
             return IngredientConversion(unitId: conv.unitId, quantityInBase: qty)
         }
     }
@@ -66,28 +84,38 @@ struct FormConversion: Identifiable, Hashable, Sendable {
         case .create:
             self.name = initialName
             self.baseUnit = .g
+            self.originalBaseUnit = nil
             self.selectedSupplier = .none
             self.packageSize = PackageSizeInput(store: store, baseUnit: .g, conversions: [], quantityText: "")
         case .edit(let ingredientId):
             if let ingredient = store.data.ingredients.first(where: { $0.id == ingredientId && $0.isActive }) {
                 self.name = ingredient.name
                 self.baseUnit = ingredient.baseUnit
+                self.originalBaseUnit = ingredient.baseUnit
                 self.group = ingredient.group ?? ""
                 self.notes = ingredient.notes ?? ""
                 let index = store.data.costingIndex()
                 self.conversions = ingredient.conversions.map {
-                    let uName = index.unitsById[$0.unitId]?.name ?? $0.unitId
+                    let unit = index.unitsById[$0.unitId]
+                    let uName = unit?.name ?? $0.unitId
+                    let uAbbr = unit?.abbreviation ?? $0.unitId
+                    let shown = ConversionDisplay.shownAmount(quantityInBase: $0.quantityInBase, baseUnit: ingredient.baseUnit)
+                    let shownText = Quantity.format(shown ?? $0.quantityInBase)
                     return FormConversion(
                         id: $0.unitId,
                         unitId: $0.unitId,
                         unitName: uName,
-                        quantityText: Quantity.format($0.quantityInBase),
-                        isInvalid: false
+                        unitAbbreviation: uAbbr,
+                        quantityText: shownText,
+                        isInvalid: false,
+                        originalQuantityInBase: $0.quantityInBase,
+                        originalShownText: shownText
                     )
                 }
                 let currentConvs = ingredient.conversions
                 self.packageSize = PackageSizeInput(store: store, baseUnit: ingredient.baseUnit, conversions: currentConvs)
             } else {
+                self.originalBaseUnit = nil
                 self.packageSize = PackageSizeInput(store: store, baseUnit: .g, conversions: [])
             }
         }
@@ -140,8 +168,11 @@ struct FormConversion: Identifiable, Hashable, Sendable {
                 id: unit.id,
                 unitId: unit.id,
                 unitName: unit.name,
+                unitAbbreviation: unit.abbreviation,
                 quantityText: "",
-                isInvalid: false
+                isInvalid: false,
+                originalQuantityInBase: nil,
+                originalShownText: nil
             )
         )
         packageSize.updateConversions(currentConversions)
@@ -158,10 +189,10 @@ struct FormConversion: Identifiable, Hashable, Sendable {
         let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmedName.isEmpty else { return nil }
 
-        // Validar cada cantidad con Quantity.parse
+        // Validar cada cantidad
         var hasInvalidQuantity = false
         for index in conversions.indices {
-            if Quantity.parse(conversions[index].quantityText) == nil {
+            if resolveConversionQuantityInBase(for: conversions[index]) == nil {
                 conversions[index].isInvalid = true
                 hasInvalidQuantity = true
             } else {
@@ -203,13 +234,26 @@ struct FormConversion: Identifiable, Hashable, Sendable {
         }
 
         let trimmedGroup = group.trimmingCharacters(in: .whitespacesAndNewlines)
-        let finalGroup: String? = trimmedGroup.isEmpty ? nil : trimmedGroup
+        let finalGroup: String?
+        if trimmedGroup.isEmpty {
+            finalGroup = nil
+        } else {
+            let excludingId: String? = switch mode {
+            case .create: nil
+            case .edit(let id): id
+            }
+            if let existing = store.data.existingCatalogGroup(matching: trimmedGroup, excludingIngredientId: excludingId) {
+                finalGroup = existing
+            } else {
+                finalGroup = trimmedGroup
+            }
+        }
 
         let trimmedNotes = notes.trimmingCharacters(in: .whitespacesAndNewlines)
         let finalNotes: String? = trimmedNotes.isEmpty ? nil : trimmedNotes
 
         let conversionInputs = conversions.compactMap { conv -> IngredientConversion? in
-            guard let qty = Quantity.parse(conv.quantityText) else { return nil }
+            guard let qty = resolveConversionQuantityInBase(for: conv) else { return nil }
             return IngredientConversion(unitId: conv.unitId, quantityInBase: qty)
         }
 
@@ -356,16 +400,10 @@ struct IngredientFormView: View {
                         .listRowBackground(Color.clear)
                         .listRowSeparator(.hidden)
 
-                    VStack(alignment: .leading, spacing: Spacing.xs) {
-                        KitchenTextField(label: "Grupo", text: $model.group)
-                        Text("Ejemplo: Lácteos, Harinas…")
-                            .font(.footnote)
-                            .foregroundStyle(.inkMuted)
-                            .padding(.horizontal, Spacing.xs)
-                    }
-                    .listRowInsets(EdgeInsets(top: Spacing.xs, leading: Spacing.lg, bottom: Spacing.xs, trailing: Spacing.lg))
-                    .listRowBackground(Color.clear)
-                    .listRowSeparator(.hidden)
+                    groupField
+                        .listRowInsets(EdgeInsets(top: Spacing.xs, leading: Spacing.lg, bottom: Spacing.xs, trailing: Spacing.lg))
+                        .listRowBackground(Color.clear)
+                        .listRowSeparator(.hidden)
 
                     notesField
                         .listRowInsets(EdgeInsets(top: Spacing.xs, leading: Spacing.lg, bottom: Spacing.xs, trailing: Spacing.lg))
@@ -475,6 +513,7 @@ struct IngredientFormView: View {
             .background(.canvasBackground)
             .navigationTitle(model.mode.title)
             .navigationBarTitleDisplayMode(.inline)
+            .keyboardDismissable()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancelar") {
@@ -619,6 +658,53 @@ struct IngredientFormView: View {
         }
     }
 
+    private var groupField: some View {
+        let suggestions = model.store.data.catalogGroupSuggestions(matching: model.group)
+        let hasAnyGroups = !model.store.data.catalogGroupSuggestions().isEmpty
+
+        return VStack(alignment: .leading, spacing: Spacing.xs) {
+            KitchenTextField(
+                label: "Grupo",
+                text: $model.group,
+                capitalization: .words
+            )
+
+            if !suggestions.isEmpty {
+                VStack(alignment: .leading, spacing: Spacing.xs) {
+                    Text("Grupos usados:")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(.inkMuted)
+                        .padding(.horizontal, Spacing.xs)
+
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: Spacing.sm) {
+                            ForEach(suggestions, id: \.self) { grp in
+                                let isSelected = KitchenData.catalogGroupKey(model.group) == KitchenData.catalogGroupKey(grp)
+                                Button {
+                                    model.group = grp
+                                } label: {
+                                    Text(grp)
+                                        .font(.footnote.weight(.bold))
+                                        .foregroundStyle(isSelected ? .accentTextDeep : .inkPrimary)
+                                        .padding(.horizontal, 12)
+                                        .padding(.vertical, 7)
+                                        .background(isSelected ? .accentSoftStrong : .neutralSoft, in: .capsule)
+                                }
+                                .buttonStyle(.plain)
+                            }
+                        }
+                    }
+                }
+                .padding(.top, Spacing.xs)
+            } else if !hasAnyGroups {
+                Text("Ejemplo: Lácteos, Harinas…")
+                    .font(.footnote)
+                    .foregroundStyle(.inkMuted)
+                    .padding(.horizontal, Spacing.xs)
+            }
+        }
+    }
+
     private var notesField: some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
             Text("Notas")
@@ -641,9 +727,13 @@ struct IngredientFormView: View {
 
     @ViewBuilder
     private func conversionRow(for conversion: Binding<FormConversion>) -> some View {
+        let isPerPiece = ConversionDisplay.isPerPiece(model.baseUnit)
+        let leftLabel = isPerPiece ? "1 pieza =" : "1 \(conversion.wrappedValue.unitName) ="
+        let rightLabel = isPerPiece ? conversion.wrappedValue.unitAbbreviation : model.baseUnit.rawValue
+
         if dynamicTypeSize.isAccessibilitySize {
             VStack(alignment: .leading, spacing: Spacing.xs) {
-                Text("1 \(conversion.wrappedValue.unitName) =")
+                Text(leftLabel)
                     .font(.body)
                     .foregroundStyle(.inkPrimary)
 
@@ -662,7 +752,7 @@ struct IngredientFormView: View {
                                 )
                         }
 
-                    Text(model.baseUnit.rawValue)
+                    Text(rightLabel)
                         .font(.body.weight(.medium))
                         .foregroundStyle(.inkPrimary)
                 }
@@ -670,7 +760,7 @@ struct IngredientFormView: View {
             .padding(.vertical, Spacing.xs)
         } else {
             HStack(spacing: Spacing.sm) {
-                Text("1 \(conversion.wrappedValue.unitName) =")
+                Text(leftLabel)
                     .font(.body)
                     .foregroundStyle(.inkPrimary)
 
@@ -691,7 +781,7 @@ struct IngredientFormView: View {
                             )
                     }
 
-                Text(model.baseUnit.rawValue)
+                Text(rightLabel)
                     .font(.body.weight(.medium))
                     .foregroundStyle(.inkPrimary)
             }

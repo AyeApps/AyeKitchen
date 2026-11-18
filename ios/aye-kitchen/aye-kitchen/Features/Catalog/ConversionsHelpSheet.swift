@@ -10,6 +10,7 @@ struct ConversionsHelpSheet: View {
                 Section {
                     paragraph("Tus recetas dicen tazas, cucharadas o pizcas, pero compras por peso, litro o pieza.")
                     paragraph("Una equivalencia nos dice cuánto pesa (o mide) una de esas medidas para este ingrediente. Ejemplo: 1 taza de harina = 125 g; 1 taza de azúcar = 200 g.")
+                    paragraph("Si lo compras por pieza, te preguntamos cuánto pesa o mide una pieza. Ejemplo: 1 huevo = 50 g.")
                     paragraph("Cada ingrediente pesa distinto, por eso se pone en cada uno. Si una receta usa una medida que no tiene equivalencia, te la preguntamos en ese momento.")
                     paragraph("Si no sabes cuánto pesa, mídelo una vez en tu báscula y anótalo.")
                 }

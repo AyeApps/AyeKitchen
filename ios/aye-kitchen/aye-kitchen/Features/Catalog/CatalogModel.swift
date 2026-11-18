@@ -92,20 +92,25 @@ struct CatalogSection: Identifiable, Sendable {
             var others: [CatalogListItem] = []
 
             for item in currentItems {
-                if let groupName = item.ingredient.group?.trimmingCharacters(in: .whitespacesAndNewlines), !groupName.isEmpty {
-                    groupsMap[groupName, default: []].append(item)
+                if let rawGroup = item.ingredient.group {
+                    let key = KitchenData.catalogGroupKey(rawGroup)
+                    if !key.isEmpty {
+                        groupsMap[key, default: []].append(item)
+                    } else {
+                        others.append(item)
+                    }
                 } else {
                     others.append(item)
                 }
             }
 
             var result: [CatalogSection] = []
-            let sortedGroupNames = groupsMap.keys.sorted { $0.localizedCaseInsensitiveCompare($1) == .orderedAscending }
-            for groupName in sortedGroupNames {
-                if let groupItems = groupsMap[groupName] {
-                    result.append(CatalogSection(id: groupName, title: groupName, items: groupItems))
-                }
+            for (key, groupItems) in groupsMap {
+                let raw = groupItems.first?.ingredient.group ?? key
+                let title = store.data.catalogGroupTitle(for: raw)
+                result.append(CatalogSection(id: key, title: title, items: groupItems))
             }
+            result.sort { $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending }
 
             if !others.isEmpty {
                 result.append(CatalogSection(id: "__otros__", title: "Otros", items: others))

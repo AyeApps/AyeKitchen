@@ -48,7 +48,7 @@ struct RecipeLineSheet: View {
                 }
                 .padding(Spacing.xl)
             }
-            .scrollDismissesKeyboard(.interactively)
+            .keyboardDismissable()
             .background(.canvasBackground)
             .navigationTitle(model.target.name)
             .navigationBarTitleDisplayMode(.inline)
@@ -173,6 +173,11 @@ struct RecipeLineSheet: View {
         case .pz: "piezas"
         }
         let unitName = model.selectedUnit.map(unitDisplayLabel) ?? "unidad"
+        let isPerPiece = ConversionDisplay.isPerPiece(model.target.baseUnit)
+
+        let leftLabel = isPerPiece ? "1 pieza =" : "1 \(unitName) ="
+        let rightLabel = isPerPiece ? unitName : basePlural
+        let accessibilityLabelText = isPerPiece ? "Equivalencia en \(unitName)" : "Equivalencia en \(basePlural)"
 
         return HStack(alignment: .top, spacing: Spacing.md) {
             Image(systemName: "info.circle")
@@ -191,7 +196,7 @@ struct RecipeLineSheet: View {
                 .fixedSize(horizontal: false, vertical: true)
 
                 HStack(spacing: Spacing.sm) {
-                    Text("1 \(unitName) =")
+                    Text(leftLabel)
                         .font(.body.weight(.bold))
                         .foregroundStyle(.inkPrimary)
 
@@ -207,9 +212,9 @@ struct RecipeLineSheet: View {
                             RoundedRectangle(cornerRadius: Radius.control)
                                 .strokeBorder(Color.accentColor, lineWidth: 1.5)
                         }
-                        .accessibilityLabel("Equivalencia en \(basePlural)")
+                        .accessibilityLabel(accessibilityLabelText)
 
-                    Text(basePlural)
+                    Text(rightLabel)
                         .font(.body.weight(.semibold))
                         .foregroundStyle(.inkPrimary)
                 }

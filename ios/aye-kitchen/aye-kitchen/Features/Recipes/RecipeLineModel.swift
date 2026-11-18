@@ -72,6 +72,17 @@ func unitDisplayPlural(for unit: KitchenUnit, qty: String) -> String {
 
 func equivalenceQuestionText(ingredientName: String, baseUnit: BaseUnit, unitName: String) -> String {
     let lowerName = ingredientName.lowercased()
+    let article: String
+    if lowerName.hasPrefix("el ") || lowerName.hasPrefix("la ") || lowerName.hasPrefix("los ") || lowerName.hasPrefix("las ") {
+        article = ""
+    } else {
+        article = "La "
+    }
+
+    if baseUnit == .pz {
+        return "\(article)\(lowerName) la compras por piezas. ¿Cuánto es 1 pieza de \(lowerName) en \(unitName)? Solo te lo preguntamos una vez."
+    }
+
     let basePlural: String = switch baseUnit {
     case .g: "gramos"
     case .ml: "mililitros"
@@ -83,12 +94,6 @@ func equivalenceQuestionText(ingredientName: String, baseUnit: BaseUnit, unitNam
     case .pz: "¿Cuántas piezas son"
     }
 
-    let article: String
-    if lowerName.hasPrefix("el ") || lowerName.hasPrefix("la ") || lowerName.hasPrefix("los ") || lowerName.hasPrefix("las ") {
-        article = ""
-    } else {
-        article = "La "
-    }
     return "\(article)\(lowerName) la compras por \(basePlural). \(questionVerb) 1 \(unitName) de \(lowerName)? Solo te lo preguntamos una vez."
 }
 
@@ -214,7 +219,11 @@ final class RecipeLineModel {
     var canSave: Bool {
         guard Quantity.parse(quantityText) != nil else { return false }
         if !isUnitConvertible {
-            guard Quantity.parse(equivalenceQuantity) != nil else { return false }
+            guard let parsed = Quantity.parse(equivalenceQuantity),
+                  case .ingredient(let ing) = target,
+                  ConversionDisplay.quantityInBase(fromShown: parsed, baseUnit: ing.baseUnit) != nil else {
+                return false
+            }
         }
         return !isSavingEquivalence
     }
@@ -296,7 +305,8 @@ final class RecipeLineModel {
                       let convDec = Decimal(string: conv.quantityInBase) {
                 return qtyDecimal * convDec
             } else if let eqParsed = Quantity.parse(equivalenceQuantity),
-                      let eqDec = Decimal(string: eqParsed) {
+                      let inBaseStr = ConversionDisplay.quantityInBase(fromShown: eqParsed, baseUnit: ing.baseUnit),
+                      let eqDec = Decimal(string: inBaseStr) {
                 return qtyDecimal * eqDec
             } else {
                 return nil
@@ -356,13 +366,14 @@ final class RecipeLineModel {
         }
 
         if case .ingredient(let ing) = target, !isUnitConvertible {
-            guard let eqQty = Quantity.parse(equivalenceQuantity) else {
+            guard let eqShown = Quantity.parse(equivalenceQuantity),
+                  let inBase = ConversionDisplay.quantityInBase(fromShown: eqShown, baseUnit: ing.baseUnit) else {
                 throw DomainError.invalidValue(detail: "Falta responder la pregunta de equivalencia")
             }
             isSavingEquivalence = true
             defer { isSavingEquivalence = false }
 
-            let newConv = IngredientConversion(unitId: selectedUnitId, quantityInBase: eqQty)
+            let newConv = IngredientConversion(unitId: selectedUnitId, quantityInBase: inBase)
             let updatedConversions = ing.conversions + [newConv]
             let updated = try store.mutate { data, ctx in
                 try data.updateIngredient(id: ing.id, conversions: updatedConversions, ctx: ctx)

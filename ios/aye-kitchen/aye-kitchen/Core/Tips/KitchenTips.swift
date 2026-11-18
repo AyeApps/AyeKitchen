@@ -59,7 +59,7 @@ struct IngredientCurrentBrandTip: Tip {
 struct IngredientConversionsTip: Tip {
     var title: Text { Text("¿Cuánto pesa una taza?") }
     var message: Text? {
-        Text("Si tus recetas dicen tazas o cucharadas, dinos cuánto pesa una de este ingrediente. Ejemplo: 1 taza de harina = 125 g.")
+        Text("Si tus recetas dicen tazas o cucharadas, dinos cuánto pesa una de este ingrediente. Ejemplo: 1 taza de harina = 125 g; si lo cuentas por pieza, 1 huevo = 50 g.")
     }
     var image: Image? { Image(systemName: "scalemass") }
 }
