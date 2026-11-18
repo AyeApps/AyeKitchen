@@ -13,29 +13,79 @@ final class PackageSizeInput {
     var baseUnit: BaseUnit
     var conversions: [IngredientConversion]
 
+    private var isBulkUpdatingSilently: Bool = false
+
+    /// Modo de compra por mayoreo (caja o reja con varias piezas iguales).
+    var isBulk: Bool = false {
+        didSet {
+            guard isBulk != oldValue else { return }
+            guard !isBulkUpdatingSilently else { return }
+            if isBulk {
+                // Al encender: si la unidad elegida no es de base pieza, elige pz
+                if selectedUnit?.baseUnit != .pz {
+                    let all = store.data.availableKitchenUnits()
+                    selectedUnit = all.first(where: { $0.id == "sys.pz" }) ?? all.first(where: { $0.baseUnit == .pz })
+                }
+                // Si el campo de cantidad tenía algo que no es un entero de piezas, déjalo vacío
+                if !isQuantityIntegerOfPieces {
+                    quantityText = ""
+                }
+                // Rellena "Cada una trae" como hoy lo hace onEnterPiecesMode (si hay equivalencia de pz y la base no es pz)
+                onEnterPiecesMode()
+            } else {
+                // Al apagar: vuelve a la unidad por defecto del paquete simple y deja vacío packItemQuantityText; no inventes una cantidad.
+                selectDefaultUnit()
+                packItemQuantityText = ""
+            }
+        }
+    }
+
+    /// Alias observable para compatibilidad con el resto de la app.
+    /// Significa exactamente `isBulk` para los tres tipos (g, ml y pz).
+    var isPiecesMode: Bool {
+        get { isBulk }
+        set { isBulk = newValue }
+    }
+
     init(
         store: LocalStore = .shared,
         baseUnit: BaseUnit = .g,
         conversions: [IngredientConversion] = [],
         quantityText: String = "1",
-        packItemQuantityText: String = ""
+        packItemQuantityText: String = "",
+        isBulk: Bool = false
     ) {
         self.store = store
         self.baseUnit = baseUnit
         self.conversions = conversions
         self.quantityText = quantityText
         self.packItemQuantityText = packItemQuantityText
-        selectDefaultUnit()
-        selectDefaultPackItemUnit()
+        self.isBulk = isBulk
+        if isBulk {
+            let all = store.data.availableKitchenUnits()
+            self.selectedUnit = all.first(where: { $0.id == "sys.pz" }) ?? all.first(where: { $0.baseUnit == .pz })
+            selectDefaultPackItemUnit()
+        } else {
+            selectDefaultUnit()
+            selectDefaultPackItemUnit()
+        }
     }
 
-    // MARK: - Unidades del menú principal
+    // MARK: - Unidades de los menús
 
-    /// Unidades del menú principal, en orden y sin repetir:
-    /// 1. Las de la misma unidad base del ingrediente (primero la de factor "1").
-    /// 2. Si la base NO es pieza, las unidades de base pieza (pz, docena...).
-    /// 3. Las unidades que tengan una equivalencia en el ingrediente y no estén ya en la lista.
+    /// Unidades disponibles para el selector principal según el modo:
+    /// - Apagado (paquete simple): unidades de la misma base del ingrediente (primero factor "1")
+    ///   y las que tienen equivalencia en el ingrediente.
+    /// - Encendido (mayoreo): solo unidades de base pieza (pz primero, luego docena y las demás).
     var availableUnits: [KitchenUnit] {
+        if isBulk {
+            return availableBulkUnits
+        } else {
+            return availableSimpleUnits
+        }
+    }
+
+    private var availableSimpleUnits: [KitchenUnit] {
         let all = store.data.availableKitchenUnits()
         var result: [KitchenUnit] = []
         var seenIds = Set<String>()
@@ -56,16 +106,7 @@ final class PackageSizeInput {
         }
         appendUnits(sameBase)
 
-        // 2. Si la base NO es pieza, unidades de base pieza (primero factor "1")
-        if baseUnit != .pz {
-            let pzUnits = all.filter { $0.baseUnit == .pz }
-            if let pzFactorOne = pzUnits.first(where: { $0.factorToBase == "1" }) {
-                appendUnits([pzFactorOne])
-            }
-            appendUnits(pzUnits)
-        }
-
-        // 3. Unidades con equivalencia en el ingrediente
+        // 2. Unidades con equivalencia en el ingrediente
         let convUnitIds = Set(conversions.map(\.unitId))
         let convUnits = all.filter { convUnitIds.contains($0.id) }
         appendUnits(convUnits)
@@ -73,7 +114,36 @@ final class PackageSizeInput {
         return result
     }
 
-    /// Unidades para "Cada pieza trae": solo las de la misma base del ingrediente,
+    private var availableBulkUnits: [KitchenUnit] {
+        let all = store.data.availableKitchenUnits()
+        let pzUnits = all.filter { $0.baseUnit == .pz }
+        var result: [KitchenUnit] = []
+        var seenIds = Set<String>()
+
+        func appendUnits(_ list: [KitchenUnit]) {
+            for u in list {
+                if !seenIds.contains(u.id) {
+                    seenIds.insert(u.id)
+                    result.append(u)
+                }
+            }
+        }
+
+        // pz primero (factor "1" o id "sys.pz")
+        if let pzFactorOne = pzUnits.first(where: { $0.id == "sys.pz" }) ?? pzUnits.first(where: { $0.factorToBase == "1" }) {
+            appendUnits([pzFactorOne])
+        }
+        // luego docena
+        if let doc = pzUnits.first(where: { $0.id == "sys.doc" }) ?? pzUnits.first(where: { $0.factorToBase == "12" }) {
+            appendUnits([doc])
+        }
+        // y las demás de base pieza
+        appendUnits(pzUnits)
+
+        return result
+    }
+
+    /// Unidades para "Cada una trae": solo las de la misma base del ingrediente,
     /// por defecto la de factor "1".
     var availablePackItemUnits: [KitchenUnit] {
         let all = store.data.availableKitchenUnits()
@@ -88,14 +158,22 @@ final class PackageSizeInput {
         return result
     }
 
-    // MARK: - Modo piezas
+    // MARK: - Modo mayoreo / piezas
 
-    /// Verdadero cuando el ingrediente NO es de base pieza y la unidad elegida es de base pieza.
-    var isPiecesMode: Bool {
-        baseUnit != .pz && selectedUnit?.baseUnit == .pz
+    private var isQuantityIntegerOfPieces: Bool {
+        guard let parsed = Quantity.parse(quantityText),
+              let dec = Decimal(string: parsed) else {
+            return false
+        }
+        var rounded = Decimal()
+        var copy = dec
+        NSDecimalRound(&rounded, &copy, 0, .plain)
+        guard rounded == dec else { return false }
+        let count = (dec as NSDecimalNumber).intValue
+        return count >= 1 && count <= 10_000
     }
 
-    /// Número de piezas en modo piezas: cantidad × factorToBase de la unidad (ej. 2 docenas = 24).
+    /// Número de piezas en modo mayoreo: cantidad × factorToBase de la unidad (ej. 2 docenas = 24).
     var piecesDecimal: Decimal? {
         guard isPiecesMode,
               let parsed = Quantity.parse(quantityText),
@@ -117,7 +195,7 @@ final class PackageSizeInput {
         return rounded == pieces
     }
 
-    /// Número entero de piezas entre 1 y 10,000 en modo piezas; nulo si no es válido.
+    /// Número entero de piezas entre 1 y 10,000 en modo mayoreo; nulo si no es válido.
     var packCount: Int? {
         guard isPiecesMode,
               let pieces = piecesDecimal,
@@ -131,7 +209,7 @@ final class PackageSizeInput {
         return count
     }
 
-    /// Mensaje de aviso cuando las piezas son inválidas en modo piezas.
+    /// Mensaje de aviso cuando las piezas son inválidas en modo mayoreo.
     var piecesWarningText: String? {
         guard isPiecesMode else { return nil }
         let trimmed = quantityText.trimmingCharacters(in: .whitespaces)
@@ -201,22 +279,24 @@ final class PackageSizeInput {
     // MARK: - Métodos de cambio y carga
 
     func selectUnit(_ unit: KitchenUnit) {
-        let wasPiecesMode = isPiecesMode
         selectedUnit = unit
-        if !wasPiecesMode && isPiecesMode {
-            onEnterPiecesMode()
-        }
     }
 
     private func onEnterPiecesMode() {
         selectDefaultPackItemUnit()
-        if let conv = conversions.first(where: { $0.unitId == "sys.pz" }) {
+        if baseUnit != .pz, let conv = conversions.first(where: { $0.unitId == "sys.pz" }) {
             packItemQuantityText = Quantity.format(conv.quantityInBase).replacingOccurrences(of: ",", with: "")
         }
     }
 
     func selectDefaultUnit() {
         let units = availableUnits
+        if isBulk {
+            if let pzUnit = units.first(where: { $0.id == "sys.pz" }) ?? units.first(where: { $0.baseUnit == .pz }) {
+                selectedUnit = pzUnit
+                return
+            }
+        }
         if let matchOne = units.first(where: { $0.baseUnit == baseUnit && $0.factorToBase == "1" }) {
             selectedUnit = matchOne
         } else {
@@ -236,12 +316,18 @@ final class PackageSizeInput {
     /// Carga los valores de una marca existente.
     func load(presentation: Presentation) {
         if let count = presentation.packCount, let itemQty = presentation.packItemQuantity {
+            isBulkUpdatingSilently = true
+            isBulk = true
+            isBulkUpdatingSilently = false
             quantityText = "\(count)"
             let all = store.data.availableKitchenUnits()
             selectedUnit = all.first(where: { $0.id == "sys.pz" }) ?? all.first(where: { $0.baseUnit == .pz })
             packItemQuantityText = Quantity.format(itemQty).replacingOccurrences(of: ",", with: "")
             selectDefaultPackItemUnit()
         } else {
+            isBulkUpdatingSilently = true
+            isBulk = false
+            isBulkUpdatingSilently = false
             quantityText = Quantity.format(presentation.packageQuantity).replacingOccurrences(of: ",", with: "")
             selectDefaultUnit()
             packItemQuantityText = ""
@@ -298,6 +384,51 @@ struct PackageSizeField: View {
                 .font(.subheadline.weight(.bold))
                 .foregroundStyle(.inkPrimary)
 
+            Toggle(isOn: $input.isBulk) {
+                VStack(alignment: .leading, spacing: Spacing.xs) {
+                    Text("Compra por mayoreo")
+                        .font(.body)
+                        .foregroundStyle(.inkPrimary)
+                    Text("Una caja o reja con varias piezas iguales.")
+                        .font(.footnote)
+                        .foregroundStyle(.inkMuted)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+            }
+            .tint(Color.accentColor)
+
+            if input.isBulk {
+                bulkInputs
+            } else {
+                simpleInputs
+            }
+        }
+    }
+
+    private var simpleInputs: some View {
+        Group {
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(spacing: Spacing.sm) {
+                    quantityInput
+                    unitMenu
+                }
+            } else {
+                HStack(spacing: Spacing.sm) {
+                    quantityInput
+                    unitMenu
+                        .frame(minWidth: 100)
+                }
+            }
+        }
+        .padding(.top, Spacing.xs)
+    }
+
+    private var bulkInputs: some View {
+        VStack(alignment: .leading, spacing: Spacing.sm) {
+            Text("¿Cuántas trae?")
+                .font(.subheadline.weight(.bold))
+                .foregroundStyle(.inkPrimary)
+
             if dynamicTypeSize.isAccessibilitySize {
                 VStack(spacing: Spacing.sm) {
                     quantityInput
@@ -318,40 +449,48 @@ struct PackageSizeField: View {
                     .padding(.horizontal, Spacing.xs)
             }
 
-            if input.isPiecesMode {
-                VStack(alignment: .leading, spacing: Spacing.sm) {
-                    Text("Cada pieza trae")
-                        .font(.subheadline.weight(.bold))
-                        .foregroundStyle(.inkPrimary)
-
-                    if dynamicTypeSize.isAccessibilitySize {
-                        VStack(spacing: Spacing.sm) {
-                            packItemQuantityInput
-                            packItemUnitMenu
-                        }
-                    } else {
-                        HStack(spacing: Spacing.sm) {
-                            packItemQuantityInput
-                            packItemUnitMenu
-                                .frame(minWidth: 100)
-                        }
-                    }
-
-                    VStack(alignment: .leading, spacing: Spacing.xs) {
-                        Text("Por ejemplo, una reja de 24 botes de 900 ml.")
-                            .font(.footnote)
-                            .foregroundStyle(.inkMuted)
-
-                        if input.isValid, let totalText = input.totalInBaseText {
-                            Text("En total: \(totalText)")
-                                .font(.footnote)
-                                .foregroundStyle(.inkMuted)
-                        }
-                    }
-                    .padding(.horizontal, Spacing.xs)
-                }
+            Text("Cada una trae")
+                .font(.subheadline.weight(.bold))
+                .foregroundStyle(.inkPrimary)
                 .padding(.top, Spacing.xs)
+
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(spacing: Spacing.sm) {
+                    packItemQuantityInput
+                    packItemUnitMenu
+                }
+            } else {
+                HStack(spacing: Spacing.sm) {
+                    packItemQuantityInput
+                    packItemUnitMenu
+                        .frame(minWidth: 100)
+                }
             }
+
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+                Text(bulkExampleText)
+                    .font(.footnote)
+                    .foregroundStyle(.inkMuted)
+
+                if input.isValid, let totalText = input.totalInBaseText {
+                    Text("En total: \(totalText)")
+                        .font(.footnote)
+                        .foregroundStyle(.inkMuted)
+                }
+            }
+            .padding(.horizontal, Spacing.xs)
+        }
+        .padding(.top, Spacing.xs)
+    }
+
+    private var bulkExampleText: String {
+        switch input.baseUnit {
+        case .g:
+            "Por ejemplo, una caja de 10 bolsas de 1 kg."
+        case .ml:
+            "Por ejemplo, una reja de 24 botes de 900 ml."
+        case .pz:
+            "Por ejemplo, una caja de 12 paquetes de 30 piezas."
         }
     }
 
@@ -392,7 +531,7 @@ struct PackageSizeField: View {
                         lineWidth: isQuantityInvalidBorder ? 2 : 1.5
                     )
             }
-            .accessibilityLabel("Cantidad del paquete")
+            .accessibilityLabel(input.isBulk ? "¿Cuántas trae?" : "Cantidad del paquete")
     }
 
     private var unitMenu: some View {
@@ -420,7 +559,7 @@ struct PackageSizeField: View {
                     .strokeBorder(Color.borderInput, lineWidth: 1.5)
             }
         }
-        .accessibilityLabel("Unidad: \(input.selectedUnit?.abbreviation ?? "")")
+        .accessibilityLabel(input.isBulk ? "Unidad de empaque: \(input.selectedUnit?.abbreviation ?? "")" : "Unidad: \(input.selectedUnit?.abbreviation ?? "")")
     }
 
     private var packItemQuantityInput: some View {
@@ -473,34 +612,74 @@ struct PackageSizeField: View {
 // MARK: - Previews
 
 #if DEBUG
-#Preview("Leche en modo piezas - Claro") {
+#Preview("Harina en mayoreo (g) - Claro") {
     let store = LocalStore.preview()
     let input = PackageSizeInput(
         store: store,
-        baseUnit: .ml,
+        baseUnit: .g,
         conversions: [],
-        quantityText: "24",
-        packItemQuantityText: "900"
+        quantityText: "10",
+        packItemQuantityText: "1",
+        isBulk: true
     )
-    if let pzUnit = store.data.availableKitchenUnits().first(where: { $0.id == "sys.pz" }) {
-        input.selectUnit(pzUnit)
+    if let kgUnit = store.data.availableKitchenUnits().first(where: { $0.id == "sys.kg" }) {
+        input.selectedPackItemUnit = kgUnit
     }
     return PackageSizeField(input: input)
         .padding()
 }
 
-#Preview("Leche en modo piezas - Letra AX3") {
+#Preview("Leche en mayoreo (ml) - Claro") {
     let store = LocalStore.preview()
     let input = PackageSizeInput(
         store: store,
         baseUnit: .ml,
         conversions: [],
         quantityText: "24",
-        packItemQuantityText: "900"
+        packItemQuantityText: "900",
+        isBulk: true
     )
-    if let pzUnit = store.data.availableKitchenUnits().first(where: { $0.id == "sys.pz" }) {
-        input.selectUnit(pzUnit)
-    }
+    return PackageSizeField(input: input)
+        .padding()
+}
+
+#Preview("Huevos en mayoreo (pz) - Claro") {
+    let store = LocalStore.preview()
+    let input = PackageSizeInput(
+        store: store,
+        baseUnit: .pz,
+        conversions: [],
+        quantityText: "12",
+        packItemQuantityText: "30",
+        isBulk: true
+    )
+    return PackageSizeField(input: input)
+        .padding()
+}
+
+#Preview("Paquete simple (g) - Claro") {
+    let store = LocalStore.preview()
+    let input = PackageSizeInput(
+        store: store,
+        baseUnit: .g,
+        conversions: [],
+        quantityText: "1",
+        isBulk: false
+    )
+    return PackageSizeField(input: input)
+        .padding()
+}
+
+#Preview("Mayoreo en AX3 - Accesibilidad") {
+    let store = LocalStore.preview()
+    let input = PackageSizeInput(
+        store: store,
+        baseUnit: .ml,
+        conversions: [],
+        quantityText: "24",
+        packItemQuantityText: "900",
+        isBulk: true
+    )
     return PackageSizeField(input: input)
         .padding()
         .dynamicTypeSize(.accessibility3)
