@@ -189,27 +189,19 @@ struct RecipeDetailView: View {
     }
 
     private func yieldDescription(recipe: Recipe) -> String {
+        let baseName: String = switch recipe.yieldUnit {
+        case .pz: "pieza"
+        case .g: "gramo"
+        case .ml: "mililitro"
+        }
         let qty = Quantity.format(recipe.yieldQuantity)
-        let unitWord = yieldUnitWord(quantity: recipe.yieldQuantity, unit: recipe.yieldUnit)
+        let unitWord = UnitName.forQuantity(recipe.yieldQuantity, name: baseName)
         var text = "Rinde \(qty) \(unitWord)"
         if let servings = recipe.servings {
             let servingsWord = servings == 1 ? "1 porción" : "\(servings) porciones"
             text += " · \(servingsWord)"
         }
         return text
-    }
-
-    private func yieldUnitWord(quantity: String, unit: BaseUnit) -> String {
-        let clean = quantity.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: ",", with: ".")
-        let isSingular = (clean == "1" || clean == "1.0" || clean == "1.00" || clean == "1.000")
-        switch unit {
-        case .g:
-            return isSingular ? "gramo" : "gramos"
-        case .ml:
-            return isSingular ? "mililitro" : "mililitros"
-        case .pz:
-            return isSingular ? "pieza" : "piezas"
-        }
     }
 
     // MARK: - Selector de versión
@@ -745,13 +737,13 @@ struct CostLineRow: View {
     private var detailText: String {
         switch line.kind {
         case .ingredient:
-            let qtyUnit = "\(Quantity.format(line.quantity)) \(line.unitName ?? "")".trimmingCharacters(in: .whitespaces)
+            let qtyUnit = UnitName.withQuantity(line.quantity, name: line.unitName)
             if let label = line.presentationLabel, !label.trimmingCharacters(in: .whitespaces).isEmpty {
                 return "\(qtyUnit) · \(label)"
             }
             return qtyUnit
         case .recipe:
-            let qtyUnit = "\(Quantity.format(line.quantity)) \(line.unitName ?? "")".trimmingCharacters(in: .whitespaces)
+            let qtyUnit = UnitName.withQuantity(line.quantity, name: line.unitName)
             return "Tu receta · \(qtyUnit)"
         }
     }

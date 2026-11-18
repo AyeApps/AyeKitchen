@@ -8,6 +8,7 @@ struct RecipeEditorView: View {
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var model: RecipeEditorModel
     private let store: LocalStore
@@ -171,31 +172,22 @@ struct RecipeEditorView: View {
 
     private var yieldSection: some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
-            Text("¿Cuánto rinde?")
+            Text("¿Cuánto sale?")
                 .sectionTitleStyle()
 
             TipView(RecipeYieldTip())
                 .tipBackground(.surfaceCard)
 
-            HStack(spacing: Spacing.md) {
-                TextField("", text: $model.yieldQuantity)
-                    .keyboardType(.decimalPad)
-                    .font(.body.weight(.heavy).monospacedDigit())
-                    .multilineTextAlignment(.center)
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+                Text("¿Cómo la cuentas?")
+                    .font(.subheadline.weight(.bold))
                     .foregroundStyle(.inkPrimary)
-                    .frame(width: 80, height: 52)
-                    .background(.surfaceInput, in: .rect(cornerRadius: Radius.card))
-                    .overlay {
-                        RoundedRectangle(cornerRadius: Radius.card)
-                            .strokeBorder(Color.borderInput, lineWidth: 1.5)
-                    }
-                    .accessibilityLabel("Cantidad de rendimiento")
 
                 if dynamicTypeSize.isAccessibilitySize {
                     Picker("Unidad de rendimiento", selection: $model.yieldUnit) {
                         Text("Piezas").tag(BaseUnit.pz)
-                        Text("Gramos").tag(BaseUnit.g)
-                        Text("Mililitros").tag(BaseUnit.ml)
+                        Text("Peso (g)").tag(BaseUnit.g)
+                        Text("Volumen (ml)").tag(BaseUnit.ml)
                     }
                     .pickerStyle(.menu)
                     .font(.body.weight(.bold))
@@ -203,59 +195,206 @@ struct RecipeEditorView: View {
                 } else {
                     Picker("Unidad de rendimiento", selection: $model.yieldUnit) {
                         Text("Piezas").tag(BaseUnit.pz)
-                        Text("Gramos").tag(BaseUnit.g)
-                        Text("Mililitros").tag(BaseUnit.ml)
+                        Text("Peso (g)").tag(BaseUnit.g)
+                        Text("Volumen (ml)").tag(BaseUnit.ml)
                     }
                     .pickerStyle(.segmented)
                 }
             }
 
-            servingsRow
+            yieldQuantityRow
+
+            servingsSection
+
+            if let summary = yieldSummary {
+                Text(summary)
+                    .font(.subheadline)
+                    .foregroundStyle(.tint)
+            }
+
+            if showsSinglePieceWithoutServingsHint {
+                Text("¿Te sale más de una pieza? Escribe cuántas para saber cuánto cuesta cada una.")
+                    .font(.footnote)
+                    .foregroundStyle(.inkMuted)
+            }
         }
     }
 
-    private var servingsRow: some View {
-        HStack {
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Porciones")
-                    .font(.subheadline.weight(.bold))
+    private var yieldPrefixText: String {
+        switch model.yieldUnit {
+        case .pz: "Salen"
+        case .g: "Pesa en total"
+        case .ml: "Da en total"
+        }
+    }
+
+    private var yieldUnitWord: String {
+        let parsed = Quantity.parse(model.yieldQuantity) ?? "2"
+        let baseName: String = switch model.yieldUnit {
+        case .pz: "pieza"
+        case .g: "gramo"
+        case .ml: "mililitro"
+        }
+        return UnitName.forQuantity(parsed, name: baseName)
+    }
+
+    private var yieldQuantityField: some View {
+        TextField("", text: $model.yieldQuantity)
+            .keyboardType(.decimalPad)
+            .font(.body.weight(.heavy).monospacedDigit())
+            .multilineTextAlignment(.center)
+            .foregroundStyle(.inkPrimary)
+            .frame(width: 80, height: 52)
+            .background(.surfaceInput, in: .rect(cornerRadius: Radius.card))
+            .overlay {
+                RoundedRectangle(cornerRadius: Radius.card)
+                    .strokeBorder(Color.borderInput, lineWidth: 1.5)
+            }
+            .accessibilityLabel("Cantidad de rendimiento")
+    }
+
+    @ViewBuilder
+    private var yieldQuantityRow: some View {
+        if dynamicTypeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+                Text(yieldPrefixText)
+                    .font(.body)
                     .foregroundStyle(.inkPrimary)
 
-                if let s = model.servings {
-                    Text("\(s) \(s == 1 ? "porción" : "porciones")")
-                        .font(.subheadline)
-                        .foregroundStyle(.tint)
-                } else {
-                    Text("Sin porciones")
-                        .font(.subheadline)
-                        .foregroundStyle(.inkMuted)
+                HStack(spacing: Spacing.sm) {
+                    yieldQuantityField
+
+                    Text(yieldUnitWord)
+                        .font(.body)
+                        .foregroundStyle(.inkPrimary)
                 }
             }
+        } else {
+            HStack(spacing: Spacing.sm) {
+                Text(yieldPrefixText)
+                    .font(.body)
+                    .foregroundStyle(.inkPrimary)
 
-            Spacer()
+                yieldQuantityField
 
-            Stepper(
-                "",
-                onIncrement: {
-                    if let s = model.servings {
-                        model.servings = s + 1
-                    } else {
-                        model.servings = 1
-                    }
-                },
-                onDecrement: {
-                    if let s = model.servings {
-                        if s <= 1 {
-                            model.servings = nil
-                        } else {
-                            model.servings = s - 1
+                Text(yieldUnitWord)
+                    .font(.body)
+                    .foregroundStyle(.inkPrimary)
+            }
+        }
+    }
+
+    private var servingsToggleBinding: Binding<Bool> {
+        Binding(
+            get: { model.servings != nil },
+            set: { isOn in
+                withAnimation(Motion.animation(Motion.content, reduceMotion: reduceMotion)) {
+                    if isOn {
+                        if model.servings == nil {
+                            model.servings = 1
                         }
+                    } else {
+                        model.servings = nil
                     }
                 }
-            )
-            .labelsHidden()
+            }
+        )
+    }
+
+    private var servingsSection: some View {
+        VStack(alignment: .leading, spacing: Spacing.sm) {
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+                Toggle("La parto en porciones", isOn: servingsToggleBinding)
+                    .font(.body)
+                    .foregroundStyle(.inkPrimary)
+                    .tint(Color.accentColor)
+
+                Text("Opcional. Por ejemplo, un pastel que partes en 12 rebanadas. Te decimos cuánto cuesta cada porción.")
+                    .font(.footnote)
+                    .foregroundStyle(.inkMuted)
+            }
+
+            if let servings = model.servings {
+                HStack {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("En total salen")
+                            .font(.subheadline.weight(.bold))
+                            .foregroundStyle(.inkPrimary)
+
+                        let servingsWord = servings == 1 ? "1 porción" : "\(servings) porciones"
+                        Text(servingsWord)
+                            .font(.subheadline)
+                            .foregroundStyle(.tint)
+                    }
+
+                    Spacer()
+
+                    Stepper(
+                        "",
+                        onIncrement: {
+                            model.servings = (model.servings ?? 1) + 1
+                        },
+                        onDecrement: {
+                            if let s = model.servings, s > 1 {
+                                model.servings = s - 1
+                            }
+                        }
+                    )
+                    .labelsHidden()
+                }
+                .padding(.vertical, Spacing.xs)
+            }
         }
-        .padding(.vertical, Spacing.xs)
+    }
+
+    private var yieldSummary: String? {
+        guard let parsedYield = Quantity.parse(model.yieldQuantity),
+              let yieldDecimal = Decimal(string: parsedYield, locale: Locale(identifier: "en_US_POSIX")),
+              yieldDecimal > 0 else {
+            return nil
+        }
+
+        let baseName: String = switch model.yieldUnit {
+        case .pz: "pieza"
+        case .g: "gramo"
+        case .ml: "mililitro"
+        }
+
+        let verb = yieldDecimal == 1 ? "Te sale" : "Te salen"
+        let totalQtyUnit = UnitName.withQuantity(parsedYield, name: baseName)
+
+        guard let servings = model.servings else {
+            return "\(verb) \(totalQtyUnit)."
+        }
+
+        let portionsText = servings == 1 ? "1 porción" : "\(servings) porciones"
+
+        if model.yieldUnit == .pz && yieldDecimal == 1 {
+            return "\(verb) \(totalQtyUnit) que partes en \(portionsText)."
+        }
+
+        let perServing = yieldDecimal / Decimal(servings)
+        var rounded = Decimal()
+        var copy = perServing
+        NSDecimalRound(&rounded, &copy, 2, .plain)
+        let roundedStr = "\(rounded)"
+        let formattedPerServingNumber = Quantity.format(roundedStr)
+        let perServingUnit = UnitName.forQuantity(roundedStr, name: baseName)
+        let perServingText = "\(formattedPerServingNumber) \(perServingUnit)"
+
+        if model.yieldUnit == .pz {
+            return "\(verb) \(totalQtyUnit) en \(portionsText) (\(perServingText) por porción)."
+        } else {
+            return "\(verb) \(totalQtyUnit) en \(portionsText) (unos \(perServingText) por porción)."
+        }
+    }
+
+    private var showsSinglePieceWithoutServingsHint: Bool {
+        guard model.yieldUnit == .pz else { return false }
+        guard Quantity.parse(model.yieldQuantity) == "1" else { return false }
+        guard model.servings == nil else { return false }
+        guard !model.items.isEmpty else { return false }
+        return true
     }
 
     private var ingredientsSection: some View {
@@ -456,6 +595,7 @@ struct RecipeEditorView: View {
             do {
                 let saved = try model.save()
                 onSave?(saved)
+                Haptics.success()
                 dismiss()
             } catch {
                 model.errorMessage = userFacingRecipeError(error)
@@ -480,6 +620,48 @@ struct RecipeEditorView: View {
 #Preview("Nueva Receta") {
     let previewStore = LocalStore.preview()
     RecipeEditorView(mode: .create, store: previewStore) { _ in }
+}
+
+#Preview("Pastel — 1 pieza y 12 porciones") {
+    var data = KitchenData.previewSample
+    let pastel = Recipe(
+        id: "rec-pastel-12",
+        name: "Pastel de tres leches",
+        items: [
+            RecipeItem(kind: .ingredient, refId: "ing-harina", quantity: "300"),
+            RecipeItem(kind: .ingredient, refId: "ing-leche", quantity: "1", unitId: "sys.tz"),
+            RecipeItem(kind: .ingredient, refId: "ing-huevo", quantity: "4")
+        ],
+        yieldQuantity: "1",
+        yieldUnit: .pz,
+        servings: 12,
+        createdAt: Date(),
+        updatedAt: Date()
+    )
+    data.recipes.append(pastel)
+    let store = LocalStore.preview(data)
+    return RecipeEditorView(mode: .edit(recipeId: pastel.id), store: store) { _ in }
+}
+
+#Preview("Galletas — 24 piezas sin porciones") {
+    var data = KitchenData.previewSample
+    let galletas = Recipe(
+        id: "rec-galletas-24",
+        name: "Galletas de mantequilla",
+        items: [
+            RecipeItem(kind: .ingredient, refId: "ing-harina", quantity: "250"),
+            RecipeItem(kind: .ingredient, refId: "ing-mantequilla", quantity: "150"),
+            RecipeItem(kind: .ingredient, refId: "ing-azucar", quantity: "100")
+        ],
+        yieldQuantity: "24",
+        yieldUnit: .pz,
+        servings: nil,
+        createdAt: Date(),
+        updatedAt: Date()
+    )
+    data.recipes.append(galletas)
+    let store = LocalStore.preview(data)
+    return RecipeEditorView(mode: .edit(recipeId: galletas.id), store: store) { _ in }
 }
 
 #Preview("Editar Receta — Pastel de vainilla") {

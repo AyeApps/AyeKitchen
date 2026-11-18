@@ -69,27 +69,7 @@ func userFacingRecipeError(_ error: Error) -> String {
 // MARK: - Formateo de cantidad y unidad
 
 func formatQuantityAndUnit(quantity: String, unitName: String?) -> String {
-    let formattedQty = Quantity.format(quantity)
-    guard let unitName = unitName, !unitName.isEmpty else {
-        return formattedQty
-    }
-    let isSingle = (Quantity.parse(quantity) == "1")
-    let lower = unitName.lowercased()
-    let displayUnit: String
-    if lower == "taza" || lower == "tz" {
-        displayUnit = isSingle ? "taza" : "tazas"
-    } else if lower == "cucharada" || lower == "cda" {
-        displayUnit = isSingle ? "cucharada" : "cucharadas"
-    } else if lower == "cucharadita" || lower == "cdta" {
-        displayUnit = isSingle ? "cucharadita" : "cucharaditas"
-    } else if lower == "pieza" || lower == "pz" {
-        displayUnit = isSingle ? "pieza" : "piezas"
-    } else if lower == "docena" || lower == "doc" {
-        displayUnit = isSingle ? "docena" : "docenas"
-    } else {
-        displayUnit = unitName
-    }
-    return "\(formattedQty) \(displayUnit)"
+    UnitName.withQuantity(quantity, name: unitName)
 }
 
 // MARK: - ViewModel del Editor de Recetas
