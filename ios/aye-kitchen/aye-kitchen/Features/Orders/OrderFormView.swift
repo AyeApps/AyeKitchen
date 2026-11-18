@@ -2,48 +2,68 @@ import SwiftUI
 import TipKit
 import KitchenDomain
 
-/// Formulario para crear o editar un pedido (Bloque I18 local-first).
+/// Formulario para crear o editar un pedido (Bloque I18 local-first / I44 borradores).
 struct OrderFormView: View {
     typealias Mode = OrderFormModel.Mode
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
 
     @State private var model: OrderFormModel
     @State private var showingRecipePicker = false
     @State private var showingCustomerPicker = false
+    @State private var showingCancelDialog = false
     let onSave: (@MainActor @Sendable (Order) -> Void)?
 
     init(
         _ mode: Mode = .create,
         store: LocalStore = .shared,
+        usesDraft: Bool = true,
+        initialDraftSavedAt: Date? = nil,
+        omittedRecipesCount: Int = 0,
         onSave: (@MainActor @Sendable (Order) -> Void)? = nil
     ) {
-        self._model = State(initialValue: OrderFormModel(mode: mode, store: store))
+        self._model = State(
+            initialValue: OrderFormModel(
+                mode: mode,
+                store: store,
+                usesDraft: usesDraft,
+                initialDraftSavedAt: initialDraftSavedAt,
+                omittedRecipesCount: omittedRecipesCount
+            )
+        )
         self.onSave = onSave
     }
 
     init(
         mode: Mode,
         store: LocalStore = .shared,
+        usesDraft: Bool = true,
         onSave: (@MainActor @Sendable (Order) -> Void)? = nil
     ) {
-        self.init(mode, store: store, onSave: onSave)
+        self.init(mode, store: store, usesDraft: usesDraft, onSave: onSave)
     }
 
     init(
         orderId: String?,
         store: LocalStore = .shared,
+        usesDraft: Bool = true,
         onSave: (@MainActor @Sendable (Order) -> Void)? = nil
     ) {
         let mode: Mode = orderId.map { .edit(orderId: $0) } ?? .create
-        self.init(mode, store: store, onSave: onSave)
+        self.init(mode, store: store, usesDraft: usesDraft, onSave: onSave)
     }
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: Spacing.section) {
+                    if let savedAt = model.draftSavedAt {
+                        draftBannerSection(savedAt: savedAt)
+                    }
+
                     inputFields
                     productsSection
 
@@ -78,11 +98,32 @@ struct OrderFormView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancelar") {
-                        dismiss()
+                        if model.hasChanges {
+                            showingCancelDialog = true
+                        } else {
+                            model.cancelWithoutChanges()
+                            dismiss()
+                        }
                     }
                     .fontWeight(.semibold)
                     .foregroundStyle(.tint)
                 }
+            }
+            .confirmationDialog(
+                "¿Qué hacemos con lo que escribiste?",
+                isPresented: $showingCancelDialog,
+                titleVisibility: .visible
+            ) {
+                Button("Guardar borrador") {
+                    model.saveDraft()
+                    model.markFinished()
+                    dismiss()
+                }
+                Button("Descartar cambios", role: .destructive) {
+                    model.cancelAndDiscardChanges()
+                    dismiss()
+                }
+                Button("Seguir editando", role: .cancel) {}
             }
             .sheet(isPresented: $showingRecipePicker) {
                 RecipePickerSheet(store: model.store) { selectedRecipe in
@@ -99,6 +140,35 @@ struct OrderFormView: View {
             }
             .onChange(of: model.hasRecipeYieldingSeveral) { _, newValue in
                 OrderSoldByTip.hasRecipeYieldingSeveral = newValue
+            }
+            .onChange(of: scenePhase) { _, newPhase in
+                if newPhase == .background {
+                    model.saveDraftIfNeeded()
+                }
+            }
+            .onDisappear {
+                model.handleDisappear()
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func draftBannerSection(savedAt: Date) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            DraftRestoredBanner(savedAt: savedAt) {
+                withAnimation(Motion.animation(Motion.content, reduceMotion: reduceMotion)) {
+                    model.discardDraftAndReset()
+                }
+            }
+
+            if model.omittedRecipesCount > 0 {
+                let note = model.omittedRecipesCount == 1
+                    ? "Quitamos una receta que ya no existe."
+                    : "Quitamos \(model.omittedRecipesCount) recetas que ya no existen."
+                Text(note)
+                    .font(.footnote)
+                    .foregroundStyle(.inkMuted)
+                    .padding(.horizontal, Spacing.xs)
             }
         }
     }
@@ -380,6 +450,23 @@ struct OrderFormView: View {
 
 #Preview("Editar pedido — ord-2") {
     OrderFormView(.edit(orderId: "ord-2"), store: .preview())
+}
+
+#Preview("Borrador recuperado") {
+    OrderFormView(
+        .create,
+        store: .preview(),
+        initialDraftSavedAt: .now.addingTimeInterval(-300)
+    )
+}
+
+#Preview("Borrador con receta omitida") {
+    OrderFormView(
+        .create,
+        store: .preview(),
+        initialDraftSavedAt: .now.addingTimeInterval(-300),
+        omittedRecipesCount: 1
+    )
 }
 
 #Preview("Letra AX3") {
