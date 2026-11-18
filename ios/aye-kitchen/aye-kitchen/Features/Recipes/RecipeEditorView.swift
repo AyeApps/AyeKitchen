@@ -218,6 +218,16 @@ struct RecipeEditorView: View {
                     .foregroundStyle(.inkMuted)
             }
         }
+        .onChange(of: model.yieldUnit) { oldUnit, newUnit in
+            withAnimation(Motion.animation(Motion.content, reduceMotion: reduceMotion)) {
+                model.handleYieldUnitChange(from: oldUnit, to: newUnit)
+            }
+        }
+        .onChange(of: model.yieldQuantity) { oldQty, newQty in
+            withAnimation(Motion.animation(Motion.content, reduceMotion: reduceMotion)) {
+                model.handleYieldQuantityChange(from: oldQty, to: newQty)
+            }
+        }
     }
 
     private var yieldPrefixText: String {
@@ -295,15 +305,13 @@ struct RecipeEditorView: View {
 
     private var servingsToggleBinding: Binding<Bool> {
         Binding(
-            get: { model.servings != nil },
+            get: { model.hasServings },
             set: { isOn in
                 withAnimation(Motion.animation(Motion.content, reduceMotion: reduceMotion)) {
                     if isOn {
-                        if model.servings == nil {
-                            model.servings = 1
-                        }
+                        model.turnOnServings()
                     } else {
-                        model.servings = nil
+                        model.turnOffServings()
                     }
                 }
             }
@@ -323,17 +331,18 @@ struct RecipeEditorView: View {
                     .foregroundStyle(.inkMuted)
             }
 
-            if let servings = model.servings {
+            if model.hasServings {
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("En total salen")
+                        Text(model.isPerPieceMode ? "Cada pieza la parto en" : "En total salen")
                             .font(.subheadline.weight(.bold))
                             .foregroundStyle(.inkPrimary)
+                            .contentTransition(.opacity)
 
-                        let servingsWord = servings == 1 ? "1 porción" : "\(servings) porciones"
-                        Text(servingsWord)
+                        Text(model.servingsCounterSubtitle)
                             .font(.subheadline)
                             .foregroundStyle(.tint)
+                            .contentTransition(.opacity)
                     }
 
                     Spacer()
@@ -341,17 +350,16 @@ struct RecipeEditorView: View {
                     Stepper(
                         "",
                         onIncrement: {
-                            model.servings = (model.servings ?? 1) + 1
+                            model.incrementServings()
                         },
                         onDecrement: {
-                            if let s = model.servings, s > 1 {
-                                model.servings = s - 1
-                            }
+                            model.decrementServings()
                         }
                     )
                     .labelsHidden()
                 }
                 .padding(.vertical, Spacing.xs)
+                .animation(Motion.animation(Motion.content, reduceMotion: reduceMotion), value: model.isPerPieceMode)
             }
         }
     }
@@ -372,7 +380,23 @@ struct RecipeEditorView: View {
         let verb = yieldDecimal == 1 ? "Te sale" : "Te salen"
         let totalQtyUnit = UnitName.withQuantity(parsedYield, name: baseName)
 
-        guard let servings = model.servings else {
+        guard model.hasServings else {
+            return "\(verb) \(totalQtyUnit)."
+        }
+
+        if model.isPerPieceMode, let pieces = model.integerYieldPieces, let spp = model.servingsPerPiece {
+            if pieces == 1 {
+                let portionsText = spp == 1 ? "1 porción" : "\(spp) porciones"
+                return "\(verb) \(totalQtyUnit) que partes en \(portionsText)."
+            } else if spp == 1 {
+                return "\(verb) \(totalQtyUnit), una porción cada una."
+            } else {
+                let total = pieces * spp
+                return "\(verb) \(totalQtyUnit); cada una la partes en \(spp) porciones: \(total) porciones en total."
+            }
+        }
+
+        guard let servings = model.totalServings else {
             return "\(verb) \(totalQtyUnit)."
         }
 
@@ -401,7 +425,7 @@ struct RecipeEditorView: View {
     private var showsSinglePieceWithoutServingsHint: Bool {
         guard model.yieldUnit == .pz else { return false }
         guard Quantity.parse(model.yieldQuantity) == "1" else { return false }
-        guard model.servings == nil else { return false }
+        guard !model.hasServings else { return false }
         guard !model.items.isEmpty else { return false }
         return true
     }
@@ -650,6 +674,25 @@ struct RecipeEditorView: View {
     data.recipes.append(pastel)
     let store = LocalStore.preview(data)
     return RecipeEditorView(mode: .edit(recipeId: pastel.id), store: store) { _ in }
+}
+
+#Preview("Galletas — 2 piezas, 2 porciones por pieza") {
+    var data = KitchenData.previewSample
+    let galletas = Recipe(
+        id: "rec-galletas-2-2",
+        name: "Galletas de avena",
+        items: [
+            RecipeItem(kind: .ingredient, refId: "ing-harina", quantity: "100")
+        ],
+        yieldQuantity: "2",
+        yieldUnit: .pz,
+        servings: 4,
+        createdAt: Date(),
+        updatedAt: Date()
+    )
+    data.recipes.append(galletas)
+    let store = LocalStore.preview(data)
+    return RecipeEditorView(mode: .edit(recipeId: galletas.id), store: store) { _ in }
 }
 
 #Preview("Galletas — 24 piezas sin porciones") {

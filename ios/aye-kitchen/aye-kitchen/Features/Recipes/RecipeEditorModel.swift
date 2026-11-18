@@ -84,6 +84,7 @@ final class RecipeEditorModel {
     var yieldQuantity: String = "1"
     var yieldUnit: BaseUnit = .pz
     var servings: Int? = nil
+    var servingsPerPiece: Int? = nil
     var items: [RecipeEditorLine] = []
     var extraCosts: [ExtraCost] = []
     var allUnits: [KitchenUnit] = []
@@ -112,13 +113,61 @@ final class RecipeEditorModel {
         return !isSaving
     }
 
+    static func parseIntegerPieces(_ quantityText: String) -> Int? {
+        guard let parsed = Quantity.parse(quantityText),
+              let dec = Decimal(string: parsed, locale: Locale(identifier: "en_US_POSIX")),
+              dec > 0 else {
+            return nil
+        }
+        var rounded = Decimal()
+        var copy = dec
+        NSDecimalRound(&rounded, &copy, 0, .plain)
+        guard rounded == dec else { return nil }
+        let intVal = NSDecimalNumber(decimal: dec).intValue
+        return intVal > 0 ? intVal : nil
+    }
+
+    var integerYieldPieces: Int? {
+        guard yieldUnit == .pz else { return nil }
+        return Self.parseIntegerPieces(yieldQuantity)
+    }
+
+    var isPerPieceMode: Bool {
+        guard yieldUnit == .pz else { return false }
+        guard integerYieldPieces != nil else { return false }
+        return servingsPerPiece != nil
+    }
+
+    var hasServings: Bool {
+        servings != nil || servingsPerPiece != nil
+    }
+
+    /// Total de porciones que se guarda en la receta.
+    /// En modo por pieza calcula piezas × porciones por pieza; fuera de él devuelve servings.
+    var totalServings: Int? {
+        if isPerPieceMode, let pieces = integerYieldPieces, let spp = servingsPerPiece {
+            return max(1, pieces * spp)
+        }
+        return servings
+    }
+
+    var servingsCounterSubtitle: String {
+        if isPerPieceMode {
+            let count = servingsPerPiece ?? 1
+            return count == 1 ? "1 porción" : "\(count) porciones"
+        } else {
+            let count = servings ?? 1
+            return count == 1 ? "1 porción" : "\(count) porciones"
+        }
+    }
+
     var hasUnsavedChanges: Bool {
         if isEditing {
             if name != initialName { return true }
             if descriptionText != initialDescription { return true }
             if yieldQuantity != initialYieldQuantity { return true }
             if yieldUnit != initialYieldUnit { return true }
-            if servings != initialServings { return true }
+            if totalServings != initialServings { return true }
             if extraCosts != initialExtraCosts { return true }
 
             if items.count != initialItems.count { return true }
@@ -138,7 +187,7 @@ final class RecipeEditorModel {
             if !descriptionText.trimmingCharacters(in: .whitespaces).isEmpty { return true }
             if yieldQuantity != "1" { return true }
             if yieldUnit != .pz { return true }
-            if servings != nil { return true }
+            if totalServings != nil { return true }
             if !items.isEmpty { return true }
             if !extraCosts.isEmpty { return true }
             return false
@@ -158,6 +207,17 @@ final class RecipeEditorModel {
             self.yieldUnit = recipe.yieldUnit
             self.servings = recipe.servings
             self.extraCosts = recipe.extraCosts
+
+            if recipe.yieldUnit == .pz,
+               let s = recipe.servings,
+               s > 0,
+               let pieces = Self.parseIntegerPieces(recipe.yieldQuantity),
+               pieces > 0,
+               s % pieces == 0 {
+                self.servingsPerPiece = s / pieces
+            } else {
+                self.servingsPerPiece = nil
+            }
 
             var mappedLines: [RecipeEditorLine] = []
             for it in recipe.items {
@@ -232,6 +292,100 @@ final class RecipeEditorModel {
         extraCosts.removeAll(where: { $0.name == cost.name && $0.costCents == cost.costCents })
     }
 
+    func incrementServings() {
+        if isPerPieceMode {
+            let next = (servingsPerPiece ?? 1) + 1
+            setServingsPerPiece(next)
+        } else {
+            let next = (servings ?? 1) + 1
+            setTotalServings(next)
+        }
+    }
+
+    func decrementServings() {
+        if isPerPieceMode {
+            if let spp = servingsPerPiece, spp > 1 {
+                setServingsPerPiece(spp - 1)
+            }
+        } else {
+            if let s = servings, s > 1 {
+                setTotalServings(s - 1)
+            }
+        }
+    }
+
+    func setServingsPerPiece(_ value: Int) {
+        let clamped = max(1, value)
+        servingsPerPiece = clamped
+        if let pieces = integerYieldPieces {
+            servings = max(1, pieces * clamped)
+        }
+    }
+
+    func setTotalServings(_ value: Int) {
+        let clamped = max(1, value)
+        servings = clamped
+        servingsPerPiece = nil
+    }
+
+    func turnOnServings() {
+        if yieldUnit == .pz, let pieces = integerYieldPieces {
+            servingsPerPiece = 1
+            servings = max(1, pieces * 1)
+        } else {
+            servingsPerPiece = nil
+            servings = 1
+        }
+    }
+
+    func turnOffServings() {
+        servings = nil
+        servingsPerPiece = nil
+    }
+
+    func handleYieldUnitChange(from oldUnit: BaseUnit, to newUnit: BaseUnit) {
+        guard oldUnit != newUnit else { return }
+        guard hasServings else { return }
+
+        if newUnit == .pz {
+            if let pieces = integerYieldPieces {
+                let currentTotal = servings ?? 1
+                if currentTotal > 0 && currentTotal % pieces == 0 {
+                    servingsPerPiece = max(1, currentTotal / pieces)
+                } else {
+                    servingsPerPiece = 1
+                }
+                servings = max(1, pieces * (servingsPerPiece ?? 1))
+            } else {
+                servingsPerPiece = nil
+            }
+        } else {
+            let currentTotal = totalServings ?? servings ?? 1
+            servings = max(1, currentTotal)
+            servingsPerPiece = nil
+        }
+    }
+
+    func handleYieldQuantityChange(from oldQty: String, to newQty: String) {
+        guard oldQty != newQty else { return }
+        guard hasServings else { return }
+        guard yieldUnit == .pz else { return }
+
+        if let pieces = integerYieldPieces {
+            if let spp = servingsPerPiece {
+                servings = max(1, pieces * spp)
+            } else {
+                let currentTotal = servings ?? 1
+                if currentTotal > 0 && currentTotal % pieces == 0 {
+                    servingsPerPiece = max(1, currentTotal / pieces)
+                } else {
+                    servingsPerPiece = 1
+                }
+                servings = max(1, pieces * (servingsPerPiece ?? 1))
+            }
+        }
+    }
+
     func save() throws -> Recipe {
         isSaving = true
         errorMessage = nil
@@ -255,6 +409,9 @@ final class RecipeEditorModel {
             )
         }
 
+        let servingsToSave = totalServings
+        self.servings = servingsToSave
+
         switch mode {
         case .create:
             return try store.mutate { data, ctx in
@@ -265,7 +422,7 @@ final class RecipeEditorModel {
                     extraCosts: extraCosts,
                     yieldQuantity: parsedYield,
                     yieldUnit: yieldUnit,
-                    servings: servings,
+                    servings: servingsToSave,
                     ctx: ctx
                 )
             }
@@ -279,7 +436,7 @@ final class RecipeEditorModel {
                     extraCosts: extraCosts,
                     yieldQuantity: parsedYield,
                     yieldUnit: yieldUnit,
-                    servings: servings,
+                    servings: servingsToSave,
                     ctx: ctx
                 )
             }

@@ -337,6 +337,18 @@ struct RecipeDetailView: View {
                 .monospacedDigit()
                 .foregroundStyle(.inkPrimary)
 
+            if let recipe = model.recipe,
+               recipe.yieldUnit == .pz,
+               let yieldQty = Qty.decimal(recipe.yieldQuantity),
+               yieldQty > 1,
+               let perUnitDecimal = Qty.decimal(cost.costPerYieldUnit) {
+                let perPieceCents = CostingMath.roundToCents(perUnitDecimal)
+                Text("\(Money.format(cents: perPieceCents)) por pieza")
+                    .font(.subheadline)
+                    .foregroundStyle(.inkMuted)
+                    .monospacedDigit()
+            }
+
             if let perServing = cost.costPerServingCents {
                 Text("\(Money.format(cents: perServing)) por porción")
                     .font(.subheadline)
