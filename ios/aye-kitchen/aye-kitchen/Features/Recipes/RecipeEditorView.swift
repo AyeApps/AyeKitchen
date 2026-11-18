@@ -267,45 +267,7 @@ struct RecipeEditorView: View {
             TipView(RecipeYieldTip())
                 .tipBackground(.surfaceCard)
 
-            VStack(alignment: .leading, spacing: Spacing.xs) {
-                Text("¿Cómo la cuentas?")
-                    .font(.subheadline.weight(.bold))
-                    .foregroundStyle(.inkPrimary)
-
-                if dynamicTypeSize.isAccessibilitySize {
-                    Picker("Unidad de rendimiento", selection: $model.yieldUnit) {
-                        Text("Piezas").tag(BaseUnit.pz)
-                        Text("Peso (g)").tag(BaseUnit.g)
-                        Text("Volumen (ml)").tag(BaseUnit.ml)
-                    }
-                    .pickerStyle(.menu)
-                    .font(.body.weight(.bold))
-                    .tint(Color.accentColor)
-                } else {
-                    Picker("Unidad de rendimiento", selection: $model.yieldUnit) {
-                        Text("Piezas").tag(BaseUnit.pz)
-                        Text("Peso (g)").tag(BaseUnit.g)
-                        Text("Volumen (ml)").tag(BaseUnit.ml)
-                    }
-                    .pickerStyle(.segmented)
-                }
-            }
-
-            yieldQuantityRow
-
-            servingsSection
-
-            if let summary = yieldSummary {
-                Text(summary)
-                    .font(.subheadline)
-                    .foregroundStyle(.tint)
-            }
-
-            if showsSinglePieceWithoutServingsHint {
-                Text("¿Te sale más de una pieza? Escribe cuántas para saber cuánto cuesta cada una.")
-                    .font(.footnote)
-                    .foregroundStyle(.inkMuted)
-            }
+            yieldCard
         }
         .onChange(of: model.yieldUnit) { oldUnit, newUnit in
             withAnimation(Motion.animation(Motion.content, reduceMotion: reduceMotion)) {
@@ -315,6 +277,52 @@ struct RecipeEditorView: View {
         .onChange(of: model.yieldQuantity) { oldQty, newQty in
             withAnimation(Motion.animation(Motion.content, reduceMotion: reduceMotion)) {
                 model.handleYieldQuantityChange(from: oldQty, to: newQty)
+            }
+        }
+    }
+
+    private var yieldCard: some View {
+        VStack(alignment: .leading, spacing: Spacing.lg) {
+            howYouCountSection
+
+            yieldQuantityRow
+
+            Divider()
+
+            servingsSection
+        }
+        .padding(Spacing.lg)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(.surfaceCard, in: .rect(cornerRadius: Radius.card))
+        .overlay {
+            RoundedRectangle(cornerRadius: Radius.card)
+                .strokeBorder(Color.borderInput, lineWidth: 1)
+        }
+    }
+
+    private var howYouCountSection: some View {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            Text("¿Cómo la cuentas?")
+                .font(.subheadline.weight(.bold))
+                .foregroundStyle(.inkPrimary)
+
+            if dynamicTypeSize.isAccessibilitySize {
+                Picker("Unidad de rendimiento", selection: $model.yieldUnit) {
+                    Text("Piezas").tag(BaseUnit.pz)
+                    Text("Peso (g)").tag(BaseUnit.g)
+                    Text("Volumen (ml)").tag(BaseUnit.ml)
+                }
+                .pickerStyle(.menu)
+                .font(.body.weight(.bold))
+                .tint(Color.accentColor)
+            } else {
+                Picker("Unidad de rendimiento", selection: $model.yieldUnit) {
+                    Text("Piezas").tag(BaseUnit.pz)
+                    Text("Peso (g)").tag(BaseUnit.g)
+                    Text("Volumen (ml)").tag(BaseUnit.ml)
+                }
+                .pickerStyle(.segmented)
+                .frame(maxWidth: .infinity)
             }
         }
     }
@@ -337,21 +345,6 @@ struct RecipeEditorView: View {
         return UnitName.forQuantity(parsed, name: baseName)
     }
 
-    private var yieldQuantityField: some View {
-        TextField("", text: $model.yieldQuantity)
-            .keyboardType(.decimalPad)
-            .font(.body.weight(.heavy).monospacedDigit())
-            .multilineTextAlignment(.center)
-            .foregroundStyle(.inkPrimary)
-            .frame(width: 80, height: 52)
-            .background(.surfaceInput, in: .rect(cornerRadius: Radius.card))
-            .overlay {
-                RoundedRectangle(cornerRadius: Radius.card)
-                    .strokeBorder(Color.borderInput, lineWidth: 1.5)
-            }
-            .accessibilityLabel("Cantidad de rendimiento")
-    }
-
     @ViewBuilder
     private var yieldQuantityRow: some View {
         if dynamicTypeSize.isAccessibilitySize {
@@ -361,7 +354,7 @@ struct RecipeEditorView: View {
                     .foregroundStyle(.inkPrimary)
 
                 HStack(spacing: Spacing.sm) {
-                    yieldQuantityField
+                    YieldNumberBox(text: $model.yieldQuantity)
 
                     Text(yieldUnitWord)
                         .font(.body)
@@ -369,7 +362,6 @@ struct RecipeEditorView: View {
                 }
             }
         } else {
-            // El campo se queda fijo al centro; solo cambian las palabras a los lados (usuario, 2026-11-18).
             HStack(spacing: Spacing.sm) {
                 Text(yieldPrefixText)
                     .font(.body)
@@ -379,7 +371,7 @@ struct RecipeEditorView: View {
                     .frame(maxWidth: .infinity, alignment: .trailing)
                     .contentTransition(.opacity)
 
-                yieldQuantityField
+                YieldNumberBox(text: $model.yieldQuantity)
 
                 Text(yieldUnitWord)
                     .font(.body)
@@ -407,48 +399,199 @@ struct RecipeEditorView: View {
         )
     }
 
-    private var servingsSection: some View {
-        VStack(alignment: .leading, spacing: Spacing.sm) {
-            VStack(alignment: .leading, spacing: Spacing.xs) {
-                Toggle("La parto en porciones", isOn: servingsToggleBinding)
-                    .font(.body)
+    private var servingsToggleSection: some View {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            Toggle("La parto en porciones", isOn: servingsToggleBinding)
+                .font(.body)
+                .foregroundStyle(.inkPrimary)
+                .tint(Color.accentColor)
+
+            Text("Opcional. Por ejemplo, un pastel que partes en 12 rebanadas. Te decimos cuánto cuesta cada porción.")
+                .font(.footnote)
+                .foregroundStyle(.inkMuted)
+        }
+    }
+
+    private var portionsNumberText: String {
+        let count = model.isPerPieceMode ? (model.servingsPerPiece ?? 1) : (model.servings ?? 1)
+        return "\(count)"
+    }
+
+    private var portionsPrefixText: String {
+        model.isPerPieceMode ? "Cada pieza en" : "En total"
+    }
+
+    private var portionsUnitWord: String {
+        let count = model.isPerPieceMode ? (model.servingsPerPiece ?? 1) : (model.servings ?? 1)
+        return count == 1 ? "porción" : "porciones"
+    }
+
+    private var servingsButtonsRow: some View {
+        let currentServingsValue = model.isPerPieceMode ? (model.servingsPerPiece ?? 1) : (model.servings ?? 1)
+
+        return HStack(spacing: Spacing.md) {
+            Button {
+                Haptics.selection()
+                withAnimation(Motion.animation(Motion.tap, reduceMotion: reduceMotion)) {
+                    model.decrementServings()
+                }
+            } label: {
+                Image(systemName: "minus")
+                    .font(.headline)
                     .foregroundStyle(.inkPrimary)
-                    .tint(Color.accentColor)
-
-                Text("Opcional. Por ejemplo, un pastel que partes en 12 rebanadas. Te decimos cuánto cuesta cada porción.")
-                    .font(.footnote)
-                    .foregroundStyle(.inkMuted)
+                    .frame(width: 44, height: 44)
+                    .background(.neutralSoft, in: Circle())
             }
+            .buttonStyle(.plain)
+            .disabled(currentServingsValue <= 1)
+            .opacity(currentServingsValue <= 1 ? 0.35 : 1.0)
+            .accessibilityLabel("Menos porciones")
 
-            if model.hasServings {
-                HStack {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(model.isPerPieceMode ? "Cada pieza la parto en" : "En total salen")
-                            .font(.subheadline.weight(.bold))
+            Button {
+                Haptics.selection()
+                withAnimation(Motion.animation(Motion.tap, reduceMotion: reduceMotion)) {
+                    model.incrementServings()
+                }
+            } label: {
+                Image(systemName: "plus")
+                    .font(.headline)
+                    .foregroundStyle(.inkPrimary)
+                    .frame(width: 44, height: 44)
+                    .background(.neutralSoft, in: Circle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Más porciones")
+        }
+    }
+
+    @ViewBuilder
+    private var servingsQuantityRow: some View {
+        let currentServingsValue = model.isPerPieceMode ? (model.servingsPerPiece ?? 1) : (model.servings ?? 1)
+
+        Group {
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: Spacing.xs) {
+                    Text(portionsPrefixText)
+                        .font(.body)
+                        .foregroundStyle(.inkPrimary)
+
+                    HStack(spacing: Spacing.sm) {
+                        YieldNumberBox(value: portionsNumberText)
+                            .animation(Motion.animation(Motion.tap, reduceMotion: reduceMotion), value: portionsNumberText)
+
+                        Text(portionsUnitWord)
+                            .font(.body)
                             .foregroundStyle(.inkPrimary)
+                    }
+
+                    servingsButtonsRow
+                        .padding(.top, Spacing.xs)
+                }
+            } else {
+                VStack(spacing: Spacing.sm) {
+                    HStack(spacing: Spacing.sm) {
+                        Text(portionsPrefixText)
+                            .font(.body)
+                            .foregroundStyle(.inkPrimary)
+                            .lineLimit(2)
+                            .multilineTextAlignment(.trailing)
+                            .frame(maxWidth: .infinity, alignment: .trailing)
                             .contentTransition(.opacity)
 
-                        Text(model.servingsCounterSubtitle)
-                            .font(.subheadline)
-                            .foregroundStyle(.tint)
+                        YieldNumberBox(value: portionsNumberText)
+                            .animation(Motion.animation(Motion.tap, reduceMotion: reduceMotion), value: portionsNumberText)
+
+                        Text(portionsUnitWord)
+                            .font(.body)
+                            .foregroundStyle(.inkPrimary)
+                            .lineLimit(2)
+                            .frame(maxWidth: .infinity, alignment: .leading)
                             .contentTransition(.opacity)
                     }
 
-                    Spacer()
-
-                    Stepper(
-                        "",
-                        onIncrement: {
-                            model.incrementServings()
-                        },
-                        onDecrement: {
-                            model.decrementServings()
-                        }
-                    )
-                    .labelsHidden()
+                    servingsButtonsRow
+                        .frame(maxWidth: .infinity, alignment: .center)
                 }
-                .padding(.vertical, Spacing.xs)
-                .animation(Motion.animation(Motion.content, reduceMotion: reduceMotion), value: model.isPerPieceMode)
+                .animation(Motion.animation(Motion.tap, reduceMotion: reduceMotion), value: model.isPerPieceMode)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(model.isPerPieceMode ? "Porciones por pieza" : "Porciones en total")
+        .accessibilityValue("\(currentServingsValue)")
+        .accessibilityAdjustableAction { direction in
+            switch direction {
+            case .increment:
+                Haptics.selection()
+                withAnimation(Motion.animation(Motion.tap, reduceMotion: reduceMotion)) {
+                    model.incrementServings()
+                }
+            case .decrement:
+                if currentServingsValue > 1 {
+                    Haptics.selection()
+                    withAnimation(Motion.animation(Motion.tap, reduceMotion: reduceMotion)) {
+                        model.decrementServings()
+                    }
+                }
+            @unknown default:
+                break
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var servingsSection: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            servingsToggleSection
+
+            if model.hasServings {
+                servingsQuantityRow
+                    .padding(.top, Spacing.lg)
+            }
+
+            if model.hasServings || yieldSummary != nil || showsSinglePieceWithoutServingsHint {
+                totalHighlightSection
+                    .padding(.top, Spacing.md)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var totalHighlightSection: some View {
+        VStack(spacing: Spacing.xs) {
+            if model.hasServings {
+                let total = model.totalServings ?? 1
+                let unitWord = total == 1 ? "porción" : "porciones"
+                Text("= \(total) \(unitWord)")
+                    .font(.title3.weight(.heavy))
+                    .foregroundStyle(.tint)
+                    .contentTransition(.numericText())
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity, alignment: .center)
+                    .animation(Motion.animation(Motion.tap, reduceMotion: reduceMotion), value: total)
+
+                if let summary = yieldSummary {
+                    Text(summary)
+                        .font(.footnote)
+                        .foregroundStyle(.inkMuted)
+                        .multilineTextAlignment(.center)
+                        .frame(maxWidth: .infinity, alignment: .center)
+                }
+            } else {
+                if let summary = yieldSummary {
+                    Text(summary)
+                        .font(.subheadline)
+                        .foregroundStyle(.inkMuted)
+                        .multilineTextAlignment(.center)
+                        .frame(maxWidth: .infinity, alignment: .center)
+                }
+            }
+
+            if showsSinglePieceWithoutServingsHint {
+                Text("¿Te sale más de una pieza? Escribe cuántas para saber cuánto cuesta cada una.")
+                    .font(.footnote)
+                    .foregroundStyle(.inkMuted)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity, alignment: .center)
             }
         }
     }
@@ -736,6 +879,51 @@ struct RecipeEditorView: View {
     }
 }
 
+// MARK: - Componentes privados
+
+private struct YieldNumberBox: View {
+    @ScaledMetric(relativeTo: .title2) private var width: CGFloat = 96
+    @ScaledMetric(relativeTo: .title2) private var height: CGFloat = 56
+
+    enum Content {
+        case editable(Binding<String>)
+        case readOnly(String)
+    }
+
+    let content: Content
+
+    init(text: Binding<String>) {
+        self.content = .editable(text)
+    }
+
+    init(value: String) {
+        self.content = .readOnly(value)
+    }
+
+    var body: some View {
+        Group {
+            switch content {
+            case .editable(let text):
+                TextField("", text: text)
+                    .keyboardType(.decimalPad)
+                    .accessibilityLabel("Cantidad de rendimiento")
+            case .readOnly(let value):
+                Text(value)
+                    .contentTransition(.numericText())
+            }
+        }
+        .font(.title2.weight(.heavy).monospacedDigit())
+        .multilineTextAlignment(.center)
+        .foregroundStyle(.inkPrimary)
+        .frame(width: width, height: height)
+        .background(.surfaceInput, in: .rect(cornerRadius: Radius.card))
+        .overlay {
+            RoundedRectangle(cornerRadius: Radius.card)
+                .strokeBorder(Color.borderInput, lineWidth: 1.5)
+        }
+    }
+}
+
 // MARK: - Previews
 
 #if DEBUG
@@ -797,6 +985,26 @@ struct RecipeEditorView: View {
         yieldQuantity: "24",
         yieldUnit: .pz,
         servings: nil,
+        createdAt: Date(),
+        updatedAt: Date()
+    )
+    data.recipes.append(galletas)
+    let store = LocalStore.preview(data)
+    return RecipeEditorView(mode: .edit(recipeId: galletas.id), store: store) { _ in }
+}
+
+#Preview("Masa para galletas — 500 g en 20 porciones") {
+    var data = KitchenData.previewSample
+    let galletas = Recipe(
+        id: "rec-masa-500g",
+        name: "Masa para galletas",
+        items: [
+            RecipeItem(kind: .ingredient, refId: "ing-harina", quantity: "300"),
+            RecipeItem(kind: .ingredient, refId: "ing-mantequilla", quantity: "200")
+        ],
+        yieldQuantity: "500",
+        yieldUnit: .g,
+        servings: 20,
         createdAt: Date(),
         updatedAt: Date()
     )
