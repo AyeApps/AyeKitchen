@@ -4,6 +4,7 @@ import SwiftUI
 struct SignUpView: View {
     @Environment(SessionStore.self) private var session
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var name = ""
     @State private var email: String
@@ -53,16 +54,21 @@ struct SignUpView: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(Spacing.md)
                             .background(.warningSoft, in: .rect(cornerRadius: Radius.control))
+                            .transition(reduceMotion ? .opacity : .opacity.combined(with: .offset(y: -8)))
                     }
 
                     Button {
                         Task { await submit() }
                     } label: {
-                        if isWorking {
-                            ProgressView().tint(.accentInk)
-                        } else {
+                        ZStack {
                             Text("Crear cuenta")
+                                .opacity(isWorking ? 0 : 1)
+                            if isWorking {
+                                ProgressView().tint(.accentInk)
+                                    .transition(.opacity)
+                            }
                         }
+                        .animation(Motion.animation(Motion.tap, reduceMotion: reduceMotion), value: isWorking)
                     }
                     .buttonStyle(.kitchenPrimary)
                     .disabled(!canSubmit)
@@ -125,7 +131,9 @@ struct SignUpView: View {
 
     private func submit() async {
         isWorking = true
-        errorMessage = nil
+        withAnimation(Motion.animation(Motion.content, reduceMotion: reduceMotion)) {
+            errorMessage = nil
+        }
         defer { isWorking = false }
         do {
             try await session.signUp(
@@ -134,7 +142,7 @@ struct SignUpView: View {
                 password: password
             )
         } catch let error as APIError {
-            errorMessage = switch error.status {
+            let message = switch error.status {
             case 400 where error.localizedDescription.contains("Turnstile"):
                 "Por ahora, desde el iPhone crea tu cuenta con Apple."
             case 400:
@@ -144,8 +152,15 @@ struct SignUpView: View {
             default:
                 error.localizedDescription
             }
+            withAnimation(Motion.animation(Motion.content, reduceMotion: reduceMotion)) {
+                errorMessage = message
+            }
+            Haptics.error()
         } catch {
-            errorMessage = error.localizedDescription
+            withAnimation(Motion.animation(Motion.content, reduceMotion: reduceMotion)) {
+                errorMessage = error.localizedDescription
+            }
+            Haptics.error()
         }
     }
 }

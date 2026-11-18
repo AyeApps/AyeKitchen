@@ -5,6 +5,7 @@ import KitchenDomain
 struct OrderDetailView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ScaledMetric(relativeTo: .body) private var iconBoxSize: CGFloat = 40
 
     @State private var model: OrderDetailModel
@@ -195,7 +196,9 @@ struct OrderDetailView: View {
         Menu {
             ForEach(OrderStatus.allCases, id: \.self) { status in
                 Button {
-                    model.updateStatus(status)
+                    withAnimation(Motion.animation(Motion.content, reduceMotion: reduceMotion)) {
+                        model.updateStatus(status)
+                    }
                     if let refreshed = model.order {
                         onOrderUpdated?(refreshed)
                     }
@@ -211,10 +214,13 @@ struct OrderDetailView: View {
         } label: {
             HStack(spacing: Spacing.xs) {
                 OrderStatusChip(status: order.status)
+                    .id(order.status)
+                    .transition(.opacity)
                 Image(systemName: "chevron.up.chevron.down")
                     .font(.caption2.weight(.bold))
                     .foregroundStyle(.inkMuted)
             }
+            .animation(Motion.animation(Motion.content, reduceMotion: reduceMotion), value: order.status)
         }
         .accessibilityLabel("Cambiar estado: \(order.status.label)")
     }
@@ -445,6 +451,8 @@ struct OrderDetailView: View {
                         Text(Money.format(cents: totals.totalCents))
                             .font(.title2.weight(.heavy))
                             .monospacedDigit()
+                            .contentTransition(reduceMotion ? .opacity : .numericText())
+                            .animation(Motion.animation(Motion.tap, reduceMotion: reduceMotion), value: totals.totalCents)
                             .lineLimit(1)
                             .minimumScaleFactor(0.8)
                             .foregroundStyle(.inkPrimary)
@@ -457,6 +465,8 @@ struct OrderDetailView: View {
                         Text(Money.format(cents: totals.paidCents))
                             .font(.title3.weight(.bold))
                             .monospacedDigit()
+                            .contentTransition(reduceMotion ? .opacity : .numericText())
+                            .animation(Motion.animation(Motion.tap, reduceMotion: reduceMotion), value: totals.paidCents)
                             .lineLimit(1)
                             .minimumScaleFactor(0.8)
                             .foregroundStyle(.inkPrimary)
@@ -469,6 +479,8 @@ struct OrderDetailView: View {
                         Text(Money.format(cents: totals.balanceCents))
                             .font(.title2.weight(.heavy))
                             .monospacedDigit()
+                            .contentTransition(reduceMotion ? .opacity : .numericText())
+                            .animation(Motion.animation(Motion.tap, reduceMotion: reduceMotion), value: totals.balanceCents)
                             .lineLimit(1)
                             .minimumScaleFactor(0.8)
                             .foregroundStyle(totals.balanceCents > 0 ? Color.accentColor : Color.inkPrimary)
@@ -484,6 +496,8 @@ struct OrderDetailView: View {
                             Text(Money.format(cents: totals.totalCents))
                                 .font(.title3.weight(.heavy))
                                 .monospacedDigit()
+                                .contentTransition(reduceMotion ? .opacity : .numericText())
+                                .animation(Motion.animation(Motion.tap, reduceMotion: reduceMotion), value: totals.totalCents)
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.8)
                                 .foregroundStyle(.inkPrimary)
@@ -498,6 +512,8 @@ struct OrderDetailView: View {
                             Text(Money.format(cents: totals.paidCents))
                                 .font(.body.weight(.bold))
                                 .monospacedDigit()
+                                .contentTransition(reduceMotion ? .opacity : .numericText())
+                                .animation(Motion.animation(Motion.tap, reduceMotion: reduceMotion), value: totals.paidCents)
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.8)
                                 .foregroundStyle(.inkPrimary)
@@ -512,6 +528,8 @@ struct OrderDetailView: View {
                             Text(Money.format(cents: totals.balanceCents))
                                 .font(.title3.weight(.heavy))
                                 .monospacedDigit()
+                                .contentTransition(reduceMotion ? .opacity : .numericText())
+                                .animation(Motion.animation(Motion.tap, reduceMotion: reduceMotion), value: totals.balanceCents)
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.8)
                                 .foregroundStyle(totals.balanceCents > 0 ? Color.accentColor : Color.inkPrimary)
@@ -526,6 +544,8 @@ struct OrderDetailView: View {
                             Text(Money.format(cents: totals.totalCents))
                                 .font(.title2.weight(.heavy))
                                 .monospacedDigit()
+                                .contentTransition(reduceMotion ? .opacity : .numericText())
+                                .animation(Motion.animation(Motion.tap, reduceMotion: reduceMotion), value: totals.totalCents)
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.8)
                                 .foregroundStyle(.inkPrimary)
@@ -539,6 +559,8 @@ struct OrderDetailView: View {
                                 Text(Money.format(cents: totals.paidCents))
                                     .font(.body.weight(.bold))
                                     .monospacedDigit()
+                                    .contentTransition(reduceMotion ? .opacity : .numericText())
+                                    .animation(Motion.animation(Motion.tap, reduceMotion: reduceMotion), value: totals.paidCents)
                                     .lineLimit(1)
                                     .minimumScaleFactor(0.8)
                                     .foregroundStyle(.inkPrimary)
@@ -553,6 +575,8 @@ struct OrderDetailView: View {
                                 Text(Money.format(cents: totals.balanceCents))
                                     .font(.title3.weight(.heavy))
                                     .monospacedDigit()
+                                    .contentTransition(reduceMotion ? .opacity : .numericText())
+                                    .animation(Motion.animation(Motion.tap, reduceMotion: reduceMotion), value: totals.balanceCents)
                                     .lineLimit(1)
                                     .minimumScaleFactor(0.8)
                                     .foregroundStyle(totals.balanceCents > 0 ? Color.accentColor : Color.inkPrimary)

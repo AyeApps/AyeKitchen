@@ -7,6 +7,7 @@ struct FinanceView: View {
     @State private var model: FinanceModel
     private let store: LocalStore
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var showingNewExpense = false
     @State private var expenseToEdit: Expense?
@@ -214,6 +215,8 @@ struct FinanceView: View {
                 Text(Money.format(cents: summary.netCents))
                     .font(.largeTitle.weight(.heavy))
                     .monospacedDigit()
+                    .contentTransition(reduceMotion ? .opacity : .numericText())
+                    .animation(Motion.animation(Motion.tap, reduceMotion: reduceMotion), value: summary.netCents)
                     .foregroundStyle(.tint)
             }
 
@@ -247,6 +250,8 @@ struct FinanceView: View {
             Text(Money.format(cents: cents))
                 .font(.headline.weight(.bold))
                 .monospacedDigit()
+                .contentTransition(reduceMotion ? .opacity : .numericText())
+                .animation(Motion.animation(Motion.tap, reduceMotion: reduceMotion), value: cents)
                 .foregroundStyle(.inkPrimary)
         }
     }
@@ -260,6 +265,8 @@ struct FinanceView: View {
             Text(Money.format(cents: cents))
                 .font(.headline.weight(.bold))
                 .monospacedDigit()
+                .contentTransition(reduceMotion ? .opacity : .numericText())
+                .animation(Motion.animation(Motion.tap, reduceMotion: reduceMotion), value: cents)
                 .foregroundStyle(.inkPrimary)
         }
     }

@@ -344,6 +344,7 @@ struct ExpenseFormView: View {
             }
             isSaving = false
             onSave?(savedExpense)
+            Haptics.success()
             dismiss()
         } catch let domainError as DomainError {
             isSaving = false

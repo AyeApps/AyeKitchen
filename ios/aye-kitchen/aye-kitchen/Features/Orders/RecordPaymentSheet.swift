@@ -73,6 +73,7 @@ struct RecordPaymentSheet: View {
                     Button {
                         if let updated = model.savePayment() {
                             onPaymentSaved?(updated)
+                            Haptics.success()
                             dismiss()
                         }
                     } label: {

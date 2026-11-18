@@ -5,6 +5,7 @@ import KitchenDomain
 struct HomeView: View {
     @Environment(SessionStore.self) private var session
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var model: HomeModel
     @State private var showingNewOrder = false
@@ -153,6 +154,8 @@ struct HomeView: View {
                 Text(countText)
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.inkMuted)
+                    .contentTransition(reduceMotion ? .opacity : .numericText())
+                    .animation(Motion.animation(Motion.tap, reduceMotion: reduceMotion), value: model.completedFirstStepsCount)
 
                 Button("Cerrar") {
                     withAnimation {
@@ -175,6 +178,8 @@ struct HomeView: View {
                     Text(countText)
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(.inkMuted)
+                        .contentTransition(reduceMotion ? .opacity : .numericText())
+                        .animation(Motion.animation(Motion.tap, reduceMotion: reduceMotion), value: model.completedFirstStepsCount)
 
                     Button("Cerrar") {
                         withAnimation {

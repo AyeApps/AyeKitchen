@@ -285,6 +285,7 @@ struct BrandFormView: View {
                     Button("Guardar marca") {
                         if let saved = model.save() {
                             onSave?(saved)
+                            Haptics.success()
                             dismiss()
                         }
                     }

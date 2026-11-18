@@ -363,6 +363,7 @@ struct OrderFormView: View {
         do {
             let saved = try model.save()
             onSave?(saved)
+            Haptics.success()
             dismiss()
         } catch {
             // El error ya se procesa y muestra en model.errorMessage

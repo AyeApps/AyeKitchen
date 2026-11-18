@@ -5,6 +5,7 @@ import SwiftUI
 struct LoginView: View {
     @Environment(SessionStore.self) private var session
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var email = ""
     @State private var password = ""
@@ -86,16 +87,21 @@ struct LoginView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(Spacing.md)
                     .background(.warningSoft, in: .rect(cornerRadius: Radius.control))
+                    .transition(reduceMotion ? .opacity : .opacity.combined(with: .offset(y: -8)))
             }
 
             Button {
                 Task { await submit() }
             } label: {
-                if isWorking {
-                    ProgressView().tint(.accentInk)
-                } else {
+                ZStack {
                     Text("Entrar")
+                        .opacity(isWorking ? 0 : 1)
+                    if isWorking {
+                        ProgressView().tint(.accentInk)
+                            .transition(.opacity)
+                    }
                 }
+                .animation(Motion.animation(Motion.tap, reduceMotion: reduceMotion), value: isWorking)
             }
             .buttonStyle(.kitchenPrimary)
             .disabled(!canSubmit)
@@ -135,7 +141,10 @@ struct LoginView: View {
                 Task { await signInWithApple(authorization) }
             case .failure(let error):
                 if (error as? ASAuthorizationError)?.code != .canceled {
-                    errorMessage = "No pudimos entrar con Apple. Intenta de nuevo."
+                    withAnimation(Motion.animation(Motion.content, reduceMotion: reduceMotion)) {
+                        errorMessage = "No pudimos entrar con Apple. Intenta de nuevo."
+                    }
+                    Haptics.error()
                 }
             }
         }
@@ -147,31 +156,45 @@ struct LoginView: View {
 
     private func submit() async {
         isWorking = true
-        errorMessage = nil
+        withAnimation(Motion.animation(Motion.content, reduceMotion: reduceMotion)) {
+            errorMessage = nil
+        }
         defer { isWorking = false }
         do {
             try await session.signIn(email: email.trimmingCharacters(in: .whitespaces), password: password)
         } catch let error as APIError {
-            errorMessage = switch error.status {
+            let message = switch error.status {
             case 401: "Ese correo y esa contraseña no coinciden."
             // aye-auth pide verificación de Cloudflare al entrar con correo; en la app se entra con Apple.
             case 400: "Desde el iPhone entra con Apple."
             case 404: "No hay una cuenta con ese correo. Toca Crear una para hacerla."
             default: error.localizedDescription
             }
+            withAnimation(Motion.animation(Motion.content, reduceMotion: reduceMotion)) {
+                errorMessage = message
+            }
+            Haptics.error()
         } catch {
-            errorMessage = error.localizedDescription
+            withAnimation(Motion.animation(Motion.content, reduceMotion: reduceMotion)) {
+                errorMessage = error.localizedDescription
+            }
+            Haptics.error()
         }
     }
 
     private func signInWithApple(_ authorization: ASAuthorization) async {
         isWorking = true
-        errorMessage = nil
+        withAnimation(Motion.animation(Motion.content, reduceMotion: reduceMotion)) {
+            errorMessage = nil
+        }
         defer { isWorking = false }
         do {
             try await session.signInWithApple(authorization)
         } catch {
-            errorMessage = error.localizedDescription
+            withAnimation(Motion.animation(Motion.content, reduceMotion: reduceMotion)) {
+                errorMessage = error.localizedDescription
+            }
+            Haptics.error()
         }
     }
 }

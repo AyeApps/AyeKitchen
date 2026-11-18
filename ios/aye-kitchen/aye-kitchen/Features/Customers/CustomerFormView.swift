@@ -170,6 +170,7 @@ struct CustomerFormView: View {
             }
             isSaving = false
             onSave?(result)
+            Haptics.success()
             dismiss()
         } catch let domainError as DomainError {
             isSaving = false
