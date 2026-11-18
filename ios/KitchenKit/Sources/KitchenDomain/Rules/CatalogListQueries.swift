@@ -90,11 +90,15 @@ extension KitchenData {
         let presentationsByIngredient = Dictionary(grouping: presentations.filter { $0.isActive }, by: \.ingredientId)
 
         for catIng in base {
-            // 5. Filtro por grupo (exacto, sin espacios a los lados)
-            if let targetGroup = trimmedGroup, !targetGroup.isEmpty {
-                let ingGroup = catIng.group?.trimmingCharacters(in: .whitespacesAndNewlines)
-                if ingGroup != targetGroup {
-                    continue
+            // 5. Filtro por grupo (K8: tolerante por clave)
+            if let targetGroup = trimmedGroup {
+                let targetKey = KitchenData.catalogGroupKey(targetGroup)
+                if !targetKey.isEmpty {
+                    let ingGroup = catIng.group ?? ""
+                    let ingKey = KitchenData.catalogGroupKey(ingGroup)
+                    if ingKey != targetKey {
+                        continue
+                    }
                 }
             }
 
@@ -222,15 +226,9 @@ extension KitchenData {
 
     /// Grupos de los ingredientes activos, sin repetir, ordenados por nombre. Vacíos no cuentan.
     public func catalogGroups() -> [String] {
-        var seen = Set<String>()
-        for ing in ingredients where ing.isActive {
-            guard let group = ing.group else { continue }
-            let trimmed = group.trimmingCharacters(in: .whitespacesAndNewlines)
-            if !trimmed.isEmpty {
-                seen.insert(trimmed)
-            }
-        }
-        return seen.sorted { $0.localizedStandardCompare($1) == .orderedAscending }
+        activeCatalogGroupClusters()
+            .map(\.title)
+            .sorted { $0.localizedStandardCompare($1) == .orderedAscending }
     }
 }
 
