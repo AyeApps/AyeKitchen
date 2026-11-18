@@ -86,7 +86,7 @@ struct CatalogStoresTip: Tip {
 struct RecipeYieldTip: Tip {
     var title: Text { Text("Cuánto sale") }
     var message: Text? {
-        Text("Cuántas piezas o porciones te salen. Con esto te decimos cuánto cuesta cada una.")
+        Text("Primero cuánto te sale: piezas, o el peso o volumen total. Si después la partes, como un pastel en rebanadas, agrega las porciones.")
     }
     var image: Image? { Image(systemName: "square.grid.2x2") }
 }

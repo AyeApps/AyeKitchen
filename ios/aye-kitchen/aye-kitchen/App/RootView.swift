@@ -7,6 +7,7 @@ struct RootView: View {
     @AppStorage(OnboardingFlags.welcomeSeenKey) private var welcomeSeen = false
     /// Cuenta que ya terminó "Tu negocio" en esta sesión (para redibujar sin esperar a UserDefaults).
     @State private var setupFinishedFor: String?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var bootstrap: LocalBootstrap { .shared }
 
@@ -16,11 +17,14 @@ struct RootView: View {
             case .checking:
                 ProgressView()
                     .controlSize(.large)
+                    .kitchenScreenTransition()
             case .signedOut:
                 if welcomeSeen {
                     LoginView()
+                        .kitchenScreenTransition()
                 } else {
                     WelcomeView { welcomeSeen = true }
+                        .kitchenScreenTransition()
                 }
             case .signedIn(let me):
                 if welcomeSeen {
@@ -32,14 +36,18 @@ struct RootView: View {
                 } else {
                     // Solo pasa tras "Borrar mis datos": la app arranca de cero con sesión abierta.
                     WelcomeView { welcomeSeen = true }
+                        .kitchenScreenTransition()
                 }
             case .unavailable(let message):
                 unavailable(title: "No pudimos conectarnos", message: message) {
                     Task { await session.start() }
                 }
+                .kitchenScreenTransition()
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        // Entrar, preparar datos y abrir la app ya no cambian de golpe (usuario, 2026-11-18).
+        .animation(Motion.animation(Motion.screen, reduceMotion: reduceMotion), value: screenKey)
         .background(.canvasBackground)
         .task { await session.start() }
         .onChange(of: session.state) { _, newState in
@@ -67,8 +75,10 @@ struct RootView: View {
                     OnboardingFlags.markBusinessSetupDone(accountId: me.id)
                     setupFinishedFor = me.id
                 }
+                .kitchenScreenTransition()
             } else {
                 MainTabView()
+                    .kitchenScreenTransition()
                     .onAppear {
                         // Una cuenta que llega con datos no ve "Tu negocio" nunca.
                         if let me = session.me {
@@ -89,12 +99,37 @@ struct RootView: View {
                     .multilineTextAlignment(.center)
             }
             .padding(.horizontal, Spacing.xxl)
+            .kitchenScreenTransition()
         case .failed(let message):
             unavailable(title: "No pudimos preparar tus datos", message: message) {
                 if let me = session.me {
                     Task { await bootstrap.prepare(accountId: me.id) }
                 }
             }
+            .kitchenScreenTransition()
+        }
+    }
+
+    /// Qué pantalla completa se ve. Solo cambia cuando cambia la pantalla (no con cada dato de la cuenta),
+    /// así la animación de `body` corre al entrar, al terminar de preparar los datos o al salir.
+    private var screenKey: String {
+        switch session.state {
+        case .checking:
+            return "checking"
+        case .signedOut:
+            return welcomeSeen ? "login" : "welcome"
+        case .signedIn(let me):
+            guard welcomeSeen else { return "welcome" }
+            switch bootstrap.state {
+            case .ready:
+                return needsBusinessSetup(accountId: me.id) ? "setup" : "app"
+            case .idle, .downloading:
+                return "preparing"
+            case .failed:
+                return "failed"
+            }
+        case .unavailable:
+            return "unavailable"
         }
     }
 
