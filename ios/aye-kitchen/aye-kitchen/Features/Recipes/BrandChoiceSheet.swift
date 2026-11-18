@@ -5,9 +5,11 @@ import KitchenDomain
 struct BrandChoiceSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     let line: RecipeCostLine
     let isBaseVersion: Bool
+    private let store: LocalStore
     let onSelectBrand: @MainActor @Sendable (String?) async throws -> Void
     let onOpenIngredient: @MainActor @Sendable () -> Void
 
@@ -16,6 +18,9 @@ struct BrandChoiceSheet: View {
     @State private var savingPresentationId: String? = nil
     @State private var savingDefault: Bool = false
     @State private var actionErrorMessage: String? = nil
+    @State private var showingAddBrandSheet: Bool = false
+    @State private var highlightedPresentationId: String? = nil
+    @State private var highlightFadeTask: Task<Void, Never>? = nil
 
     init(
         line: RecipeCostLine,
@@ -26,6 +31,7 @@ struct BrandChoiceSheet: View {
     ) {
         self.line = line
         self.isBaseVersion = isBaseVersion
+        self.store = store
         self.onSelectBrand = onSelectBrand
         self.onOpenIngredient = onOpenIngredient
         _model = State(
@@ -61,7 +67,10 @@ struct BrandChoiceSheet: View {
                     if model.presentations.isEmpty {
                         emptyStateView
                     } else {
-                        brandsList
+                        VStack(alignment: .leading, spacing: Spacing.md) {
+                            brandsList
+                            addBrandButton(title: "Agregar otra marca")
+                        }
                     }
 
                     footerLink
@@ -80,6 +89,18 @@ struct BrandChoiceSheet: View {
                     .foregroundStyle(.tint)
                     .disabled(isSaving)
                 }
+            }
+            .sheet(isPresented: $showingAddBrandSheet) {
+                BrandFormView(
+                    mode: .create(ingredientId: line.refId),
+                    store: store,
+                    onSave: { newPresentation in
+                        highlightNewBrand(id: newPresentation.id)
+                    }
+                )
+            }
+            .onDisappear {
+                highlightFadeTask?.cancel()
             }
         }
     }
@@ -102,11 +123,27 @@ struct BrandChoiceSheet: View {
 
     private var emptyStateView: some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
-            Text("Todavía no tiene marcas. Agrégalas en Catálogo.")
+            Text("Todavía no tiene marcas.")
                 .font(.body)
                 .foregroundStyle(.inkMuted)
+
+            addBrandButton(title: "Agregar marca")
         }
         .padding(.vertical, Spacing.md)
+    }
+
+    private func addBrandButton(title: String) -> some View {
+        Button {
+            showingAddBrandSheet = true
+        } label: {
+            HStack(spacing: Spacing.xs) {
+                Image(systemName: "plus.circle.fill")
+                Text(title)
+            }
+            .font(.body.weight(.semibold))
+            .foregroundStyle(Color.accentColor)
+        }
+        .disabled(isSaving)
     }
 
     private var brandsList: some View {
@@ -179,6 +216,7 @@ struct BrandChoiceSheet: View {
 
     private func presentationRow(_ p: CatalogPresentation) -> some View {
         let isSelected = isPresentationSelected(p)
+        let isHighlighted = highlightedPresentationId == p.id
 
         return Button {
             select(presentationId: p.id)
@@ -202,6 +240,7 @@ struct BrandChoiceSheet: View {
                             }
                         }
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 } else {
                     HStack(spacing: Spacing.md) {
                         VStack(alignment: .leading, spacing: Spacing.xs) {
@@ -224,6 +263,7 @@ struct BrandChoiceSheet: View {
                 }
             }
             .padding(Spacing.lg)
+            .background(Color.accentSoft.opacity(isHighlighted ? 1 : 0))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -284,8 +324,21 @@ struct BrandChoiceSheet: View {
 
     // MARK: - Acciones
 
+    private func highlightNewBrand(id: String) {
+        highlightFadeTask?.cancel()
+        highlightedPresentationId = id
+        highlightFadeTask = Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(1200))
+            guard !Task.isCancelled else { return }
+            withAnimation(Motion.animation(Motion.content, reduceMotion: reduceMotion)) {
+                highlightedPresentationId = nil
+            }
+        }
+    }
+
     private func select(presentationId: String?) {
         guard !isSaving else { return }
+        highlightFadeTask?.cancel()
         isSaving = true
         actionErrorMessage = nil
         if let presentationId {
@@ -327,6 +380,34 @@ struct BrandChoiceSheet: View {
         brandSource: .recipe,
         costCents: 705,
         missingPrice: false,
+        priceIsStale: false
+    )
+
+    BrandChoiceSheet(
+        line: mockLine,
+        isBaseVersion: false,
+        store: previewStore,
+        onSelectBrand: { _ in },
+        onOpenIngredient: {}
+    )
+}
+
+#Preview("Elegir marca — Sin marcas (Agregar marca)") {
+    let previewStore = LocalStore.preview()
+    let mockLine = RecipeCostLine(
+        kind: .ingredient,
+        refId: "ing-chispas",
+        refName: "Chispas de chocolate",
+        quantity: "150",
+        unitName: "g",
+        quantityInBase: "150",
+        baseUnit: .g,
+        presentationId: nil,
+        presentationLabel: nil,
+        pinned: false,
+        brandSource: nil,
+        costCents: 0,
+        missingPrice: true,
         priceIsStale: false
     )
 
