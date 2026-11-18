@@ -9,6 +9,27 @@ enum RecipeEditorMode: Sendable, Hashable {
     case edit(recipeId: String)
 }
 
+/// Borrador de una línea en el editor de recetas (Bloque I43).
+struct RecipeEditorDraftItem: Codable, Equatable, Sendable {
+    var kind: RecipeItemKind
+    var refId: String
+    var quantity: String
+    var unitId: String?
+    var pinnedPresentationId: String?
+}
+
+/// Borrador del editor de recetas (Bloque I43).
+struct RecipeEditorDraft: Codable, Equatable, Sendable {
+    var name: String
+    var descriptionText: String
+    var yieldQuantity: String
+    var yieldUnit: BaseUnit
+    var servings: Int?
+    var servingsPerPiece: Int?
+    var items: [RecipeEditorDraftItem]
+    var extraCosts: [ExtraCost]
+}
+
 /// Línea de ingrediente o subreceta dentro del editor de receta.
 struct RecipeEditorLine: Identifiable, Hashable, Sendable {
     let id: UUID
@@ -77,7 +98,8 @@ func formatQuantityAndUnit(quantity: String, unitName: String?) -> String {
 @Observable
 final class RecipeEditorModel {
     let mode: RecipeEditorMode
-    private let store: LocalStore
+    let store: LocalStore
+    let usesDraft: Bool
 
     var name: String = ""
     var descriptionText: String = ""
@@ -92,14 +114,31 @@ final class RecipeEditorModel {
     var isSaving: Bool = false
     var errorMessage: String? = nil
 
+    var restoredDraftSavedAt: Date? = nil
+    var omittedItemsCount: Int = 0
+    var hasSuccessfullySaved: Bool = false
+    var hasDiscardedChanges: Bool = false
+
+    private var originalUpdatedAt: Date? = nil
+
     // Snapshots para hasUnsavedChanges
     private var initialName: String = ""
     private var initialDescription: String = ""
     private var initialYieldQuantity: String = "1"
     private var initialYieldUnit: BaseUnit = .pz
     private var initialServings: Int? = nil
+    private var initialServingsPerPiece: Int? = nil
     private var initialItems: [RecipeEditorLine] = []
     private var initialExtraCosts: [ExtraCost] = []
+
+    var draftKey: DraftStore.Key {
+        switch mode {
+        case .create:
+            return .new(.recipe)
+        case .edit(let recipeId):
+            return .edit(.recipe, id: recipeId)
+        }
+    }
 
     var isEditing: Bool {
         if case .edit = mode { return true }
@@ -194,9 +233,16 @@ final class RecipeEditorModel {
         }
     }
 
-    init(mode: RecipeEditorMode = .create, store: LocalStore = .shared) {
+    init(
+        mode: RecipeEditorMode = .create,
+        store: LocalStore = .shared,
+        usesDraft: Bool = true,
+        initialDraftSavedAt: Date? = nil,
+        omittedItemsCount: Int = 0
+    ) {
         self.mode = mode
         self.store = store
+        self.usesDraft = usesDraft
         let units = store.data.availableKitchenUnits()
         self.allUnits = units
 
@@ -207,6 +253,7 @@ final class RecipeEditorModel {
             self.yieldUnit = recipe.yieldUnit
             self.servings = recipe.servings
             self.extraCosts = recipe.extraCosts
+            self.originalUpdatedAt = recipe.updatedAt
 
             if recipe.yieldUnit == .pz,
                let s = recipe.servings,
@@ -252,8 +299,24 @@ final class RecipeEditorModel {
             self.initialYieldQuantity = recipe.yieldQuantity
             self.initialYieldUnit = recipe.yieldUnit
             self.initialServings = recipe.servings
+            self.initialServingsPerPiece = self.servingsPerPiece
             self.initialExtraCosts = recipe.extraCosts
             self.initialItems = mappedLines
+        } else {
+            self.originalUpdatedAt = nil
+            self.initialServingsPerPiece = nil
+        }
+
+        if usesDraft {
+            if let draft = DraftStore.shared.load(draftKey, as: RecipeEditorDraft.self, currentUpdatedAt: originalUpdatedAt) {
+                applyDraft(draft.value)
+                self.restoredDraftSavedAt = draft.savedAt
+            }
+        }
+
+        if let initialDraftSavedAt {
+            self.restoredDraftSavedAt = initialDraftSavedAt
+            self.omittedItemsCount = omittedItemsCount
         }
     }
 
@@ -386,6 +449,136 @@ final class RecipeEditorModel {
         }
     }
 
+    // MARK: - Borradores (Bloque I43)
+
+    func currentDraft() -> RecipeEditorDraft {
+        RecipeEditorDraft(
+            name: name,
+            descriptionText: descriptionText,
+            yieldQuantity: yieldQuantity,
+            yieldUnit: yieldUnit,
+            servings: servings,
+            servingsPerPiece: servingsPerPiece,
+            items: items.map {
+                RecipeEditorDraftItem(
+                    kind: $0.kind,
+                    refId: $0.refId,
+                    quantity: $0.quantity,
+                    unitId: $0.unitId,
+                    pinnedPresentationId: $0.pinnedPresentationId
+                )
+            },
+            extraCosts: extraCosts
+        )
+    }
+
+    func applyDraft(_ draft: RecipeEditorDraft) {
+        self.name = draft.name
+        self.descriptionText = draft.descriptionText
+        self.yieldQuantity = draft.yieldQuantity
+        self.yieldUnit = draft.yieldUnit
+        self.servings = draft.servings
+        self.servingsPerPiece = draft.servingsPerPiece
+        self.extraCosts = draft.extraCosts
+
+        var restoredLines: [RecipeEditorLine] = []
+        var omitted = 0
+
+        for draftItem in draft.items {
+            switch draftItem.kind {
+            case .ingredient:
+                if let ing = store.data.ingredients.first(where: { $0.id == draftItem.refId && $0.isActive }) {
+                    let unitName = draftItem.unitId.flatMap { uid in allUnits.first(where: { $0.id == uid })?.name }
+                    let brandName: String?
+                    let pinnedPresentationId: String?
+                    if let pid = draftItem.pinnedPresentationId,
+                       let pres = store.data.presentations.first(where: { $0.id == pid && $0.isActive }) {
+                        pinnedPresentationId = pid
+                        brandName = pres.brand
+                    } else {
+                        pinnedPresentationId = nil
+                        brandName = nil
+                    }
+
+                    restoredLines.append(RecipeEditorLine(
+                        kind: .ingredient,
+                        refId: ing.id,
+                        refName: ing.name,
+                        quantity: draftItem.quantity,
+                        unitId: draftItem.unitId,
+                        unitName: unitName,
+                        pinnedPresentationId: pinnedPresentationId,
+                        pinnedBrandName: brandName
+                    ))
+                } else {
+                    omitted += 1
+                }
+            case .recipe:
+                if case .edit(let recipeId) = mode, draftItem.refId == recipeId {
+                    omitted += 1
+                } else if let rec = store.data.recipes.first(where: { $0.id == draftItem.refId && $0.isActive }) {
+                    let unitName = draftItem.unitId.flatMap { uid in allUnits.first(where: { $0.id == uid })?.name }
+                    restoredLines.append(RecipeEditorLine(
+                        kind: .recipe,
+                        refId: rec.id,
+                        refName: rec.name,
+                        quantity: draftItem.quantity,
+                        unitId: draftItem.unitId,
+                        unitName: unitName,
+                        pinnedPresentationId: nil,
+                        pinnedBrandName: nil
+                    ))
+                } else {
+                    omitted += 1
+                }
+            }
+        }
+
+        self.items = restoredLines
+        self.omittedItemsCount = omitted
+    }
+
+    func saveDraft() {
+        guard usesDraft, !hasSuccessfullySaved, !hasDiscardedChanges, hasUnsavedChanges else { return }
+        DraftStore.shared.save(currentDraft(), for: draftKey, baseUpdatedAt: originalUpdatedAt)
+    }
+
+    func discardDraft() {
+        if usesDraft {
+            DraftStore.shared.discard(draftKey)
+        }
+    }
+
+    func discardDraftAndReset() {
+        discardDraft()
+        restoredDraftSavedAt = nil
+        omittedItemsCount = 0
+        resetToInitial()
+    }
+
+    func resetToInitial() {
+        if isEditing {
+            name = initialName
+            descriptionText = initialDescription
+            yieldQuantity = initialYieldQuantity
+            yieldUnit = initialYieldUnit
+            servings = initialServings
+            servingsPerPiece = initialServingsPerPiece
+            items = initialItems
+            extraCosts = initialExtraCosts
+        } else {
+            name = ""
+            descriptionText = ""
+            yieldQuantity = "1"
+            yieldUnit = .pz
+            servings = nil
+            servingsPerPiece = nil
+            items = []
+            extraCosts = []
+        }
+        errorMessage = nil
+    }
+
     func save() throws -> Recipe {
         isSaving = true
         errorMessage = nil
@@ -412,9 +605,10 @@ final class RecipeEditorModel {
         let servingsToSave = totalServings
         self.servings = servingsToSave
 
+        let result: Recipe
         switch mode {
         case .create:
-            return try store.mutate { data, ctx in
+            result = try store.mutate { data, ctx in
                 try data.createRecipe(
                     name: cleanName,
                     description: descriptionText.isEmpty ? nil : descriptionText,
@@ -427,7 +621,7 @@ final class RecipeEditorModel {
                 )
             }
         case .edit(let recipeId):
-            return try store.mutate { data, ctx in
+            result = try store.mutate { data, ctx in
                 try data.updateRecipe(
                     id: recipeId,
                     name: cleanName,
@@ -441,5 +635,11 @@ final class RecipeEditorModel {
                 )
             }
         }
+
+        hasSuccessfullySaved = true
+        if usesDraft {
+            DraftStore.shared.discard(draftKey)
+        }
+        return result
     }
 }

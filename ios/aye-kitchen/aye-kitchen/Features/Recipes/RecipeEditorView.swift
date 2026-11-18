@@ -9,10 +9,11 @@ struct RecipeEditorView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
 
     @State private var model: RecipeEditorModel
     private let store: LocalStore
-    @State private var showingDiscardAlert = false
+    @State private var showingCancelConfirmation = false
     @State private var showingItemPicker = false
     @State private var showingAddExtraCost = false
     @State private var showingFixedCostsHelp = false
@@ -25,30 +26,66 @@ struct RecipeEditorView: View {
     init(
         mode: RecipeEditorMode = .create,
         store: LocalStore = .shared,
+        usesDraft: Bool = true,
+        initialDraftSavedAt: Date? = nil,
+        omittedItemsCount: Int = 0,
         onSave: (@MainActor @Sendable (Recipe) -> Void)? = nil
     ) {
         self.store = store
-        self._model = State(initialValue: RecipeEditorModel(mode: mode, store: store))
+        self._model = State(initialValue: RecipeEditorModel(
+            mode: mode,
+            store: store,
+            usesDraft: usesDraft,
+            initialDraftSavedAt: initialDraftSavedAt,
+            omittedItemsCount: omittedItemsCount
+        ))
         self.onSave = onSave
     }
 
     init(
         _ mode: RecipeEditorMode = .create,
         store: LocalStore = .shared,
+        usesDraft: Bool = true,
+        initialDraftSavedAt: Date? = nil,
+        omittedItemsCount: Int = 0,
         onSave: (@MainActor @Sendable (Recipe) -> Void)? = nil
     ) {
-        self.init(mode: mode, store: store, onSave: onSave)
+        self.init(
+            mode: mode,
+            store: store,
+            usesDraft: usesDraft,
+            initialDraftSavedAt: initialDraftSavedAt,
+            omittedItemsCount: omittedItemsCount,
+            onSave: onSave
+        )
     }
 
     init(
         recipeId: String?,
         store: LocalStore = .shared,
+        usesDraft: Bool = true,
+        initialDraftSavedAt: Date? = nil,
+        omittedItemsCount: Int = 0,
         onSave: (@MainActor @Sendable (Recipe) -> Void)? = nil
     ) {
         if let recipeId {
-            self.init(mode: .edit(recipeId: recipeId), store: store, onSave: onSave)
+            self.init(
+                mode: .edit(recipeId: recipeId),
+                store: store,
+                usesDraft: usesDraft,
+                initialDraftSavedAt: initialDraftSavedAt,
+                omittedItemsCount: omittedItemsCount,
+                onSave: onSave
+            )
         } else {
-            self.init(mode: .create, store: store, onSave: onSave)
+            self.init(
+                mode: .create,
+                store: store,
+                usesDraft: usesDraft,
+                initialDraftSavedAt: initialDraftSavedAt,
+                omittedItemsCount: omittedItemsCount,
+                onSave: onSave
+            )
         }
     }
 
@@ -61,9 +98,12 @@ struct RecipeEditorView: View {
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button("Cancelar") {
-                            if model.hasUnsavedChanges {
-                                showingDiscardAlert = true
+                            if model.usesDraft && model.hasUnsavedChanges {
+                                showingCancelConfirmation = true
                             } else {
+                                if model.usesDraft {
+                                    model.discardDraft()
+                                }
                                 dismiss()
                             }
                         }
@@ -72,16 +112,41 @@ struct RecipeEditorView: View {
                     }
                 }
                 .confirmationDialog(
-                    "¿Descartar los cambios?",
-                    isPresented: $showingDiscardAlert,
+                    "¿Qué hacemos con lo que escribiste?",
+                    isPresented: $showingCancelConfirmation,
                     titleVisibility: .visible
                 ) {
+                    Button("Guardar borrador") {
+                        model.saveDraft()
+                        dismiss()
+                    }
                     Button("Descartar cambios", role: .destructive) {
+                        model.hasDiscardedChanges = true
+                        if model.usesDraft {
+                            model.discardDraft()
+                        }
                         dismiss()
                     }
                     Button("Seguir editando", role: .cancel) {}
-                } message: {
-                    Text("Si sales ahora, los cambios que hiciste no se guardarán.")
+                }
+                .onDisappear {
+                    guard model.usesDraft else { return }
+                    if model.hasSuccessfullySaved || model.hasDiscardedChanges {
+                        return
+                    }
+                    if model.hasUnsavedChanges {
+                        model.saveDraft()
+                    } else {
+                        model.discardDraft()
+                    }
+                }
+                .onChange(of: scenePhase) { _, newPhase in
+                    guard model.usesDraft else { return }
+                    if newPhase == .background {
+                        if !model.hasSuccessfullySaved && !model.hasDiscardedChanges && model.hasUnsavedChanges {
+                            model.saveDraft()
+                        }
+                    }
                 }
                 .sheet(isPresented: $showingItemPicker) {
                     RecipeItemPicker(
@@ -121,6 +186,7 @@ struct RecipeEditorView: View {
     private var editorContent: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.section) {
+                draftBannerSection
                 nameAndDescriptionSection
                 yieldSection
                 ingredientsSection
@@ -143,6 +209,29 @@ struct RecipeEditorView: View {
     }
 
     // MARK: - Secciones
+
+    @ViewBuilder
+    private var draftBannerSection: some View {
+        if let savedAt = model.restoredDraftSavedAt {
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+                DraftRestoredBanner(savedAt: savedAt) {
+                    withAnimation(Motion.animation(Motion.content, reduceMotion: reduceMotion)) {
+                        model.discardDraftAndReset()
+                    }
+                }
+
+                if model.omittedItemsCount > 0 {
+                    let note = model.omittedItemsCount == 1
+                        ? "Quitamos un ingrediente que ya no existe."
+                        : "Quitamos \(model.omittedItemsCount) ingredientes que ya no existen."
+                    Text(note)
+                        .font(.footnote)
+                        .foregroundStyle(.inkMuted)
+                        .padding(.horizontal, Spacing.xs)
+                }
+            }
+        }
+    }
 
     private var nameAndDescriptionSection: some View {
         VStack(alignment: .leading, spacing: Spacing.lg) {
@@ -725,5 +814,24 @@ struct RecipeEditorView: View {
     let previewStore = LocalStore.preview()
     RecipeEditorView(mode: .edit(recipeId: "rec-pastel"), store: previewStore) { _ in }
         .dynamicTypeSize(.accessibility3)
+}
+
+#Preview("Borrador recuperado") {
+    let previewStore = LocalStore.preview()
+    RecipeEditorView(
+        mode: .create,
+        store: previewStore,
+        initialDraftSavedAt: .now.addingTimeInterval(-300)
+    ) { _ in }
+}
+
+#Preview("Borrador con ingrediente omitido") {
+    let previewStore = LocalStore.preview()
+    RecipeEditorView(
+        mode: .create,
+        store: previewStore,
+        initialDraftSavedAt: .now.addingTimeInterval(-300),
+        omittedItemsCount: 1
+    ) { _ in }
 }
 #endif
