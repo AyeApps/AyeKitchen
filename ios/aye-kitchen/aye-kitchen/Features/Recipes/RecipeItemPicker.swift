@@ -75,7 +75,8 @@ struct RecipeItemPicker: View {
                 IngredientFormView(
                     mode: .create,
                     initialName: model.searchText.trimmingCharacters(in: .whitespaces),
-                    store: store
+                    store: store,
+                    usesDraft: false
                 ) { newIngredient in
                     pendingTargetIngredient = newIngredient
                 }

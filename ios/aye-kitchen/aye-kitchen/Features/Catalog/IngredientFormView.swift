@@ -27,16 +27,47 @@ struct FormConversion: Identifiable, Hashable, Sendable {
     let originalShownText: String?
 }
 
+/// Borrador del formulario de ingrediente (I42).
+struct IngredientFormDraft: Codable, Equatable {
+    struct ConversionDraft: Codable, Equatable {
+        var unitId: String
+        var quantityText: String
+        var autoAppliedText: String?
+    }
+
+    struct PackageSizeDraft: Codable, Equatable {
+        var isBulk: Bool
+        var quantityText: String
+        var unitId: String?
+        var packItemQuantityText: String
+        var packItemUnitId: String?
+    }
+
+    var name: String
+    var baseUnit: BaseUnit
+    var group: String
+    var notes: String
+    var conversions: [ConversionDraft]
+
+    // Primera marca (solo en create)
+    var brandText: String? = nil
+    var selectedSupplierId: String? = nil
+    var packageSize: PackageSizeDraft? = nil
+    var priceText: String? = nil
+}
+
 // MARK: - ViewModel
 
 @Observable final class IngredientFormModel {
     let mode: IngredientFormMode
     let store: LocalStore
+    let usesDraft: Bool
 
     var name: String = ""
     var baseUnit: BaseUnit = .g
     let originalBaseUnit: BaseUnit?
     let originalName: String?
+    let originalUpdatedAt: Date?
     var group: String = ""
     var notes: String = ""
     var conversions: [FormConversion] = []
@@ -56,6 +87,13 @@ struct FormConversion: Identifiable, Hashable, Sendable {
     var autoAppliedGroup: String? = nil
     var hasManuallyChangedBaseUnit: Bool = false
     var autoAppliedConversions: [String: String] = [:]
+
+    // Estado de borrador (I42)
+    var restoredDraftSavedAt: Date? = nil
+    var hasSuccessfullySaved: Bool = false
+    var hasDiscardedChanges: Bool = false
+    var hasSavedDraft: Bool = false
+    private(set) var cleanDraft: IngredientFormDraft? = nil
 
     func resolveConversionQuantityInBase(for conversion: FormConversion) -> String? {
         if let originalBaseUnit,
@@ -83,9 +121,59 @@ struct FormConversion: Identifiable, Hashable, Sendable {
         return false
     }
 
-    init(mode: IngredientFormMode, initialName: String = "", store: LocalStore = .shared) {
+    var draftKey: DraftStore.Key {
+        switch mode {
+        case .create:
+            return .new(.ingredient)
+        case .edit(let id):
+            return .edit(.ingredient, id: id)
+        }
+    }
+
+    func currentDraft() -> IngredientFormDraft {
+        let convDrafts = conversions.map { conv in
+            IngredientFormDraft.ConversionDraft(
+                unitId: conv.unitId,
+                quantityText: conv.quantityText,
+                autoAppliedText: autoAppliedConversions[conv.unitId]
+            )
+        }
+
+        let pkgDraft: IngredientFormDraft.PackageSizeDraft? = isCreateMode ? IngredientFormDraft.PackageSizeDraft(
+            isBulk: packageSize.isBulk,
+            quantityText: packageSize.quantityText,
+            unitId: packageSize.selectedUnit?.id,
+            packItemQuantityText: packageSize.packItemQuantityText,
+            packItemUnitId: packageSize.selectedPackItemUnit?.id
+        ) : nil
+
+        return IngredientFormDraft(
+            name: name,
+            baseUnit: baseUnit,
+            group: group,
+            notes: notes,
+            conversions: convDrafts,
+            brandText: isCreateMode ? brandText : nil,
+            selectedSupplierId: isCreateMode ? selectedSupplier.supplierId : nil,
+            packageSize: pkgDraft,
+            priceText: isCreateMode ? priceText : nil
+        )
+    }
+
+    var hasChanges: Bool {
+        guard let clean = cleanDraft else { return false }
+        return currentDraft() != clean
+    }
+
+    init(
+        mode: IngredientFormMode,
+        initialName: String = "",
+        store: LocalStore = .shared,
+        usesDraft: Bool = true
+    ) {
         self.mode = mode
         self.store = store
+        self.usesDraft = usesDraft
 
         switch mode {
         case .create:
@@ -93,6 +181,7 @@ struct FormConversion: Identifiable, Hashable, Sendable {
             self.baseUnit = .g
             self.originalBaseUnit = nil
             self.originalName = nil
+            self.originalUpdatedAt = nil
             self.selectedSupplier = .none
             self.packageSize = PackageSizeInput(store: store, baseUnit: .g, conversions: [], quantityText: "")
             if !initialName.isEmpty {
@@ -104,6 +193,7 @@ struct FormConversion: Identifiable, Hashable, Sendable {
                 self.baseUnit = ingredient.baseUnit
                 self.originalBaseUnit = ingredient.baseUnit
                 self.originalName = ingredient.name
+                self.originalUpdatedAt = ingredient.updatedAt
                 self.group = ingredient.group ?? ""
                 self.notes = ingredient.notes ?? ""
                 let index = store.data.costingIndex()
@@ -129,7 +219,150 @@ struct FormConversion: Identifiable, Hashable, Sendable {
             } else {
                 self.originalBaseUnit = nil
                 self.originalName = nil
+                self.originalUpdatedAt = nil
                 self.packageSize = PackageSizeInput(store: store, baseUnit: .g, conversions: [])
+            }
+        }
+
+        // Snapshot inicial limpio antes de cargar borrador
+        self.cleanDraft = self.currentDraft()
+
+        // Cargar borrador si aplica
+        if usesDraft {
+            if let draft = DraftStore.shared.load(draftKey, as: IngredientFormDraft.self, currentUpdatedAt: originalUpdatedAt) {
+                applyDraft(draft.value, isRestoring: true)
+                self.restoredDraftSavedAt = draft.savedAt
+            }
+        }
+    }
+
+    func saveDraft() {
+        guard usesDraft, hasChanges else { return }
+        DraftStore.shared.save(currentDraft(), for: draftKey, baseUpdatedAt: originalUpdatedAt)
+        hasSavedDraft = true
+    }
+
+    func discardDraft() {
+        if usesDraft {
+            DraftStore.shared.discard(draftKey)
+        }
+        restoredDraftSavedAt = nil
+        resetToClean()
+    }
+
+    func resetToClean() {
+        guard let clean = cleanDraft else { return }
+        applyDraft(clean, isRestoring: false)
+        restoredDraftSavedAt = nil
+        errorMessage = nil
+    }
+
+    func applyDraft(_ draft: IngredientFormDraft, isRestoring: Bool) {
+        self.name = draft.name
+        self.group = draft.group
+        self.notes = draft.notes
+
+        if draft.baseUnit != self.baseUnit {
+            self.baseUnit = draft.baseUnit
+        }
+
+        let availableUnits = store.data.availableKitchenUnits()
+        var restoredConversions: [FormConversion] = []
+        autoAppliedConversions.removeAll()
+
+        for convDraft in draft.conversions {
+            let unit = availableUnits.first(where: { $0.id == convDraft.unitId })
+            let uName = unit?.name ?? convDraft.unitId
+            let uAbbr = unit?.abbreviation ?? convDraft.unitId
+
+            let originalInBase: String?
+            let originalShown: String?
+            if case .edit(let id) = mode,
+               let ing = store.data.ingredients.first(where: { $0.id == id && $0.isActive }),
+               let origConv = ing.conversions.first(where: { $0.unitId == convDraft.unitId }) {
+                originalInBase = origConv.quantityInBase
+                let shown = ConversionDisplay.shownAmount(quantityInBase: origConv.quantityInBase, baseUnit: ing.baseUnit)
+                originalShown = Quantity.format(shown ?? origConv.quantityInBase)
+            } else {
+                originalInBase = nil
+                originalShown = nil
+            }
+
+            restoredConversions.append(
+                FormConversion(
+                    id: convDraft.unitId,
+                    unitId: convDraft.unitId,
+                    unitName: uName,
+                    unitAbbreviation: uAbbr,
+                    quantityText: convDraft.quantityText,
+                    isInvalid: false,
+                    originalQuantityInBase: originalInBase,
+                    originalShownText: originalShown
+                )
+            )
+            if let autoText = convDraft.autoAppliedText {
+                autoAppliedConversions[convDraft.unitId] = autoText
+            }
+        }
+        self.conversions = restoredConversions
+        self.packageSize.updateBaseUnit(draft.baseUnit, conversions: currentConversions)
+
+        if isCreateMode {
+            self.brandText = draft.brandText ?? ""
+            if let supplierId = draft.selectedSupplierId,
+               let supplier = store.data.activeSuppliers().first(where: { $0.id == supplierId }) {
+                self.selectedSupplier = .existing(id: supplier.id, name: supplier.name)
+            } else {
+                self.selectedSupplier = .none
+            }
+
+            if let pkg = draft.packageSize {
+                packageSize.isBulk = pkg.isBulk
+                packageSize.quantityText = pkg.quantityText
+                if let uId = pkg.unitId,
+                   let u = availableUnits.first(where: { $0.id == uId }) {
+                    packageSize.selectedUnit = u
+                }
+                packageSize.packItemQuantityText = pkg.packItemQuantityText
+                if let puId = pkg.packItemUnitId,
+                   let pu = availableUnits.first(where: { $0.id == puId }) {
+                    packageSize.selectedPackItemUnit = pu
+                }
+            } else {
+                packageSize.isBulk = false
+                packageSize.quantityText = ""
+                packageSize.selectDefaultUnit()
+                packageSize.packItemQuantityText = ""
+                packageSize.selectDefaultPackItemUnit()
+            }
+            self.priceText = draft.priceText ?? ""
+
+            if isRestoring {
+                // Requisito 1: Al restaurar, que el llenado automático no pise lo restaurado:
+                // lo restaurado cuenta como escrito por la persona (marca el selector de medida como tocado si el borrador lo trae distinto al de por defecto).
+                if draft.baseUnit != .g {
+                    self.hasManuallyChangedBaseUnit = true
+                }
+
+                if let suggestion = IngredientSuggestions.match(name: draft.name) {
+                    self.appliedSuggestion = suggestion
+                    let suggestedGroup = store.data.catalogGroupTitle(for: suggestion.group)
+                    if draft.group == suggestedGroup {
+                        self.autoAppliedGroup = suggestedGroup
+                    } else {
+                        self.autoAppliedGroup = nil
+                    }
+                } else {
+                    self.appliedSuggestion = nil
+                    self.autoAppliedGroup = nil
+                }
+            } else {
+                self.hasManuallyChangedBaseUnit = false
+                self.appliedSuggestion = nil
+                self.autoAppliedGroup = nil
+                if !name.isEmpty {
+                    applySuggestionIfNeeded()
+                }
             }
         }
     }
@@ -440,14 +673,26 @@ struct FormConversion: Identifiable, Hashable, Sendable {
                                 )
                             }
                         }
+                        hasSuccessfullySaved = true
+                        if usesDraft {
+                            DraftStore.shared.discard(draftKey)
+                        }
                         return createdIngredient
                     } catch {
                         hasSavedIngredientWithoutPrice = true
+                        hasSuccessfullySaved = true
+                        if usesDraft {
+                            DraftStore.shared.discard(draftKey)
+                        }
                         onIngredientCreated?(createdIngredient)
                         errorMessage = "Guardamos el ingrediente, pero no el precio. Agrégalo desde Marcas en el ingrediente."
                         return nil
                     }
                 } else {
+                    hasSuccessfullySaved = true
+                    if usesDraft {
+                        DraftStore.shared.discard(draftKey)
+                    }
                     return createdIngredient
                 }
 
@@ -462,6 +707,10 @@ struct FormConversion: Identifiable, Hashable, Sendable {
                         conversions: conversionInputs,
                         ctx: ctx
                     )
+                }
+                hasSuccessfullySaved = true
+                if usesDraft {
+                    DraftStore.shared.discard(draftKey)
                 }
                 return response
             }
@@ -494,27 +743,53 @@ struct IngredientFormView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
     @State private var model: IngredientFormModel
     var onSave: ((Ingredient) -> Void)?
 
     @State private var showingUnitPicker = false
     @State private var showingBaseUnitHelp = false
     @State private var showingConversionsHelp = false
+    @State private var showingCancelConfirmation = false
 
     init(
         mode: IngredientFormMode,
         initialName: String = "",
         store: LocalStore = .shared,
+        usesDraft: Bool = true,
         onSave: ((Ingredient) -> Void)? = nil
     ) {
-        self._model = State(initialValue: IngredientFormModel(mode: mode, initialName: initialName, store: store))
+        self._model = State(initialValue: IngredientFormModel(
+            mode: mode,
+            initialName: initialName,
+            store: store,
+            usesDraft: usesDraft
+        ))
         self.onSave = onSave
     }
+
+    #if DEBUG
+    init(previewModel: IngredientFormModel) {
+        self._model = State(initialValue: previewModel)
+        self.onSave = nil
+    }
+    #endif
 
     var body: some View {
         NavigationStack {
             List {
                 Section {
+                    if let savedAt = model.restoredDraftSavedAt {
+                        DraftRestoredBanner(savedAt: savedAt) {
+                            withAnimation(Motion.animation(Motion.content, reduceMotion: reduceMotion)) {
+                                model.discardDraft()
+                            }
+                        }
+                        .listRowInsets(EdgeInsets(top: Spacing.xs, leading: Spacing.lg, bottom: Spacing.xs, trailing: Spacing.lg))
+                        .listRowBackground(Color.clear)
+                        .listRowSeparator(.hidden)
+                    }
+
                     nameField
                         .listRowInsets(EdgeInsets(top: Spacing.xs, leading: Spacing.lg, bottom: Spacing.xs, trailing: Spacing.lg))
                         .listRowBackground(Color.clear)
@@ -671,7 +946,54 @@ struct IngredientFormView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancelar") {
-                        dismiss()
+                        if model.hasSavedIngredientWithoutPrice {
+                            dismiss()
+                            return
+                        }
+                        if model.usesDraft && model.hasChanges {
+                            showingCancelConfirmation = true
+                        } else {
+                            if model.usesDraft {
+                                model.discardDraft()
+                            }
+                            dismiss()
+                        }
+                    }
+                }
+            }
+            .confirmationDialog(
+                "¿Qué hacemos con lo que escribiste?",
+                isPresented: $showingCancelConfirmation,
+                titleVisibility: .visible
+            ) {
+                Button("Guardar borrador") {
+                    model.saveDraft()
+                    dismiss()
+                }
+                Button("Descartar cambios", role: .destructive) {
+                    model.hasDiscardedChanges = true
+                    model.discardDraft()
+                    dismiss()
+                }
+                Button("Seguir editando", role: .cancel) {}
+            }
+            .onDisappear {
+                guard model.usesDraft else { return }
+                // Se vuelve a guardar aunque ya hubiera borrador (por ejemplo, del paso a segundo plano): trae lo último.
+                if model.hasSuccessfullySaved || model.hasDiscardedChanges {
+                    return
+                }
+                if model.hasChanges {
+                    model.saveDraft()
+                } else {
+                    model.discardDraft()
+                }
+            }
+            .onChange(of: scenePhase) { _, newPhase in
+                guard model.usesDraft else { return }
+                if newPhase == .background {
+                    if !model.hasSuccessfullySaved && !model.hasDiscardedChanges && model.hasChanges {
+                        model.saveDraft()
                     }
                 }
             }
@@ -1128,6 +1450,25 @@ struct UnitPickerSheet: View {
 
 #Preview("Nuevo ingrediente - AX3") {
     IngredientFormView(mode: .create, store: .preview())
+        .dynamicTypeSize(.accessibility3)
+}
+
+#Preview("Nuevo con borrador") {
+    let model = IngredientFormModel(mode: .create, store: .preview())
+    model.name = "Harina de trigo"
+    model.brandText = "Selecta"
+    model.priceText = "34.50"
+    model.restoredDraftSavedAt = .now.addingTimeInterval(-300)
+    return IngredientFormView(previewModel: model)
+}
+
+#Preview("Nuevo con borrador - AX3") {
+    let model = IngredientFormModel(mode: .create, store: .preview())
+    model.name = "Harina de trigo"
+    model.brandText = "Selecta"
+    model.priceText = "34.50"
+    model.restoredDraftSavedAt = .now.addingTimeInterval(-300)
+    return IngredientFormView(previewModel: model)
         .dynamicTypeSize(.accessibility3)
 }
 

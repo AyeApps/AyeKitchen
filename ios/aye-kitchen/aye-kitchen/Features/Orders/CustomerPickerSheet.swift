@@ -38,7 +38,8 @@ struct CustomerPickerSheet: View {
                 .sheet(isPresented: $showingNewCustomerSheet) {
                     CustomerFormView(
                         initialName: searchText.trimmingCharacters(in: .whitespaces),
-                        store: store
+                        store: store,
+                        usesDraft: false
                     ) { savedCustomer in
                         onSelect(savedCustomer)
                         dismiss()
