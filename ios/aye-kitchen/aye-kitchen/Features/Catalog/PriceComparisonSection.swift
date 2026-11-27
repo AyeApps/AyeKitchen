@@ -23,6 +23,8 @@ struct PriceComparisonSection: View {
     }
 
     var body: some View {
+        // Una sola consulta por dibujo (cada una arma el índice de costeo).
+        let prices = self.prices
         if let ingredient, prices.count >= 2 {
             Section {
                 ForEach(Array(prices.enumerated()), id: \.element.id) { index, price in

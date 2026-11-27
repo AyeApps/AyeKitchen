@@ -589,7 +589,9 @@ struct OrderDetailView: View {
                             accessibilityLabel: "Ingredientes descontados del inventario"
                         )
                     } else {
-                        if trackedShortages.isEmpty {
+                        // "Te alcanza" solo si el pedido usa algún ingrediente con inventario (stockPreview);
+                        // si todos van sin inventario no lo sabemos y solo sale la fila de abajo.
+                        if trackedShortages.isEmpty, !model.stockPreview.isEmpty {
                             stockStatusRow(
                                 systemImage: "checkmark.circle",
                                 iconForeground: .successText,

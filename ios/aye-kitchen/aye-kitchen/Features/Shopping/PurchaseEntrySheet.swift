@@ -137,7 +137,8 @@ struct PurchaseEntrySheet: View {
     }
 
     private var canSave: Bool {
-        guard parsedPriceCents != nil, packages >= 1 && packages <= 99 else { return false }
+        // Precio mayor que cero: un "0" por error dejaría en $0 el costo de las recetas con esa marca.
+        guard let price = parsedPriceCents, price > 0, packages >= 1 && packages <= 99 else { return false }
         if case .newBrand = selectedChoice {
             let trimmedBrand = newBrandName.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !trimmedBrand.isEmpty,

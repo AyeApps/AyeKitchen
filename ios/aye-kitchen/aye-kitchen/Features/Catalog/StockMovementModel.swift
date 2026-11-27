@@ -130,6 +130,8 @@ struct InventoryUnitOptions: Sendable {
     var noteText: String = ""
     var occurredAt: Date = Date()
     var errorMessage: String?
+    /// Verdadero en cuanto se guardó: un doble toque en "Guardar" no registra el movimiento dos veces.
+    private(set) var didSave = false
 
     init(ingredientId: String, mode: Mode, store: LocalStore = .shared) {
         self.ingredientId = ingredientId
@@ -212,7 +214,7 @@ struct InventoryUnitOptions: Sendable {
     }
 
     var canSave: Bool {
-        guard ingredient != nil else { return false }
+        guard !didSave, ingredient != nil else { return false }
         switch mode {
         case .purchase:
             guard isTotalPriceValid else { return false }
@@ -286,6 +288,7 @@ struct InventoryUnitOptions: Sendable {
                     }
                 }
             }
+            didSave = true
             return true
         } catch let domainError as DomainError {
             errorMessage = domainError.detail
