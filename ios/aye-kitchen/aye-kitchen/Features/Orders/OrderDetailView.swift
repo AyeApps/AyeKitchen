@@ -43,6 +43,81 @@ struct OrderDetailView: View {
     }
 
     var body: some View {
+        stockDialogs(mainContent)
+    }
+
+    /// Diálogos de inventario (I48) aparte del cuerpo, para que el compilador lo revise a tiempo.
+    private func stockDialogs<Content: View>(_ content: Content) -> some View {
+        content
+            .confirmationDialog(
+                "¿Descontar ingredientes del inventario?",
+                isPresented: Binding(
+                    get: { pendingConsumeStatus != nil },
+                    set: { if !$0, case .consume = model.pendingStockPrompt { model.pendingStockPrompt = nil } }
+                ),
+                titleVisibility: .visible,
+                presenting: pendingConsumeStatus
+            ) { status in
+                Button("Descontar y pasar a En proceso") {
+                    withAnimation(Motion.animation(Motion.content, reduceMotion: reduceMotion)) {
+                        model.updateStatus(status, consume: true, giveBack: false)
+                    }
+                    model.pendingStockPrompt = nil
+                    if let refreshed = model.order {
+                        onOrderUpdated?(refreshed)
+                    }
+                }
+                Button("Solo cambiar el estado") {
+                    withAnimation(Motion.animation(Motion.content, reduceMotion: reduceMotion)) {
+                        model.updateStatus(status)
+                    }
+                    model.pendingStockPrompt = nil
+                    if let refreshed = model.order {
+                        onOrderUpdated?(refreshed)
+                    }
+                }
+                Button("Cancelar", role: .cancel) {
+                    model.pendingStockPrompt = nil
+                }
+            } message: { _ in
+                Text(consumePromptMessage)
+            }
+            .confirmationDialog(
+                "¿Regresar los ingredientes al inventario?",
+                isPresented: Binding(
+                    get: { pendingGiveBackStatus != nil },
+                    set: { if !$0, case .giveBack = model.pendingStockPrompt { model.pendingStockPrompt = nil } }
+                ),
+                titleVisibility: .visible,
+                presenting: pendingGiveBackStatus
+            ) { status in
+                Button("Regresar ingredientes") {
+                    withAnimation(Motion.animation(Motion.content, reduceMotion: reduceMotion)) {
+                        model.updateStatus(status, consume: false, giveBack: true)
+                    }
+                    model.pendingStockPrompt = nil
+                    if let refreshed = model.order {
+                        onOrderUpdated?(refreshed)
+                    }
+                }
+                Button("No, ya los usé") {
+                    withAnimation(Motion.animation(Motion.content, reduceMotion: reduceMotion)) {
+                        model.updateStatus(status)
+                    }
+                    model.pendingStockPrompt = nil
+                    if let refreshed = model.order {
+                        onOrderUpdated?(refreshed)
+                    }
+                }
+                Button("Cancelar", role: .cancel) {
+                    model.pendingStockPrompt = nil
+                }
+            } message: { _ in
+                Text("Este pedido ya descontó sus ingredientes. Si no los usaste, regrésalos.")
+            }
+    }
+
+    private var mainContent: some View {
         Group {
             if let order = model.order {
                 ScrollView {
@@ -50,11 +125,14 @@ struct OrderDetailView: View {
                         headerSection(order: order)
                         productsSection(order: order)
                         batchNeedsSection(order: order)
+                        stockSection(order: order)
                         financialSummaryCard(order: order)
                         paymentsSection(order: order)
                         notesSection(order: order)
                         ReferencesSection(owner: .order(order.id), store: model.store)
                     }
+                    .animation(Motion.animation(Motion.content, reduceMotion: reduceMotion), value: order.status)
+                    .animation(Motion.animation(Motion.content, reduceMotion: reduceMotion), value: model.hasConsumedStock)
                     .padding(.horizontal, Spacing.xl)
                     .padding(.top, Spacing.sm)
                     .padding(.bottom, Spacing.xxl)
@@ -69,6 +147,30 @@ struct OrderDetailView: View {
                                 showingEditSheet = true
                             } label: {
                                 Label("Editar pedido", systemImage: "pencil")
+                            }
+
+                            if model.hasConsumedStock {
+                                Button {
+                                    withAnimation(Motion.animation(Motion.content, reduceMotion: reduceMotion)) {
+                                        model.giveBackStockNow()
+                                    }
+                                    if let refreshed = model.order {
+                                        onOrderUpdated?(refreshed)
+                                    }
+                                } label: {
+                                    Label("Regresar ingredientes al inventario", systemImage: "arrow.uturn.backward")
+                                }
+                            } else if !model.stockPreview.isEmpty && order.status != .cancelado {
+                                Button {
+                                    withAnimation(Motion.animation(Motion.content, reduceMotion: reduceMotion)) {
+                                        model.consumeStockNow()
+                                    }
+                                    if let refreshed = model.order {
+                                        onOrderUpdated?(refreshed)
+                                    }
+                                } label: {
+                                    Label("Descontar ingredientes", systemImage: "minus.circle")
+                                }
                             }
 
                             Button(role: .destructive) {
@@ -93,7 +195,7 @@ struct OrderDetailView: View {
                     Button("Borrar pedido", role: .destructive) {
                         do {
                             let id = order.id
-                            try model.deleteOrder()
+                            try model.deleteOrder(giveBack: model.hasConsumedStock)
                             onOrderDeleted?(id)
                             dismiss()
                         } catch {
@@ -102,7 +204,11 @@ struct OrderDetailView: View {
                     }
                     Button("Cancelar", role: .cancel) {}
                 } message: {
-                    Text("Se eliminará el pedido de \(order.customerName). Esta acción no se puede deshacer.")
+                    if model.hasConsumedStock {
+                        Text("Se eliminará el pedido de \(order.customerName). Esta acción no se puede deshacer. Los ingredientes que descontó se regresan al inventario.")
+                    } else {
+                        Text("Se eliminará el pedido de \(order.customerName). Esta acción no se puede deshacer.")
+                    }
                 }
                 .confirmationDialog(
                     "¿Borrar este pago?",
@@ -197,9 +303,9 @@ struct OrderDetailView: View {
             ForEach(OrderStatus.allCases, id: \.self) { status in
                 Button {
                     withAnimation(Motion.animation(Motion.content, reduceMotion: reduceMotion)) {
-                        model.updateStatus(status)
+                        model.requestStatus(status)
                     }
-                    if let refreshed = model.order {
+                    if model.pendingStockPrompt == nil, let refreshed = model.order {
                         onOrderUpdated?(refreshed)
                     }
                 } label: {
@@ -434,6 +540,144 @@ struct OrderDetailView: View {
                 valueText = ""
             }
             return "Necesitas \(exactFormatted) \(batchWord) de \(need.recipeName). Si haces \(need.wholeBatches), te sobran \(formattedLeftover) \(unitWord) para vender\(valueText)"
+        }
+    }
+
+    // MARK: - Inventario
+
+    private var pendingConsumeStatus: OrderStatus? {
+        if case .consume(let status) = model.pendingStockPrompt { return status }
+        return nil
+    }
+
+    private var pendingGiveBackStatus: OrderStatus? {
+        if case .giveBack(let status) = model.pendingStockPrompt { return status }
+        return nil
+    }
+
+    private var consumePromptMessage: String {
+        let preview = model.stockPreview
+        var lines = preview.prefix(5).map { need in
+            "\(need.ingredientName) \(Quantity.format(need.gross)) \(need.baseUnit.rawValue)"
+        }
+        if preview.count > 5 {
+            lines.append("y \(preview.count - 5) más")
+        }
+        lines.append("Solo de los ingredientes en los que llevas inventario.")
+        return lines.joined(separator: "\n")
+    }
+
+    @ViewBuilder
+    private func stockSection(order: Order) -> some View {
+        if order.status != .cancelado && model.hasIngredientNeeds {
+            let consumed = model.hasConsumedStock
+            let shortages = model.shortages
+            let trackedShortages = shortages.filter(\.isTracked)
+            let untrackedCount = shortages.count - trackedShortages.count
+
+            VStack(alignment: .leading, spacing: Spacing.sm) {
+                Text(consumed ? "Inventario" : "¿Te alcanza?")
+                    .sectionTitleStyle()
+
+                RowGroup {
+                    if consumed {
+                        stockStatusRow(
+                            systemImage: "checkmark.circle",
+                            iconForeground: .successText,
+                            iconBackground: .successSoft,
+                            text: "Ingredientes descontados del inventario",
+                            accessibilityLabel: "Ingredientes descontados del inventario"
+                        )
+                    } else {
+                        if trackedShortages.isEmpty {
+                            stockStatusRow(
+                                systemImage: "checkmark.circle",
+                                iconForeground: .successText,
+                                iconBackground: .successSoft,
+                                text: "Te alcanza con lo que tienes",
+                                accessibilityLabel: "Te alcanza con lo que tienes"
+                            )
+                        } else {
+                            ForEach(trackedShortages) { item in
+                                let formattedMissing = Quantity.format(item.missing)
+                                let rowText = "\(item.ingredientName): te faltan \(formattedMissing) \(item.baseUnit.rawValue)"
+                                let spoken = "\(item.ingredientName), te faltan \(formattedMissing) \(spokenUnit(item.baseUnit, quantity: item.missing))"
+                                stockStatusRow(
+                                    systemImage: "exclamationmark.triangle",
+                                    iconForeground: .warningText,
+                                    iconBackground: .warningSoft,
+                                    text: rowText,
+                                    accessibilityLabel: spoken
+                                )
+                            }
+                        }
+
+                        if untrackedCount > 0 {
+                            let untrackedText = untrackedCount == 1
+                                ? "1 ingrediente sin inventario (no sabemos si te alcanza)"
+                                : "\(untrackedCount) ingredientes sin inventario (no sabemos si te alcanzan)"
+                            Text(untrackedText)
+                                .font(.subheadline)
+                                .foregroundStyle(.inkMuted)
+                                .multilineTextAlignment(.leading)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(Spacing.lg)
+                                .accessibilityLabel(untrackedText)
+                        }
+                    }
+                }
+            }
+            .transition(.opacity)
+        }
+    }
+
+    private func stockStatusRow(
+        systemImage: String,
+        iconForeground: Color,
+        iconBackground: Color,
+        text: String,
+        accessibilityLabel: String
+    ) -> some View {
+        let icon = Image(systemName: systemImage)
+            .font(.body.weight(.bold))
+            .foregroundStyle(iconForeground)
+            .frame(width: iconBoxSize, height: iconBoxSize)
+            .background(iconBackground, in: .rect(cornerRadius: Radius.control))
+            .accessibilityHidden(true)
+
+        let label = Text(text)
+            .font(.body.weight(.semibold))
+            .foregroundStyle(.inkPrimary)
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+
+        return Group {
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: Spacing.sm) {
+                    icon
+                    label
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            } else {
+                HStack(alignment: .center, spacing: Spacing.md) {
+                    icon
+                    label
+                    Spacer(minLength: 0)
+                }
+            }
+        }
+        .padding(Spacing.lg)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(accessibilityLabel)
+    }
+
+    private func spokenUnit(_ unit: BaseUnit, quantity: String) -> String {
+        let isSingular = (Qty.decimal(quantity) ?? 0) == 1
+        switch unit {
+        case .g: return isSingular ? "gramo" : "gramos"
+        case .ml: return isSingular ? "mililitro" : "mililitros"
+        case .pz: return isSingular ? "pieza" : "piezas"
         }
     }
 
@@ -714,6 +958,8 @@ private enum PreviewOrderScenario {
     case onePointFiveBatches
     case exactBatches
     case loss
+    case consumedStock
+    case withShortages
 }
 
 private func makeOrderPreviewStore(scenario: PreviewOrderScenario) -> LocalStore {
@@ -796,6 +1042,17 @@ private func makeOrderPreviewStore(scenario: PreviewOrderScenario) -> LocalStore
             updatedAt: Date()
         )
         data.orders.append(orderLoss)
+
+    case .consumedStock:
+        _ = try? data.recordCount(ingredientId: "ing-harina", counted: "2000")
+        _ = try? data.recordCount(ingredientId: "ing-huevo", counted: "12")
+        _ = try? data.updateOrder(id: "ord-1", status: .enProceso)
+        _ = try? data.consumeOrderStock(orderId: "ord-1")
+
+    case .withShortages:
+        _ = try? data.setInventorySettings(ingredientId: "ing-harina", wastePercent: nil, minStock: "500")
+        _ = try? data.recordCount(ingredientId: "ing-harina", counted: "100")
+        _ = try? data.recordCount(ingredientId: "ing-huevo", counted: "12")
     }
 
     return LocalStore.preview(data)
@@ -830,5 +1087,17 @@ private func makeOrderPreviewStore(scenario: PreviewOrderScenario) -> LocalStore
         OrderDetailView(orderId: "ord-preview-1-5", store: makeOrderPreviewStore(scenario: .onePointFiveBatches))
     }
     .dynamicTypeSize(.accessibility3)
+}
+
+#Preview("Detalle con inventario descontado") {
+    NavigationStack {
+        OrderDetailView(orderId: "ord-1", store: makeOrderPreviewStore(scenario: .consumedStock))
+    }
+}
+
+#Preview("Detalle con faltantes de inventario") {
+    NavigationStack {
+        OrderDetailView(orderId: "ord-1", store: makeOrderPreviewStore(scenario: .withShortages))
+    }
 }
 #endif

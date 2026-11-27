@@ -9,6 +9,7 @@ import KitchenDomain
 
     private(set) var incompleteRecipes: [RecipeListItem] = []
     private(set) var stalePresentations: [CatalogStalePresentation] = []
+    private(set) var lowStock: [IngredientStock] = []
     private(set) var isFirstStepsDismissed: Bool = false
     private var lastRevision: Int = -1
 
@@ -91,7 +92,7 @@ import KitchenDomain
 
     /// Indica si hay elementos para la sección "Por revisar".
     var hasReviewItems: Bool {
-        !incompleteRecipes.isEmpty || !stalePresentations.isEmpty
+        !incompleteRecipes.isEmpty || !stalePresentations.isEmpty || !lowStock.isEmpty
     }
 
     func recalculateIfNeeded() {
@@ -106,5 +107,6 @@ import KitchenDomain
         let allRecipes = store.data.listRecipes()
         incompleteRecipes = allRecipes.filter { !$0.complete }
         stalePresentations = Array(store.data.stalePresentations().prefix(5))
+        lowStock = store.data.lowStockIngredients(now: Date())
     }
 }

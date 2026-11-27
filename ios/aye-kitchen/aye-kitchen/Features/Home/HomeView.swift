@@ -431,6 +431,48 @@ struct HomeView: View {
                     .buttonStyle(.plain)
                 }
 
+                ForEach(model.lowStock.prefix(3)) { item in
+                    NavigationLink {
+                        IngredientDetailView(ingredientId: item.id, store: model.store)
+                    } label: {
+                        HStack(spacing: Spacing.md) {
+                            warningIconSquare
+
+                            VStack(alignment: .leading, spacing: Spacing.xs) {
+                                Text(item.ingredientName)
+                                    .font(.headline)
+                                    .foregroundStyle(.inkPrimary)
+                                    .multilineTextAlignment(.leading)
+
+                                Text(lowStockSubtitle(for: item))
+                                    .font(.subheadline)
+                                    .foregroundStyle(.inkMuted)
+                                    .monospacedDigit()
+                                    .multilineTextAlignment(.leading)
+                            }
+
+                            Spacer()
+                        }
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 12)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("\(item.ingredientName), \(lowStockSubtitle(for: item))")
+                }
+
+                if model.lowStock.count > 3 {
+                    let remaining = model.lowStock.count - 3
+                    HStack {
+                        Text(remaining == 1 ? "1 ingrediente más bajo el mínimo" : "\(remaining) ingredientes más bajo el mínimo")
+                            .font(.subheadline.weight(.bold))
+                            .foregroundStyle(.tint)
+                        Spacer()
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 12)
+                }
+
                 if model.incompleteRecipes.count > 3 {
                     HStack {
                         Text("Ver todas en Recetas")
@@ -443,6 +485,16 @@ struct HomeView: View {
                 }
             }
         }
+    }
+
+    private func lowStockSubtitle(for item: IngredientStock) -> String {
+        let onHandDec = Qty.decimal(item.onHand) ?? 0
+        let shownOnHand = onHandDec < 0 ? "0" : Quantity.format(item.onHand)
+        let unit = item.baseUnit.rawValue
+        if let minStock = item.minStock {
+            return "Tienes \(shownOnHand) \(unit) · mínimo \(Quantity.format(minStock)) \(unit)"
+        }
+        return "Tienes \(shownOnHand) \(unit)"
     }
 
     private var warningIconSquare: some View {
@@ -560,5 +612,13 @@ private struct AccountMenu: View {
     HomeView(store: .preview(KitchenData.empty(deviceId: "preview")))
         .environment(SessionStore())
         .dynamicTypeSize(.accessibility3)
+}
+
+#Preview("Con ingrediente bajo el mínimo") {
+    var data = KitchenData.previewSample
+    _ = try? data.setInventorySettings(ingredientId: "ing-harina", wastePercent: nil, minStock: "2000")
+    _ = try? data.recordCount(ingredientId: "ing-harina", counted: "500")
+    return HomeView(store: .preview(data))
+        .environment(SessionStore())
 }
 #endif
