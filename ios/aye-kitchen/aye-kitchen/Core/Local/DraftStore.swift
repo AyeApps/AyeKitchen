@@ -26,7 +26,7 @@ final class DraftStore {
     static let shared = DraftStore()
 
     enum Kind: String, Sendable {
-        case ingredient, recipe, order, customer
+        case ingredient, recipe, order, customer, shopping
     }
 
     /// Un borrador por formulario: el de "nuevo" (`recordId` nulo) y uno por registro que se edita.

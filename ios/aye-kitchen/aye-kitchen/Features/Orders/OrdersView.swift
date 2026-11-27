@@ -39,6 +39,7 @@ struct OrdersView: View {
     @State private var model: OrdersModel
     @State private var showingNewOrder = false
     @State private var showingCustomers = false
+    @State private var showingShopping = false
 
     init(store: LocalStore = .shared) {
         self._model = State(initialValue: OrdersModel(store: store))
@@ -70,6 +71,15 @@ struct OrdersView: View {
                     }
 
                     ToolbarItem(placement: .topBarTrailing) {
+                        Button {
+                            showingShopping = true
+                        } label: {
+                            Image(systemName: "cart")
+                        }
+                        .accessibilityLabel("Lista de compras")
+                    }
+
+                    ToolbarItem(placement: .topBarTrailing) {
                         AddToolbarButton(label: "Nuevo pedido") {
                             showingNewOrder = true
                         }
@@ -77,6 +87,10 @@ struct OrdersView: View {
                 }
                 .sheet(isPresented: $showingCustomers) {
                     CustomersView(store: model.store)
+                }
+                .sheet(isPresented: $showingShopping) {
+                    ShoppingSetupView(store: model.store)
+                        .presentationDetents([.large])
                 }
                 .sheet(isPresented: $showingNewOrder) {
                     OrderFormView(.create, store: model.store)
