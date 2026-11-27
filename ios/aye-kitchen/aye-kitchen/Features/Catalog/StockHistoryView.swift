@@ -1,0 +1,289 @@
+import SwiftUI
+import KitchenDomain
+
+/// Historial completo de movimientos de inventario de un ingrediente.
+struct StockHistoryView: View {
+    let ingredientId: String
+    private let store: LocalStore
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var movementToDelete: StockMovement?
+    @State private var showingDeleteConfirmation = false
+    @State private var deleteErrorMessage: String?
+
+    init(ingredientId: String, store: LocalStore = .shared) {
+        self.ingredientId = ingredientId
+        self.store = store
+    }
+
+    private var ingredient: Ingredient? {
+        store.data.ingredients.first(where: { $0.id == ingredientId && $0.isActive })
+    }
+
+    private var movements: [StockMovement] {
+        store.data.stockHistory(ingredientId: ingredientId)
+    }
+
+    var body: some View {
+        Group {
+            if let ingredient {
+                if movements.isEmpty {
+                    ContentUnavailableView(
+                        "Sin movimientos",
+                        systemImage: "clock.arrow.circlepath",
+                        description: Text("Aquí aparecerán tus compras, salidas, pedidos y conteos.")
+                    )
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                } else {
+                    List {
+                        ForEach(movements) { movement in
+                            StockMovementRow(
+                                movement: movement,
+                                baseUnit: ingredient.baseUnit,
+                                data: store.data
+                            )
+                            .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                                if movement.kind != .orderUse {
+                                    Button(role: .destructive) {
+                                        movementToDelete = movement
+                                        showingDeleteConfirmation = true
+                                    } label: {
+                                        Label("Borrar", systemImage: "trash")
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    .listStyle(.insetGrouped)
+                    .scrollContentBackground(.hidden)
+                    .animation(Motion.animation(Motion.content, reduceMotion: reduceMotion), value: movements)
+                }
+            } else {
+                ContentUnavailableView("Ingrediente no encontrado", systemImage: "questionmark.folder")
+            }
+        }
+        .background(.canvasBackground)
+        .navigationTitle("Movimientos")
+        .navigationBarTitleDisplayMode(.inline)
+        .confirmationDialog(
+            "¿Borrar este movimiento?",
+            isPresented: $showingDeleteConfirmation,
+            titleVisibility: .visible
+        ) {
+            Button("Borrar", role: .destructive) {
+                if let movement = movementToDelete {
+                    performDelete(movement)
+                }
+            }
+            Button("Cancelar", role: .cancel) {
+                movementToDelete = nil
+            }
+        } message: {
+            Text("Lo que tienes se recalcula sin él.")
+        }
+        .alert("No se pudo borrar", isPresented: Binding(
+            get: { deleteErrorMessage != nil },
+            set: { if !$0 { deleteErrorMessage = nil } }
+        )) {
+            Button("Aceptar", role: .cancel) {
+                deleteErrorMessage = nil
+            }
+        } message: {
+            if let deleteErrorMessage {
+                Text(deleteErrorMessage)
+            }
+        }
+    }
+
+    private func performDelete(_ movement: StockMovement) {
+        do {
+            try store.mutate { data, ctx in
+                try data.deleteStockMovement(id: movement.id, ctx: ctx)
+            }
+            Haptics.success()
+            movementToDelete = nil
+        } catch let domainError as DomainError {
+            Haptics.error()
+            deleteErrorMessage = domainError.detail
+        } catch {
+            Haptics.error()
+            deleteErrorMessage = error.localizedDescription
+        }
+    }
+}
+
+/// Fila reutilizable para un movimiento de inventario (usada en `IngredientInventorySection` y `StockHistoryView`).
+struct StockMovementRow: View {
+    let movement: StockMovement
+    let baseUnit: BaseUnit
+    let data: KitchenData
+
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    var body: some View {
+        let title = rowTitle
+        let change = InventoryFormat.signedChange(movement.quantity, baseUnit: baseUnit)
+        let dateText = formatDate(movement.occurredAt)
+        let note = movement.note?.trimmingCharacters(in: .whitespacesAndNewlines)
+
+        Group {
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: Spacing.xs) {
+                    HStack(spacing: Spacing.sm) {
+                        Image(systemName: iconName)
+                            .font(.body.weight(.semibold))
+                            .foregroundStyle(.tint)
+                            .accessibilityHidden(true)
+
+                        Text(title)
+                            .font(.body.weight(.semibold))
+                            .foregroundStyle(.inkPrimary)
+                    }
+
+                    Text(change)
+                        .font(.body.weight(.bold))
+                        .monospacedDigit()
+                        .foregroundStyle(.inkPrimary)
+
+                    Text(subtitleLine(dateText: dateText))
+                        .font(.subheadline)
+                        .foregroundStyle(.inkMuted)
+
+                    if let note, !note.isEmpty {
+                        Text(note)
+                            .font(.footnote)
+                            .foregroundStyle(.inkSecondary)
+                    }
+                }
+                .padding(.vertical, Spacing.xs)
+            } else {
+                HStack(alignment: .top, spacing: Spacing.md) {
+                    Image(systemName: iconName)
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(.tint)
+                        .frame(width: 24, alignment: .center)
+                        .padding(.top, 2)
+                        .accessibilityHidden(true)
+
+                    VStack(alignment: .leading, spacing: Spacing.xs) {
+                        HStack(alignment: .firstTextBaseline, spacing: Spacing.sm) {
+                            Text(title)
+                                .font(.body.weight(.semibold))
+                                .foregroundStyle(.inkPrimary)
+
+                            Spacer()
+
+                            Text(change)
+                                .font(.body.weight(.bold))
+                                .monospacedDigit()
+                                .foregroundStyle(.inkPrimary)
+                        }
+
+                        Text(subtitleLine(dateText: dateText))
+                            .font(.subheadline)
+                            .foregroundStyle(.inkMuted)
+
+                        if let note, !note.isEmpty {
+                            Text(note)
+                                .font(.footnote)
+                                .foregroundStyle(.inkSecondary)
+                        }
+                    }
+                }
+                .padding(.vertical, Spacing.xs)
+            }
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(accessibilityLabelText(title: title, change: change, dateText: dateText, note: note))
+    }
+
+    private var iconName: String {
+        switch movement.kind {
+        case .purchase: "cart"
+        case .orderUse: "list.clipboard"
+        case .externalUse: "arrow.up.right"
+        case .waste: "trash"
+        case .count: "checklist"
+        default: "questionmark"
+        }
+    }
+
+    private var rowTitle: String {
+        switch movement.kind {
+        case .purchase:
+            if let presId = movement.presentationId,
+               let pres = data.presentations.first(where: { $0.id == presId }) {
+                if let pkgs = movement.packages {
+                    return "Compra · \(pkgs) × \(pres.brand)"
+                }
+                return "Compra · \(pres.brand)"
+            }
+            return "Compra"
+        case .orderUse:
+            if let orderId = movement.orderId,
+               let order = data.orders.first(where: { $0.id == orderId }) {
+                return "Pedido de \(order.customerName)"
+            }
+            return "Pedido"
+        case .externalUse:
+            return "Lo usé para otra cosa"
+        case .waste:
+            return "Se echó a perder"
+        case .count:
+            if let counted = movement.countedQuantity {
+                return "Conteo: \(Quantity.format(counted)) \(baseUnit.rawValue)"
+            }
+            return "Conteo"
+        default:
+            return "Movimiento"
+        }
+    }
+
+    private func subtitleLine(dateText: String) -> String {
+        if movement.kind == .purchase, let totalCents = movement.totalCents {
+            return "\(dateText) · \(Money.format(cents: totalCents))"
+        }
+        return dateText
+    }
+
+    private func formatDate(_ date: Date) -> String {
+        date.formatted(.dateTime.day().month(.abbreviated).year().hour().minute().locale(Locale(identifier: "es_MX")))
+    }
+
+    private func accessibilityLabelText(title: String, change: String, dateText: String, note: String?) -> String {
+        var parts = [title, change, subtitleLine(dateText: dateText)]
+        if let note, !note.isEmpty {
+            parts.append(note)
+        }
+        return parts.joined(separator: ", ")
+    }
+}
+
+// MARK: - Previews
+
+#if DEBUG
+private func makeHistoryPreviewStore() -> LocalStore {
+    var data = KitchenData.previewSample
+    let ctx = MutationContext()
+    _ = try? data.setInventorySettings(ingredientId: "ing-harina", wastePercent: nil, minStock: "1000", ctx: ctx)
+    _ = try? data.recordPurchase(ingredientId: "ing-harina", presentationId: "pres-selecta", packages: 2, totalCents: 4700, note: "Bulto", ctx: ctx)
+    _ = try? data.recordStockOut(ingredientId: "ing-harina", kind: .externalUse, quantity: "250", note: "Para empanizar", ctx: ctx)
+    _ = try? data.recordStockOut(ingredientId: "ing-harina", kind: .waste, quantity: "50", ctx: ctx)
+    _ = try? data.consumeOrderStock(orderId: "ord-1", ctx: ctx)
+    _ = try? data.recordCount(ingredientId: "ing-harina", counted: "1500", ctx: ctx)
+    return LocalStore.preview(data)
+}
+
+#Preview("Claro") {
+    NavigationStack {
+        StockHistoryView(ingredientId: "ing-harina", store: makeHistoryPreviewStore())
+    }
+}
+
+#Preview("Letra AX3") {
+    NavigationStack {
+        StockHistoryView(ingredientId: "ing-harina", store: makeHistoryPreviewStore())
+    }
+    .dynamicTypeSize(.accessibility3)
+}
+#endif

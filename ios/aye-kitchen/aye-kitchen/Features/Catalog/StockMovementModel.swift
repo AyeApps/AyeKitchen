@@ -1,0 +1,298 @@
+import Foundation
+import KitchenDomain
+import Observation
+
+// MARK: - Helpers compartidos de formato y unidades para inventario
+
+nonisolated enum InventoryFormat {
+    /// Acepta números >= 0 (para conteos que pueden ser 0). Acepta coma o punto.
+    static func parseAllowingZero(_ text: String) -> String? {
+        let normalized = text.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: ",", with: ".")
+        guard let decimal = Decimal(string: normalized, locale: Locale(identifier: "en_US_POSIX")), decimal >= 0 else {
+            return nil
+        }
+        return "\(decimal)"
+    }
+
+    /// Si el inventario es negativo, se muestra "0 <unidad>" y `isNegative = true`.
+    static func nonNegativeOnHand(_ quantity: String, baseUnit: BaseUnit) -> (text: String, isNegative: Bool) {
+        let dec = Qty.decimal(quantity) ?? 0
+        if dec < 0 {
+            return ("0 \(baseUnit.rawValue)", true)
+        }
+        return ("\(Quantity.format(quantity)) \(baseUnit.rawValue)", false)
+    }
+
+    /// Cambio con signo: "+2,000 g", "−250 g", "0 g".
+    static func signedChange(_ quantity: String, baseUnit: BaseUnit) -> String {
+        let dec = Qty.decimal(quantity) ?? 0
+        if dec > 0 {
+            return "+\(Quantity.format(quantity)) \(baseUnit.rawValue)"
+        } else if dec < 0 {
+            return "−\(Quantity.format(Qty.text(-dec))) \(baseUnit.rawValue)"
+        } else {
+            return "0 \(baseUnit.rawValue)"
+        }
+    }
+
+    /// Texto relativo en español para la fecha del último conteo.
+    static func relativeDateText(from date: Date, relativeTo now: Date = Date()) -> String {
+        let elapsed = now.timeIntervalSince(date)
+        if elapsed < 60 && elapsed >= -10 {
+            return "hace un momento"
+        }
+        let formatter = RelativeDateTimeFormatter()
+        formatter.locale = Locale(identifier: "es_MX")
+        formatter.unitsStyle = .full
+        return formatter.localizedString(for: date, relativeTo: now)
+    }
+}
+
+struct InventoryUnitOptions: Sendable {
+    let eligibleUnits: [KitchenUnit]
+    let primaryUnits: [KitchenUnit]
+    let moreUnits: [KitchenUnit]
+    let defaultUnitId: String
+
+    init(ingredient: Ingredient, availableUnits: [CatalogUnit]) {
+        let conversionIds = Set(ingredient.conversions.map(\.unitId))
+        let eligible = availableUnits
+            .filter { $0.baseUnit == ingredient.baseUnit || conversionIds.contains($0.id) }
+            .map(\.unit)
+
+        let primaryAbbrs: [String] = switch ingredient.baseUnit {
+        case .g: ["g", "kg", "tz", "cda", "cdta"]
+        case .ml: ["ml", "l", "tz", "cda", "cdta"]
+        case .pz: ["pz", "doc"]
+        }
+
+        let primary = primaryAbbrs.compactMap { abbr in
+            eligible.first(where: { $0.abbreviation == abbr })
+        }
+        let primaryIds = Set(primary.map(\.id))
+        let more = eligible.filter { !primaryIds.contains($0.id) }
+
+        let systemBaseId = SystemUnits.id(forAbbreviation: ingredient.baseUnit.rawValue)
+        let defaultId = eligible.first(where: { $0.id == systemBaseId })?.id
+            ?? eligible.first(where: { $0.baseUnit == ingredient.baseUnit && $0.factorToBase == "1" })?.id
+            ?? eligible.first?.id
+            ?? ""
+
+        self.eligibleUnits = eligible
+        self.primaryUnits = primary
+        self.moreUnits = more
+        self.defaultUnitId = defaultId
+    }
+
+    func unit(for id: String) -> KitchenUnit? {
+        eligibleUnits.first(where: { $0.id == id })
+    }
+
+    func isUnitInMore(_ id: String) -> Bool {
+        moreUnits.contains(where: { $0.id == id })
+    }
+}
+
+// MARK: - Modelo de registro de movimiento de inventario
+
+@Observable final class StockMovementModel {
+    enum Mode: String, Identifiable, Sendable {
+        case purchase
+        case out
+        case count
+
+        var id: String { rawValue }
+
+        var title: String {
+            switch self {
+            case .purchase: "Registrar compra"
+            case .out: "Registrar salida"
+            case .count: "Contar lo que tienes"
+            }
+        }
+    }
+
+    let ingredientId: String
+    let mode: Mode
+    private let store: LocalStore
+
+    // Compra
+    var selectedPresentationId: String? = nil
+    var packages: Int = 1
+    var totalPriceText: String = ""
+
+    // Salida
+    var outKind: StockMovementKind = .externalUse
+
+    // Comunes
+    var quantityText: String = ""
+    var selectedUnitId: String = ""
+    var noteText: String = ""
+    var occurredAt: Date = Date()
+    var errorMessage: String?
+
+    init(ingredientId: String, mode: Mode, store: LocalStore = .shared) {
+        self.ingredientId = ingredientId
+        self.mode = mode
+        self.store = store
+
+        if let ing = store.data.ingredients.first(where: { $0.id == ingredientId && $0.isActive }) {
+            let options = InventoryUnitOptions(ingredient: ing, availableUnits: store.data.availableUnits())
+            self.selectedUnitId = options.defaultUnitId
+        }
+
+        if mode == .purchase {
+            self.selectedPresentationId = presentations.first?.id
+        }
+    }
+
+    var ingredient: Ingredient? {
+        store.data.ingredients.first(where: { $0.id == ingredientId && $0.isActive })
+    }
+
+    var presentations: [CatalogPresentation] {
+        (try? store.data.presentations(forIngredient: ingredientId)) ?? []
+    }
+
+    var unitOptions: InventoryUnitOptions {
+        guard let ingredient else {
+            return InventoryUnitOptions(
+                ingredient: Ingredient(
+                    id: ingredientId,
+                    name: "",
+                    baseUnit: .g,
+                    createdAt: Date(),
+                    updatedAt: Date()
+                ),
+                availableUnits: []
+            )
+        }
+        return InventoryUnitOptions(ingredient: ingredient, availableUnits: store.data.availableUnits())
+    }
+
+    var selectedPresentation: CatalogPresentation? {
+        guard let selectedPresentationId else { return nil }
+        return presentations.first(where: { $0.id == selectedPresentationId })
+    }
+
+    func presentationOptionLabel(_ presentation: CatalogPresentation) -> String {
+        let pkg = packageText(for: presentation)
+        if let supplier = presentation.supplierName?.trimmingCharacters(in: .whitespacesAndNewlines), !supplier.isEmpty {
+            return "\(presentation.brand) · \(supplier) · \(pkg)"
+        }
+        return "\(presentation.brand) · \(pkg)"
+    }
+
+    var packagesEquivalentText: String? {
+        guard let pres = selectedPresentation,
+              let ingredient,
+              let pkgQty = Qty.decimal(pres.packageQuantity) else {
+            return nil
+        }
+        let total = Decimal(packages) * pkgQty
+        return "= \(Quantity.format(Qty.text(total))) \(ingredient.baseUnit.rawValue)"
+    }
+
+    var expectedOnHandText: String {
+        guard let ingredient else { return "0" }
+        let current = store.data.stockOnHand(ingredientId: ingredientId)
+        let shown = max(current, 0)
+        return "\(Quantity.format(Qty.text(shown))) \(ingredient.baseUnit.rawValue)"
+    }
+
+    private var parsedTotalCents: Int? {
+        let trimmed = totalPriceText.trimmingCharacters(in: .whitespaces)
+        guard !trimmed.isEmpty else { return nil }
+        return RecordPriceModel.parsePriceCents(trimmed)
+    }
+
+    private var isTotalPriceValid: Bool {
+        let trimmed = totalPriceText.trimmingCharacters(in: .whitespaces)
+        return trimmed.isEmpty || RecordPriceModel.parsePriceCents(trimmed) != nil
+    }
+
+    var canSave: Bool {
+        guard ingredient != nil else { return false }
+        switch mode {
+        case .purchase:
+            guard isTotalPriceValid else { return false }
+            if selectedPresentationId != nil {
+                return packages >= 1 && packages <= 99
+            } else {
+                return Quantity.parse(quantityText) != nil
+            }
+        case .out:
+            return Quantity.parse(quantityText) != nil
+        case .count:
+            return InventoryFormat.parseAllowingZero(quantityText) != nil
+        }
+    }
+
+    func save() -> Bool {
+        guard canSave else { return false }
+        errorMessage = nil
+
+        let trimmedNote = noteText.trimmingCharacters(in: .whitespacesAndNewlines)
+        let note = trimmedNote.isEmpty ? nil : trimmedNote
+        let unitId = selectedUnitId.isEmpty ? nil : selectedUnitId
+
+        do {
+            try store.mutate { data, ctx in
+                switch mode {
+                case .purchase:
+                    if let presId = selectedPresentationId {
+                        try data.recordPurchase(
+                            ingredientId: ingredientId,
+                            presentationId: presId,
+                            packages: packages,
+                            totalCents: parsedTotalCents,
+                            occurredAt: occurredAt,
+                            note: note,
+                            ctx: ctx
+                        )
+                    } else if let parsedQty = Quantity.parse(quantityText) {
+                        try data.recordPurchase(
+                            ingredientId: ingredientId,
+                            quantity: parsedQty,
+                            unitId: unitId,
+                            totalCents: parsedTotalCents,
+                            occurredAt: occurredAt,
+                            note: note,
+                            ctx: ctx
+                        )
+                    }
+                case .out:
+                    if let parsedQty = Quantity.parse(quantityText) {
+                        try data.recordStockOut(
+                            ingredientId: ingredientId,
+                            kind: outKind,
+                            quantity: parsedQty,
+                            unitId: unitId,
+                            occurredAt: occurredAt,
+                            note: note,
+                            ctx: ctx
+                        )
+                    }
+                case .count:
+                    if let parsedCounted = InventoryFormat.parseAllowingZero(quantityText) {
+                        try data.recordCount(
+                            ingredientId: ingredientId,
+                            counted: parsedCounted,
+                            unitId: unitId,
+                            occurredAt: occurredAt,
+                            note: note,
+                            ctx: ctx
+                        )
+                    }
+                }
+            }
+            return true
+        } catch let domainError as DomainError {
+            errorMessage = domainError.detail
+            return false
+        } catch {
+            errorMessage = error.localizedDescription
+            return false
+        }
+    }
+}

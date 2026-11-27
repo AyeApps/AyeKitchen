@@ -7,6 +7,7 @@ struct CatalogView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var model: CatalogModel
     @State private var showingFilters = false
+    @State private var showingInventory = false
     @State private var showingNewIngredient = false
     @State private var showingSuppliers = false
     @State private var ingredientToDelete: CatalogIngredient?
@@ -44,6 +45,13 @@ struct CatalogView: View {
 
                     ToolbarItemGroup(placement: .topBarTrailing) {
                         Button {
+                            showingInventory = true
+                        } label: {
+                            Image(systemName: "shippingbox")
+                        }
+                        .accessibilityLabel("Inventario")
+
+                        Button {
                             showingFilters = true
                         } label: {
                             Image(systemName: isFilterActive ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
@@ -54,6 +62,9 @@ struct CatalogView: View {
                             showingNewIngredient = true
                         }
                     }
+                }
+                .sheet(isPresented: $showingInventory) {
+                    InventoryView(store: model.store)
                 }
                 .sheet(isPresented: $showingFilters) {
                     CatalogFilterSheet(model: model)

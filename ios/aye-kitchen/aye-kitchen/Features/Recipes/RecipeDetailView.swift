@@ -614,12 +614,16 @@ struct RecipeDetailView: View {
                         }
                         .buttonStyle(.plain)
                     } else {
+                        let wastePercent = store.data.ingredients
+                            .first(where: { $0.id == line.refId && $0.isActive })?
+                            .wastePercent
                         Button {
                             selectedLineForBrandChoice = line
                         } label: {
                             CostLineRow(
                                 line: line,
-                                isNavigationLink: true
+                                isNavigationLink: true,
+                                wastePercent: wastePercent
                             )
                         }
                         .buttonStyle(.plain)
@@ -639,6 +643,7 @@ struct CostLineRow: View {
     let line: RecipeCostLine
     let isNavigationLink: Bool
     var isLoading: Bool = false
+    var wastePercent: Int? = nil
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @ScaledMetric(relativeTo: .body) private var iconBoxSize: CGFloat = 40
@@ -766,10 +771,18 @@ struct CostLineRow: View {
             if line.missingPrice {
                 Chip("Falta precio", tone: .warning)
             } else {
-                Text(Money.format(cents: line.costCents))
-                    .font(.body.weight(.bold))
-                    .monospacedDigit()
-                    .foregroundStyle(.inkPrimary)
+                VStack(alignment: dynamicTypeSize.isAccessibilitySize ? .leading : .trailing, spacing: 2) {
+                    Text(Money.format(cents: line.costCents))
+                        .font(.body.weight(.bold))
+                        .monospacedDigit()
+                        .foregroundStyle(.inkPrimary)
+
+                    if let wastePercent, wastePercent > 0 {
+                        Text("incluye \(wastePercent)% de merma")
+                            .font(.caption)
+                            .foregroundStyle(.inkMuted)
+                    }
+                }
             }
 
             if isLoading {
