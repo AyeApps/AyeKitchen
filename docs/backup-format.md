@@ -22,7 +22,10 @@ El archivo local de la app y el respaldo son **el mismo documento JSON**. El có
   exported_at, device_id,
   settings: {name, currency, timezone, default_margin_percent, price_stale_days},
   units:          [{id, name, abbreviation, base_unit: "g"|"ml"|"pz", factor_to_base, ...}],   # solo las del negocio
-  ingredients:    [{id, name, base_unit, group, notes, conversions: [{unit_id, quantity_in_base}], reference_ids, ...}],
+  ingredients:    [{id, name, base_unit, group, notes, conversions: [{unit_id, quantity_in_base}], reference_ids,
+                    waste_percent, min_stock, ...}],
+  # waste_percent / min_stock (K10, opcionales): merma de preparación (1..90, nulo = sin merma) y mínimo de
+  # existencias en la base_unit del ingrediente (nulo = sin mínimo).
   suppliers:      [{id, name, notes, ...}],
   presentations:  [{id, ingredient_id, brand, supplier_id, package_quantity, barcode, reference_ids, ...}],
   # pack_count / pack_item_quantity (K6, opcionales): paquete grande, p. ej. una reja de 24 botes de 900 ml =
@@ -43,7 +46,11 @@ El archivo local de la app y el respaldo son **el mismo documento JSON**. El có
                              unit_price_cents, unit_cost_cents_snapshot}],
                     payments: [{id, amount_cents, paid_at, method}], ...}],     # items y payments sin created_at/deleted_at
   expenses:       [{id, description, amount_cents, spent_at, category, supplier_id, reference_ids, ...}],
-  references:     [{id, content_type, size_bytes, width, height, sha256, ...}]      # imágenes de referencia; los bytes van aparte
+  references:     [{id, content_type, size_bytes, width, height, sha256, ...}],     # imágenes de referencia; los bytes van aparte
+  stock_movements:[{id, ingredient_id, kind, quantity, counted_quantity, presentation_id, packages,
+                    total_cents, order_id, expense_id, note, occurred_at, ...}]
+  # stock_movements (K10, opcional): quantity con signo en la base_unit; tipos purchase, order_use,
+  # external_use, waste y count; lo que tienes = suma de los activos.
 }
 ```
 

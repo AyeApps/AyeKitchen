@@ -25,12 +25,14 @@ public struct KitchenData: Codable, Sendable, Hashable {
     public var expenses: [Expense]
     /// Imágenes de referencia (sus datos; los bytes van aparte).
     public var references: [ReferenceImage]
+    public var stockMovements: [StockMovement]
 
     public init(schemaVersion: Int = KitchenData.currentSchemaVersion, exportedAt: Date = Date(), deviceId: String,
                 settings: KitchenSettings = KitchenSettings(), units: [KitchenUnit] = [], ingredients: [Ingredient] = [],
                 suppliers: [Supplier] = [], presentations: [Presentation] = [], priceRecords: [PriceRecord] = [],
                 recipes: [Recipe] = [], costVersions: [CostVersion] = [], customers: [Customer] = [],
-                orders: [Order] = [], expenses: [Expense] = [], references: [ReferenceImage] = []) {
+                orders: [Order] = [], expenses: [Expense] = [], references: [ReferenceImage] = [],
+                stockMovements: [StockMovement] = []) {
         self.schemaVersion = schemaVersion
         self.exportedAt = exportedAt
         self.deviceId = deviceId
@@ -46,11 +48,12 @@ public struct KitchenData: Codable, Sendable, Hashable {
         self.orders = orders
         self.expenses = expenses
         self.references = references
+        self.stockMovements = stockMovements
     }
 
     private enum CodingKeys: String, CodingKey {
         case schemaVersion, exportedAt, deviceId, settings, units, ingredients, suppliers, presentations
-        case priceRecords, recipes, costVersions, customers, orders, expenses, references
+        case priceRecords, recipes, costVersions, customers, orders, expenses, references, stockMovements
     }
 
     /// Tolerante: una lista que falta se lee vacía, para que archivos y respaldos escritos antes de
@@ -72,6 +75,7 @@ public struct KitchenData: Codable, Sendable, Hashable {
         orders = try c.decodeIfPresent([Order].self, forKey: .orders) ?? []
         expenses = try c.decodeIfPresent([Expense].self, forKey: .expenses) ?? []
         references = try c.decodeIfPresent([ReferenceImage].self, forKey: .references) ?? []
+        stockMovements = try c.decodeIfPresent([StockMovement].self, forKey: .stockMovements) ?? []
     }
 
     /// Un negocio vacío (primera vez, sin respaldo).

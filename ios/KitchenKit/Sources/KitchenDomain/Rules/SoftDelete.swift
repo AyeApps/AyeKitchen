@@ -19,6 +19,7 @@ extension CostVersion: SoftDeletable {}
 extension Customer: SoftDeletable {}
 extension Order: SoftDeletable {}
 extension Expense: SoftDeletable {}
+extension StockMovement: SoftDeletable {}
 
 extension Array where Element: SoftDeletable & Identifiable, Element.ID == String {
     /// Índice del elemento activo con ese id, o nulo (para editarlo en su lugar).

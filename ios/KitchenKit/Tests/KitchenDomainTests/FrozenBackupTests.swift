@@ -58,6 +58,21 @@ struct FrozenBackupTests {
         #expect(data.references.first?.sha256.count == 64)
     }
 
+    @Test("El respaldo del 2026-11-27 conserva sus datos clave")
+    func knownValues20261127() throws {
+        let url = try #require(try Self.fixtureURLs().first { $0.lastPathComponent == "backup_v1_2026-11-27.json" })
+        let data = try KitchenCoding.decode(Data(contentsOf: url))
+        let harina = try #require(data.ingredients.first { $0.id == "ing-harina" })
+        #expect(harina.wastePercent == 15)
+        #expect(harina.minStock == "2000")
+        let azucar = try #require(data.ingredients.first { $0.id == "ing-azucar" })
+        #expect(azucar.wastePercent == nil)
+        #expect(azucar.minStock == nil)
+        #expect(data.stockMovements.count == 7)
+        #expect(data.stockMovements.first { $0.id == "mov-6" }?.deletedAt != nil)
+        #expect(data.stockMovements.first { $0.id == "mov-7" }?.kind.rawValue == "future_kind")
+    }
+
     /// Todo lo que hay en `before` debe estar igual en `after` (un `null` en `before` equivale a no estar).
     /// `after` puede traer llaves de más (campos nuevos con valor por defecto).
     private static func compare(_ before: Any, _ after: Any?, path: String, problems: inout [String]) {

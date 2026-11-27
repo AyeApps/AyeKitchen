@@ -1,0 +1,182 @@
+import Foundation
+import Testing
+@testable import KitchenDomain
+
+@Suite("Reglas y consultas de inventario (K10)")
+struct InventoryRulesTests {
+    private let now = KitchenCoding.parseDate("2026-11-27T10:00:00.000Z")!
+
+    @Test("Compras, salidas, conteos y borrado de movimientos")
+    func purchasesStockOutsCountsAndDelete() throws {
+        let gen = FixedIdGenerator(prefix: "inv")
+        let ctx = MutationContext(now: now, newId: { gen.next() })
+        var data = KitchenData.empty(deviceId: "dev-test")
+
+        let harina = try data.createIngredient(name: "Harina", baseUnit: .g, ctx: ctx)
+        let marca = try data.createPresentation(ingredientId: harina.id, brand: "Selecta", packageQuantity: "1000", ctx: ctx)
+
+        // Compra con marca: 1000 g * 2 paquetes = +2000
+        let m1 = try data.recordPurchase(ingredientId: harina.id, presentationId: marca.id, packages: 2, totalCents: 6000, ctx: ctx)
+        #expect(m1.quantity == "2000")
+        #expect(m1.packages == 2)
+        #expect(m1.presentationId == marca.id)
+
+        // Compra sin marca: 0.5 kg = +500
+        let m2 = try data.recordPurchase(ingredientId: harina.id, quantity: "0.5", unitId: "sys.kg", ctx: ctx)
+        #expect(m2.quantity == "500")
+        #expect(data.stockOnHand(ingredientId: harina.id) == 2500)
+
+        // Consumo de fuera 250 g = -250; merma 100 g = -100 -> 2150
+        let m3 = try data.recordStockOut(ingredientId: harina.id, kind: .externalUse, quantity: "250", ctx: ctx)
+        #expect(m3.quantity == "-250")
+        let m4 = try data.recordStockOut(ingredientId: harina.id, kind: .waste, quantity: "100", ctx: ctx)
+        #expect(m4.quantity == "-100")
+        #expect(data.stockOnHand(ingredientId: harina.id) == 2150)
+
+        // Conteo de 2000: guarda -150 y countedQuantity "2000"
+        let c1 = try data.recordCount(ingredientId: harina.id, counted: "2000", ctx: ctx)
+        #expect(c1.quantity == "-150")
+        #expect(c1.countedQuantity == "2000")
+        #expect(data.stockOnHand(ingredientId: harina.id) == 2000)
+
+        // Segundo conteo igual guarda 0
+        let c2 = try data.recordCount(ingredientId: harina.id, counted: "2000", ctx: ctx)
+        #expect(c2.quantity == "0")
+        #expect(c2.countedQuantity == "2000")
+
+        // Borrar el consumo de fuera lo saca de la suma (+250)
+        try data.deleteStockMovement(id: m3.id, ctx: ctx)
+        #expect(data.stockOnHand(ingredientId: harina.id) == 2250)
+    }
+
+    @Test("Validaciones de marca ajena y tipo de salida inválido")
+    func purchaseAndStockOutValidations() throws {
+        let gen = FixedIdGenerator(prefix: "val")
+        let ctx = MutationContext(now: now, newId: { gen.next() })
+        var data = KitchenData.empty(deviceId: "dev-test")
+
+        let harina = try data.createIngredient(name: "Harina", baseUnit: .g, ctx: ctx)
+        let azucar = try data.createIngredient(name: "Azúcar", baseUnit: .g, ctx: ctx)
+        let marcaAzucar = try data.createPresentation(ingredientId: azucar.id, brand: "Zulka", packageQuantity: "1000", ctx: ctx)
+
+        #expect(throws: DomainError.invalidReference(detail: "Esa marca no es de este ingrediente")) {
+            try data.recordPurchase(ingredientId: harina.id, presentationId: marcaAzucar.id, packages: 1, ctx: ctx)
+        }
+
+        #expect(throws: DomainError.invalidValue(detail: "Tipo de salida no válido")) {
+            try data.recordStockOut(ingredientId: harina.id, kind: .purchase, quantity: "100", ctx: ctx)
+        }
+    }
+
+    @Test("isTracked, inventoryList y ordenamiento por bajo mínimo y nombre")
+    func trackedAndInventoryListOrdering() throws {
+        let gen = FixedIdGenerator(prefix: "lst")
+        let ctx = MutationContext(now: now, newId: { gen.next() })
+        var data = KitchenData.empty(deviceId: "dev-test")
+
+        let azucar = try data.createIngredient(name: "Azúcar", baseUnit: .g, ctx: ctx)
+        let harina = try data.createIngredient(name: "Harina", baseUnit: .g, ctx: ctx)
+        let vainilla = try data.createIngredient(name: "Vainilla", baseUnit: .ml, ctx: ctx)
+
+        // Solo un orderUse no hace tracked
+        data.stockMovements.append(
+            StockMovement(id: "ou-1", ingredientId: vainilla.id, kind: .orderUse, quantity: "-10", orderId: "ord-x", occurredAt: now, createdAt: now, updatedAt: now)
+        )
+        #expect(!data.isTracked(ingredientId: vainilla.id))
+
+        // Con mínimo sí es tracked (y está bajo el mínimo porque onHand = 0 < 500)
+        try data.setInventorySettings(ingredientId: harina.id, wastePercent: nil, minStock: "500", ctx: ctx)
+        #expect(data.isTracked(ingredientId: harina.id))
+
+        // Con compra también es tracked (azúcar con 1000 g, sin mínimo)
+        try data.recordPurchase(ingredientId: azucar.id, quantity: "1000", ctx: ctx)
+        #expect(data.isTracked(ingredientId: azucar.id))
+
+        let list = data.inventoryList(now: now)
+        #expect(list.map(\.id) == [harina.id, azucar.id, vainilla.id])
+        #expect(list[0].isBelowMin == true)
+        #expect(list[1].isBelowMin == false)
+        #expect(list[1].isTracked == true)
+        #expect(list[2].isTracked == false)
+    }
+
+    @Test("consumeOrderStock y returnOrderStock con subreceta y merma")
+    func consumeAndReturnOrderStock() throws {
+        let gen = FixedIdGenerator(prefix: "ord")
+        let ctx = MutationContext(now: now, newId: { gen.next() })
+        var data = KitchenData.empty(deviceId: "dev-test")
+
+        // Nuez con merma 20% y tracked; Sal sin inventario (no tracked)
+        let nuez = try data.createIngredient(name: "Nuez", baseUnit: .g, ctx: ctx)
+        try data.setInventorySettings(ingredientId: nuez.id, wastePercent: 20, minStock: "500", ctx: ctx)
+        try data.recordPurchase(ingredientId: nuez.id, quantity: "1000", ctx: ctx)
+
+        let sal = try data.createIngredient(name: "Sal", baseUnit: .g, ctx: ctx)
+
+        let sub = try data.createRecipe(
+            name: "Praliné",
+            items: [RecipeItem(kind: .ingredient, refId: nuez.id, quantity: "100")],
+            yieldQuantity: "100",
+            yieldUnit: .g,
+            ctx: ctx
+        )
+        let pastel = try data.createRecipe(
+            name: "Pastel",
+            items: [
+                RecipeItem(kind: .recipe, refId: sub.id, quantity: "80"), // 80 g de nuez usable -> 100 g gross por tanda
+                RecipeItem(kind: .ingredient, refId: sal.id, quantity: "5"),
+            ],
+            yieldQuantity: "1",
+            yieldUnit: .pz,
+            ctx: ctx
+        )
+
+        let order = try data.createOrder(
+            customerName: "Cliente",
+            deliveryAt: now,
+            items: [OrderItemDraft(recipeId: pastel.id, soldBy: .batch, quantity: "2", unitPriceCents: 10000)],
+            ctx: ctx
+        )
+
+        // 2 tandas -> 160 g usable -> gross = 160 * 100 / 80 = 200 g
+        let consumed = try data.consumeOrderStock(orderId: order.id, ctx: ctx)
+        #expect(consumed.count == 1)
+        #expect(consumed[0].ingredientId == nuez.id)
+        #expect(consumed[0].quantity == "-200")
+        #expect(data.stockOnHand(ingredientId: nuez.id) == 800)
+        #expect(data.hasConsumedStock(orderId: order.id) == true)
+
+        // Segunda llamada da error
+        #expect(throws: DomainError.invalidValue(detail: "Este pedido ya descontó sus ingredientes")) {
+            try data.consumeOrderStock(orderId: order.id, ctx: ctx)
+        }
+
+        // Regresar ingredientes
+        let returnedCount = data.returnOrderStock(orderId: order.id, ctx: ctx)
+        #expect(returnedCount == 1)
+        #expect(data.stockOnHand(ingredientId: nuez.id) == 1000)
+        #expect(data.hasConsumedStock(orderId: order.id) == false)
+    }
+
+    @Test("Ida y vuelta por KitchenCoding de StockMovement con kind future_kind")
+    func codingRoundTripFutureKind() throws {
+        var data = KitchenData.empty(deviceId: "dev-test")
+        data.stockMovements.append(
+            StockMovement(
+                id: "mov-future",
+                ingredientId: "ing-1",
+                kind: StockMovementKind(rawValue: "future_kind"),
+                quantity: "123.45",
+                occurredAt: now,
+                createdAt: now,
+                updatedAt: now
+            )
+        )
+
+        let encoded = try KitchenCoding.encode(data)
+        let decoded = try KitchenCoding.decode(encoded)
+        #expect(decoded.stockMovements.count == 1)
+        #expect(decoded.stockMovements[0].kind.rawValue == "future_kind")
+        #expect(decoded.stockMovements[0].quantity == "123.45")
+    }
+}

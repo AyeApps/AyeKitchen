@@ -280,7 +280,7 @@ public struct CostingIndex: Sendable {
             }
         }
 
-        let unroundedCost: Decimal
+        var unroundedCost: Decimal
         if let pres = pres, let priceCents = priceCents {
             let pkgQty = Qty.decimal(pres.packageQuantity) ?? 0
             if pkgQty > 0 {
@@ -290,6 +290,10 @@ public struct CostingIndex: Sendable {
             }
         } else {
             unroundedCost = 0
+        }
+
+        if let w = ingredient.wastePercent, w >= 1 && w <= 90 {
+            unroundedCost = (unroundedCost * Decimal(100)) / Decimal(100 - w)
         }
 
         let priceIsStale: Bool

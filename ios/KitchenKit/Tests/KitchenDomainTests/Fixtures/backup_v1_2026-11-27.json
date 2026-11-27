@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "exported_at": "2026-11-27T18:00:00.000Z",
+  "device_id": "device-congelado-k10",
+  "settings": {"name": "Cocina de prueba K10", "currency": "MXN", "timezone": "America/Mexico_City", "default_margin_percent": 40, "price_stale_days": 60},
+  "units": [],
+  "ingredients": [
+    {"id": "ing-harina", "name": "Harina", "base_unit": "g", "conversions": [], "waste_percent": 15, "min_stock": "2000", "created_at": "2026-11-01T10:00:00.000Z", "updated_at": "2026-11-27T10:00:00.000Z"},
+    {"id": "ing-azucar", "name": "Azúcar", "base_unit": "g", "conversions": [], "created_at": "2026-11-01T10:00:00.000Z", "updated_at": "2026-11-01T10:00:00.000Z"}
+  ],
+  "suppliers": [
+    {"id": "sup-tienda", "name": "La Central", "created_at": "2026-11-01T10:00:00.000Z", "updated_at": "2026-11-01T10:00:00.000Z"}
+  ],
+  "presentations": [
+    {"id": "pres-harina", "ingredient_id": "ing-harina", "brand": "Espiga", "supplier_id": "sup-tienda", "package_quantity": "1000", "created_at": "2026-11-01T10:00:00.000Z", "updated_at": "2026-11-01T10:00:00.000Z"}
+  ],
+  "price_records": [
+    {"id": "pr-harina", "presentation_id": "pres-harina", "price_cents": 2800, "recorded_at": "2026-11-20T10:00:00.000Z", "created_at": "2026-11-20T10:00:00.000Z", "updated_at": "2026-11-20T10:00:00.000Z"}
+  ],
+  "recipes": [
+    {"id": "rec-pan", "name": "Panqué", "items": [{"kind": "ingredient", "ref_id": "ing-harina", "quantity": "500"}], "extra_costs": [], "yield_quantity": "1", "yield_unit": "pz", "created_at": "2026-11-02T10:00:00.000Z", "updated_at": "2026-11-02T10:00:00.000Z"}
+  ],
+  "cost_versions": [],
+  "customers": [
+    {"id": "cus-1", "name": "Carlos Ruiz", "created_at": "2026-11-03T10:00:00.000Z", "updated_at": "2026-11-03T10:00:00.000Z"}
+  ],
+  "orders": [
+    {"id": "ord-1", "customer_id": "cus-1", "customer_name": "Carlos Ruiz", "delivery_at": "2026-11-28T16:00:00.000Z", "status": "en_proceso",
+     "items": [{"recipe_id": "rec-pan", "recipe_name": "Panqué", "sold_by": "batch", "quantity": "2", "unit_price_cents": 15000, "unit_cost_cents_snapshot": 1647}],
+     "payments": [], "created_at": "2026-11-25T10:00:00.000Z", "updated_at": "2026-11-25T10:00:00.000Z"}
+  ],
+  "expenses": [
+    {"id": "exp-1", "description": "Compra de ingredientes · La Central", "amount_cents": 8400, "spent_at": "2026-11-25T12:00:00.000Z", "category": "Ingredientes", "supplier_id": "sup-tienda", "created_at": "2026-11-25T12:00:00.000Z", "updated_at": "2026-11-25T12:00:00.000Z"}
+  ],
+  "references": [],
+  "stock_movements": [
+    {"id": "mov-1", "ingredient_id": "ing-harina", "kind": "purchase", "quantity": "3000", "presentation_id": "pres-harina", "packages": 3, "total_cents": 8400, "expense_id": "exp-1", "occurred_at": "2026-11-25T12:00:00.000Z", "created_at": "2026-11-25T12:00:00.000Z", "updated_at": "2026-11-25T12:00:00.000Z"},
+    {"id": "mov-2", "ingredient_id": "ing-harina", "kind": "order_use", "quantity": "-1176.4706", "order_id": "ord-1", "occurred_at": "2026-11-25T13:00:00.000Z", "created_at": "2026-11-25T13:00:00.000Z", "updated_at": "2026-11-25T13:00:00.000Z"},
+    {"id": "mov-3", "ingredient_id": "ing-harina", "kind": "external_use", "quantity": "-200", "note": "Prueba de cocina", "occurred_at": "2026-11-26T09:00:00.000Z", "created_at": "2026-11-26T09:00:00.000Z", "updated_at": "2026-11-26T09:00:00.000Z"},
+    {"id": "mov-4", "ingredient_id": "ing-harina", "kind": "waste", "quantity": "-50", "note": "Se humedeció", "occurred_at": "2026-11-26T11:00:00.000Z", "created_at": "2026-11-26T11:00:00.000Z", "updated_at": "2026-11-26T11:00:00.000Z"},
+    {"id": "mov-5", "ingredient_id": "ing-harina", "kind": "count", "quantity": "26.4706", "counted_quantity": "1600", "occurred_at": "2026-11-27T08:00:00.000Z", "created_at": "2026-11-27T08:00:00.000Z", "updated_at": "2026-11-27T08:00:00.000Z"},
+    {"id": "mov-6", "ingredient_id": "ing-harina", "kind": "purchase", "quantity": "1000", "occurred_at": "2026-11-24T10:00:00.000Z", "created_at": "2026-11-24T10:00:00.000Z", "updated_at": "2026-11-24T10:05:00.000Z", "deleted_at": "2026-11-24T10:05:00.000Z"},
+    {"id": "mov-7", "ingredient_id": "ing-azucar", "kind": "future_kind", "quantity": "500", "occurred_at": "2026-11-27T09:00:00.000Z", "created_at": "2026-11-27T09:00:00.000Z", "updated_at": "2026-11-27T09:00:00.000Z"}
+  ]
+}

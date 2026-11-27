@@ -1,0 +1,318 @@
+import Foundation
+
+// MARK: - Reglas de escritura de inventario (K10)
+
+extension KitchenData {
+
+    private static func validateInventoryNote(_ note: String?) throws -> String? {
+        guard let trimmed = note?.trimmingCharacters(in: .whitespacesAndNewlines), !trimmed.isEmpty else {
+            return nil
+        }
+        guard trimmed.count <= 200 else {
+            throw DomainError.invalidValue(detail: "La nota no puede tener más de 200 caracteres")
+        }
+        return trimmed
+    }
+
+    private func parseAndConvertToBase(quantity: String, unitId: String?, ingredient: Ingredient) throws -> Decimal {
+        guard let parsed = Qty.decimal(quantity) else {
+            throw DomainError.invalidValue(detail: "Escribe una cantidad válida")
+        }
+        return try costingIndex().convertToBase(quantity: parsed, unitId: unitId, ingredient: ingredient)
+    }
+
+    /// Configura el porcentaje de merma y el mínimo de existencias de un ingrediente.
+    @discardableResult
+    public mutating func setInventorySettings(
+        ingredientId: String,
+        wastePercent: Int?,
+        minStock: String?,
+        minStockUnitId: String? = nil,
+        ctx: MutationContext = MutationContext()
+    ) throws -> Ingredient {
+        var copy = self
+
+        guard let idx = copy.ingredients.activeIndex(of: ingredientId) else {
+            throw DomainError.notFound(detail: "Ingrediente no encontrado")
+        }
+        var ingredient = copy.ingredients[idx]
+
+        let finalWaste: Int?
+        if let w = wastePercent, w != 0 {
+            guard w >= 1 && w <= 90 else {
+                throw DomainError.invalidValue(detail: "La merma debe ser entre 1% y 90%")
+            }
+            finalWaste = w
+        } else {
+            finalWaste = nil
+        }
+
+        let finalMinStock: String?
+        if let rawMin = minStock?.trimmingCharacters(in: .whitespacesAndNewlines), !rawMin.isEmpty {
+            guard let parsed = Qty.decimal(rawMin) else {
+                throw DomainError.invalidValue(detail: "Escribe una cantidad válida")
+            }
+            if parsed < 0 {
+                throw DomainError.invalidValue(detail: "El mínimo no puede ser negativo")
+            }
+            if parsed == 0 {
+                finalMinStock = nil
+            } else {
+                let converted = try copy.costingIndex().convertToBase(
+                    quantity: parsed,
+                    unitId: minStockUnitId,
+                    ingredient: ingredient
+                )
+                finalMinStock = Qty.text(converted)
+            }
+        } else {
+            finalMinStock = nil
+        }
+
+        ingredient.wastePercent = finalWaste
+        ingredient.minStock = finalMinStock
+        ingredient.updatedAt = ctx.now
+        copy.ingredients[idx] = ingredient
+        self = copy
+        return ingredient
+    }
+
+    /// Registra una compra de inventario (con marca y paquetes, o con cantidad directa).
+    @discardableResult
+    public mutating func recordPurchase(
+        ingredientId: String,
+        presentationId: String? = nil,
+        packages: Int? = nil,
+        quantity: String? = nil,
+        unitId: String? = nil,
+        totalCents: Int? = nil,
+        occurredAt: Date? = nil,
+        note: String? = nil,
+        ctx: MutationContext = MutationContext()
+    ) throws -> StockMovement {
+        var copy = self
+
+        guard let ingredient = copy.ingredients.active(ingredientId) else {
+            throw DomainError.notFound(detail: "Ingrediente no encontrado")
+        }
+
+        if let total = totalCents, total < 0 {
+            throw DomainError.invalidValue(detail: "El total no puede ser negativo")
+        }
+
+        let cleanNote = try Self.validateInventoryNote(note)
+
+        let finalQtyInBase: Decimal
+        let finalPresId: String?
+        let finalPackages: Int?
+
+        if let presId = presentationId {
+            guard let pres = copy.presentations.active(presId), pres.ingredientId == ingredientId else {
+                throw DomainError.invalidReference(detail: "Esa marca no es de este ingrediente")
+            }
+            guard let pkgs = packages, pkgs >= 1 && pkgs <= 10_000 else {
+                throw DomainError.invalidValue(detail: "Los paquetes deben ser entre 1 y 10,000")
+            }
+            let pkgQty = Qty.decimal(pres.packageQuantity) ?? 0
+            finalQtyInBase = Decimal(pkgs) * pkgQty
+            finalPresId = presId
+            finalPackages = pkgs
+        } else {
+            guard let qtyStr = quantity else {
+                throw DomainError.invalidValue(detail: "Escribe una cantidad válida")
+            }
+            let qtyInBase = try copy.parseAndConvertToBase(quantity: qtyStr, unitId: unitId, ingredient: ingredient)
+            guard qtyInBase > 0 else {
+                throw DomainError.invalidValue(detail: "La cantidad debe ser mayor que cero")
+            }
+            finalQtyInBase = qtyInBase
+            finalPresId = nil
+            finalPackages = nil
+        }
+
+        let movement = StockMovement(
+            id: ctx.newId(),
+            ingredientId: ingredientId,
+            kind: .purchase,
+            quantity: Qty.text(finalQtyInBase),
+            countedQuantity: nil,
+            presentationId: finalPresId,
+            packages: finalPackages,
+            totalCents: totalCents,
+            orderId: nil,
+            expenseId: nil,
+            note: cleanNote,
+            occurredAt: occurredAt ?? ctx.now,
+            createdAt: ctx.now,
+            updatedAt: ctx.now
+        )
+
+        copy.stockMovements.append(movement)
+        self = copy
+        return movement
+    }
+
+    /// Registra una salida de inventario por consumo de fuera (`.externalUse`) o merma (`.waste`).
+    @discardableResult
+    public mutating func recordStockOut(
+        ingredientId: String,
+        kind: StockMovementKind,
+        quantity: String,
+        unitId: String? = nil,
+        occurredAt: Date? = nil,
+        note: String? = nil,
+        ctx: MutationContext = MutationContext()
+    ) throws -> StockMovement {
+        var copy = self
+
+        guard let ingredient = copy.ingredients.active(ingredientId) else {
+            throw DomainError.notFound(detail: "Ingrediente no encontrado")
+        }
+
+        guard kind == .externalUse || kind == .waste else {
+            throw DomainError.invalidValue(detail: "Tipo de salida no válido")
+        }
+
+        let cleanNote = try Self.validateInventoryNote(note)
+        let qtyInBase = try copy.parseAndConvertToBase(quantity: quantity, unitId: unitId, ingredient: ingredient)
+        guard qtyInBase > 0 else {
+            throw DomainError.invalidValue(detail: "La cantidad debe ser mayor que cero")
+        }
+
+        let movement = StockMovement(
+            id: ctx.newId(),
+            ingredientId: ingredientId,
+            kind: kind,
+            quantity: Qty.text(-qtyInBase),
+            note: cleanNote,
+            occurredAt: occurredAt ?? ctx.now,
+            createdAt: ctx.now,
+            updatedAt: ctx.now
+        )
+
+        copy.stockMovements.append(movement)
+        self = copy
+        return movement
+    }
+
+    /// Registra un conteo físico; guarda `countedQuantity` y la diferencia respecto a lo que había.
+    @discardableResult
+    public mutating func recordCount(
+        ingredientId: String,
+        counted: String,
+        unitId: String? = nil,
+        occurredAt: Date? = nil,
+        note: String? = nil,
+        ctx: MutationContext = MutationContext()
+    ) throws -> StockMovement {
+        var copy = self
+
+        guard let ingredient = copy.ingredients.active(ingredientId) else {
+            throw DomainError.notFound(detail: "Ingrediente no encontrado")
+        }
+
+        let cleanNote = try Self.validateInventoryNote(note)
+        let countedInBase = try copy.parseAndConvertToBase(quantity: counted, unitId: unitId, ingredient: ingredient)
+        guard countedInBase >= 0 else {
+            throw DomainError.invalidValue(detail: "Lo contado no puede ser negativo")
+        }
+
+        let currentOnHand = copy.stockOnHand(ingredientId: ingredientId)
+        let diff = countedInBase - currentOnHand
+
+        let movement = StockMovement(
+            id: ctx.newId(),
+            ingredientId: ingredientId,
+            kind: .count,
+            quantity: Qty.text(diff),
+            countedQuantity: Qty.text(countedInBase),
+            note: cleanNote,
+            occurredAt: occurredAt ?? ctx.now,
+            createdAt: ctx.now,
+            updatedAt: ctx.now
+        )
+
+        copy.stockMovements.append(movement)
+        self = copy
+        return movement
+    }
+
+    /// Borra un movimiento de inventario (soft delete).
+    public mutating func deleteStockMovement(
+        id: String,
+        ctx: MutationContext = MutationContext()
+    ) throws {
+        var copy = self
+
+        guard let idx = copy.stockMovements.activeIndex(of: id) else {
+            throw DomainError.notFound(detail: "Movimiento no encontrado")
+        }
+
+        copy.stockMovements[idx].deletedAt = ctx.now
+        copy.stockMovements[idx].updatedAt = ctx.now
+        self = copy
+    }
+
+    /// Descuenta del inventario los ingredientes con inventario necesarios para un pedido.
+    @discardableResult
+    public mutating func consumeOrderStock(
+        orderId: String,
+        ctx: MutationContext = MutationContext()
+    ) throws -> [StockMovement] {
+        var copy = self
+
+        guard copy.orders.active(orderId) != nil else {
+            throw DomainError.notFound(detail: "Pedido no encontrado")
+        }
+
+        guard !copy.hasConsumedStock(orderId: orderId) else {
+            throw DomainError.invalidValue(detail: "Este pedido ya descontó sus ingredientes")
+        }
+
+        let preview = copy.orderStockPreview(orderId: orderId)
+        guard !preview.isEmpty else { return [] }
+
+        var created: [StockMovement] = []
+        for need in preview {
+            let gross = Qty.decimal(need.gross) ?? 0
+            let movement = StockMovement(
+                id: ctx.newId(),
+                ingredientId: need.id,
+                kind: .orderUse,
+                quantity: Qty.text(-gross),
+                orderId: orderId,
+                occurredAt: ctx.now,
+                createdAt: ctx.now,
+                updatedAt: ctx.now
+            )
+            copy.stockMovements.append(movement)
+            created.append(movement)
+        }
+
+        self = copy
+        return created
+    }
+
+    /// Marca como borrados todos los movimientos `.orderUse` activos de un pedido y devuelve cuántos.
+    @discardableResult
+    public mutating func returnOrderStock(
+        orderId: String,
+        ctx: MutationContext = MutationContext()
+    ) -> Int {
+        var copy = self
+        var count = 0
+
+        for i in 0..<copy.stockMovements.count {
+            if copy.stockMovements[i].isActive &&
+                copy.stockMovements[i].kind == .orderUse &&
+                copy.stockMovements[i].orderId == orderId {
+                copy.stockMovements[i].deletedAt = ctx.now
+                copy.stockMovements[i].updatedAt = ctx.now
+                count += 1
+            }
+        }
+
+        self = copy
+        return count
+    }
+}

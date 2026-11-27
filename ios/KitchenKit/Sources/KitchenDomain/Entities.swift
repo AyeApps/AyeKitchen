@@ -56,12 +56,17 @@ public struct Ingredient: Codable, Sendable, Hashable, Identifiable {
     public var conversions: [IngredientConversion]
     /// Imágenes de referencia opcionales (ids de `KitchenData.references`), hasta 5. Nulo = ninguna.
     public var referenceIds: [String]?
+    /// Porcentaje de merma de preparación (1 a 90). Nulo = sin merma.
+    public var wastePercent: Int?
+    /// Mínimo de existencias en la `baseUnit` del ingrediente, mayor que cero. Nulo = sin mínimo.
+    public var minStock: String?
     public var createdAt: Date
     public var updatedAt: Date
     public var deletedAt: Date?
 
     public init(id: String, name: String, baseUnit: BaseUnit, group: String? = nil, notes: String? = nil,
                 conversions: [IngredientConversion] = [], referenceIds: [String]? = nil,
+                wastePercent: Int? = nil, minStock: String? = nil,
                 createdAt: Date, updatedAt: Date, deletedAt: Date? = nil) {
         self.id = id
         self.name = name
@@ -70,6 +75,8 @@ public struct Ingredient: Codable, Sendable, Hashable, Identifiable {
         self.notes = notes
         self.conversions = conversions
         self.referenceIds = referenceIds
+        self.wastePercent = wastePercent
+        self.minStock = minStock
         self.createdAt = createdAt
         self.updatedAt = updatedAt
         self.deletedAt = deletedAt
@@ -450,5 +457,67 @@ public struct KitchenSettings: Codable, Sendable, Hashable {
         self.timezone = timezone
         self.defaultMarginPercent = defaultMarginPercent
         self.priceStaleDays = priceStaleDays
+    }
+}
+
+/// Tipo de movimiento de inventario. Es un `struct` para que una versión vieja pueda leer tipos futuros.
+public struct StockMovementKind: RawRepresentable, Codable, Sendable, Hashable {
+    public let rawValue: String
+
+    public init(rawValue: String) {
+        self.rawValue = rawValue
+    }
+
+    public static let purchase = StockMovementKind(rawValue: "purchase")
+    public static let orderUse = StockMovementKind(rawValue: "order_use")
+    public static let externalUse = StockMovementKind(rawValue: "external_use")
+    public static let waste = StockMovementKind(rawValue: "waste")
+    public static let count = StockMovementKind(rawValue: "count")
+}
+
+/// Movimiento de inventario de un ingrediente. Lo que tienes = suma de `quantity` de los activos.
+public struct StockMovement: Codable, Sendable, Hashable, Identifiable {
+    public var id: String
+    public var ingredientId: String
+    public var kind: StockMovementKind
+    /// Cambio con signo en la `baseUnit` del ingrediente.
+    public var quantity: String
+    /// Solo en conteos: lo que se contó en la `baseUnit`.
+    public var countedQuantity: String?
+    /// La marca comprada (solo compras, opcional).
+    public var presentationId: String?
+    /// Cuántos paquetes se compraron (solo compras con marca).
+    public var packages: Int?
+    /// Lo que se pagó por esta línea en centavos (solo compras, opcional).
+    public var totalCents: Int?
+    /// El pedido que lo usó (solo `orderUse`).
+    public var orderId: String?
+    /// El gasto de Finanzas que lo pagó (solo compras del modo compras).
+    public var expenseId: String?
+    public var note: String?
+    public var occurredAt: Date
+    public var createdAt: Date
+    public var updatedAt: Date
+    public var deletedAt: Date?
+
+    public init(id: String, ingredientId: String, kind: StockMovementKind, quantity: String,
+                countedQuantity: String? = nil, presentationId: String? = nil, packages: Int? = nil,
+                totalCents: Int? = nil, orderId: String? = nil, expenseId: String? = nil,
+                note: String? = nil, occurredAt: Date, createdAt: Date, updatedAt: Date, deletedAt: Date? = nil) {
+        self.id = id
+        self.ingredientId = ingredientId
+        self.kind = kind
+        self.quantity = quantity
+        self.countedQuantity = countedQuantity
+        self.presentationId = presentationId
+        self.packages = packages
+        self.totalCents = totalCents
+        self.orderId = orderId
+        self.expenseId = expenseId
+        self.note = note
+        self.occurredAt = occurredAt
+        self.createdAt = createdAt
+        self.updatedAt = updatedAt
+        self.deletedAt = deletedAt
     }
 }
