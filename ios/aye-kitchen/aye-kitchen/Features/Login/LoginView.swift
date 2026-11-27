@@ -165,13 +165,20 @@ struct LoginView: View {
         } catch let error as APIError {
             let message = switch error.status {
             case 401: "Ese correo y esa contraseña no coinciden."
-            // aye-auth pide verificación de Cloudflare al entrar con correo; en la app se entra con Apple.
-            case 400: "Desde el iPhone entra con Apple."
+            // aye-auth rechazó la prueba de App Attest: misma salida que si el iPhone no pudiera darla.
+            case 400 where error.code?.hasPrefix("ATTEST_") == true:
+                "Este iPhone no pudo verificar la app. Entra con Apple."
+            case 400: error.localizedDescription
             case 404: "No hay una cuenta con ese correo. Toca Crear una para hacerla."
             default: error.localizedDescription
             }
             withAnimation(Motion.animation(Motion.content, reduceMotion: reduceMotion)) {
                 errorMessage = message
+            }
+            Haptics.error()
+        } catch is AppAttestError {
+            withAnimation(Motion.animation(Motion.content, reduceMotion: reduceMotion)) {
+                errorMessage = "Este iPhone no pudo verificar la app. Entra con Apple."
             }
             Haptics.error()
         } catch {

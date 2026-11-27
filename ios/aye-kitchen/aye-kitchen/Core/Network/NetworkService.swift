@@ -92,15 +92,60 @@ actor NetworkService {
     // MARK: Cuenta Aye (aye-auth)
 
     func register(name: String, email: String, password: String) async throws {
-        let body = RegisterBody(name: name, email: email, password: password, appClient: AppConfig.appClient)
-        let data = try await perform(.post, AppConfig.authBaseURL, "/register", body: body, authorized: false)
+        let data = try await performAttestedAuth(purpose: .register, email: email, path: "/register") { proof in
+            RegisterBody(
+                name: name,
+                email: email,
+                password: password,
+                appClient: AppConfig.appClient,
+                attestKeyId: proof?.keyId,
+                attestAssertion: proof?.assertion,
+                attestChallenge: proof?.challenge
+            )
+        }
         try store(JSONCoding.decode(TokenResponse.self, from: data))
     }
 
     func login(email: String, password: String) async throws {
-        let body = LoginBody(email: email, password: password, appClient: AppConfig.appClient)
-        let data = try await perform(.post, AppConfig.authBaseURL, "/login", body: body, authorized: false)
+        let data = try await performAttestedAuth(purpose: .login, email: email, path: "/login") { proof in
+            LoginBody(
+                email: email,
+                password: password,
+                appClient: AppConfig.appClient,
+                attestKeyId: proof?.keyId,
+                attestAssertion: proof?.assertion,
+                attestChallenge: proof?.challenge
+            )
+        }
         try store(JSONCoding.decode(TokenResponse.self, from: data))
+    }
+
+    func attestChallenge(purpose: String) async throws -> String {
+        let body = AttestChallengeBody(purpose: purpose)
+        let data = try await perform(.post, AppConfig.authBaseURL, "/attest/challenge", body: body, authorized: false)
+        return try JSONCoding.decode(AttestChallengeResponse.self, from: data).challenge
+    }
+
+    func attestRegister(keyId: String, attestation: String, challenge: String) async throws {
+        let body = AttestRegisterBody(keyId: keyId, attestation: attestation, challenge: challenge)
+        _ = try await perform(.post, AppConfig.authBaseURL, "/attest/register", body: body, authorized: false)
+    }
+
+    private func performAttestedAuth(
+        purpose: AttestPurpose,
+        email: String,
+        path: String,
+        allowRetry: Bool = true,
+        makeBody: (AttestProof?) -> any Encodable & Sendable
+    ) async throws -> Data {
+        let proof = try await AppAttestService.shared.proof(purpose: purpose, email: email)
+        do {
+            return try await perform(.post, AppConfig.authBaseURL, path, body: makeBody(proof), authorized: false)
+        } catch let error as APIError where allowRetry && error.status == 400 && error.code == "ATTEST_KEY_UNKNOWN" {
+            // El servidor no reconoce la llave guardada: la borramos y reintentamos una sola vez con llave nueva.
+            await AppAttestService.shared.resetKey()
+            return try await performAttestedAuth(purpose: purpose, email: email, path: path, allowRetry: false, makeBody: makeBody)
+        }
     }
 
     func signInWithApple(identityToken: String, name: String?, email: String?) async throws {
@@ -246,12 +291,32 @@ private nonisolated struct RegisterBody: Encodable, Sendable {
     let email: String
     let password: String
     let appClient: String
+    let attestKeyId: String?
+    let attestAssertion: String?
+    let attestChallenge: String?
 }
 
 private nonisolated struct LoginBody: Encodable, Sendable {
     let email: String
     let password: String
     let appClient: String
+    let attestKeyId: String?
+    let attestAssertion: String?
+    let attestChallenge: String?
+}
+
+private nonisolated struct AttestChallengeBody: Encodable, Sendable {
+    let purpose: String
+}
+
+private nonisolated struct AttestChallengeResponse: Decodable, Sendable {
+    let challenge: String
+}
+
+private nonisolated struct AttestRegisterBody: Encodable, Sendable {
+    let keyId: String
+    let attestation: String
+    let challenge: String
 }
 
 private nonisolated struct AppleBody: Encodable, Sendable {

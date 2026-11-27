@@ -143,8 +143,9 @@ struct SignUpView: View {
             )
         } catch let error as APIError {
             let message = switch error.status {
-            case 400 where error.localizedDescription.contains("Turnstile"):
-                "Por ahora, desde el iPhone crea tu cuenta con Apple."
+            // aye-auth rechazó la prueba de App Attest: misma salida que si el iPhone no pudiera darla.
+            case 400 where error.code?.hasPrefix("ATTEST_") == true:
+                "Este iPhone no pudo verificar la app. Crea tu cuenta con Apple."
             case 400:
                 error.localizedDescription
             case 422:
@@ -154,6 +155,11 @@ struct SignUpView: View {
             }
             withAnimation(Motion.animation(Motion.content, reduceMotion: reduceMotion)) {
                 errorMessage = message
+            }
+            Haptics.error()
+        } catch is AppAttestError {
+            withAnimation(Motion.animation(Motion.content, reduceMotion: reduceMotion)) {
+                errorMessage = "Este iPhone no pudo verificar la app. Crea tu cuenta con Apple."
             }
             Haptics.error()
         } catch {

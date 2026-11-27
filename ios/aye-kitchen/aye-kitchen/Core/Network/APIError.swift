@@ -60,13 +60,15 @@ private nonisolated struct ErrorBody: Decodable {
     let message: String?
 
     enum CodingKeys: String, CodingKey {
-        case detail, code
+        case code, message, detail
     }
 
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         code = try? container.decode(String.self, forKey: .code)
+        let message = try? container.decode(String.self, forKey: .message)
         // El 422 de validación de FastAPI trae una lista en `detail`: ahí no hay texto para mostrar.
-        message = try? container.decode(String.self, forKey: .detail)
+        let detail = try? container.decode(String.self, forKey: .detail)
+        self.message = message ?? detail
     }
 }
