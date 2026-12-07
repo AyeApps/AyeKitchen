@@ -20,6 +20,7 @@ struct RecipeDetailView: View {
     @State private var showingDeleteConfirmation = false
     @State private var showingSalePriceSheet = false
     @State private var selectedLineForBrandChoice: RecipeCostLine? = nil
+    @State private var coverViewerReferenceId: String?
 
     private let marginOptions = [20, 30, 40, 60]
 
@@ -41,9 +42,15 @@ struct RecipeDetailView: View {
     var body: some View {
         content
             .background(.canvasBackground)
-            .navigationTitle(model.recipe?.name ?? "")
-            .navigationBarTitleDisplayMode(.large)
+            .navigationTitle(hasCover ? "" : (model.recipe?.name ?? ""))
+            .navigationBarTitleDisplayMode(hasCover ? .inline : .large)
+            .toolbarBackground(hasCover ? .hidden : .automatic, for: .navigationBar)
             .toolbar {
+                if hasCover {
+                    ToolbarItem(placement: .principal) {
+                        EmptyView()
+                    }
+                }
                 ToolbarItemGroup(placement: .topBarTrailing) {
                     if model.selectedVersionId != nil {
                         Menu {
@@ -65,6 +72,19 @@ struct RecipeDetailView: View {
                     }
                     .fontWeight(.semibold)
                     .foregroundStyle(.tint)
+                }
+            }
+            .fullScreenCover(item: Binding(
+                get: { coverViewerReferenceId.map { CoverViewerTarget(id: $0) } },
+                set: { coverViewerReferenceId = $0?.id }
+            )) { target in
+                if let recipe = model.recipe {
+                    ReferenceViewer(
+                        owner: .recipe(recipe.id),
+                        initialReferenceId: target.id,
+                        store: store,
+                        imageResolver: nil
+                    )
                 }
             }
             .sheet(isPresented: $showingEditSheet) {
@@ -147,10 +167,37 @@ struct RecipeDetailView: View {
             }
     }
 
+    /// Fotos de la receta que ya tienen imagen en el teléfono, en orden (Bloque I51).
+    private var coverImages: [RecipeCoverHeader.CoverImage] {
+        guard let recipe = model.recipe else { return [] }
+        return store.data.references(of: .recipe(recipe.id)).compactMap { ref in
+            ReferenceStore.shared.image(for: ref.id).map { RecipeCoverHeader.CoverImage(id: ref.id, image: $0) }
+        }
+    }
+
+    private var hasCover: Bool {
+        model.cost != nil && !coverImages.isEmpty
+    }
+
     @ViewBuilder
     private var content: some View {
         if let recipe = model.recipe, let cost = model.cost {
+            let covers = coverImages
             ScrollView {
+                if !covers.isEmpty {
+                    RecipeCoverHeader(images: covers) { id in
+                        coverViewerReferenceId = id
+                    }
+
+                    Text(recipe.name)
+                        .font(.largeTitle.weight(.heavy))
+                        .foregroundStyle(.inkPrimary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.horizontal, Spacing.xl)
+                        .offset(y: -56)
+                        .padding(.bottom, -56)
+                }
                 VStack(alignment: .leading, spacing: Spacing.section) {
                     headerSection(recipe: recipe)
                     versionSelectorSection
@@ -163,6 +210,9 @@ struct RecipeDetailView: View {
                 .padding(.top, Spacing.sm)
                 .padding(.bottom, Spacing.xxl)
             }
+            // Con portada, la lista empieza en el borde de la pantalla para que la foto quede
+            // detrás de la barra de estado y de los botones (sin franja de fondo arriba).
+            .ignoresSafeArea(edges: covers.isEmpty ? [] : .top)
         } else {
             ContentUnavailableView(
                 "Receta no encontrada",
@@ -917,3 +967,7 @@ private func makeRecipePreviewStore(scenario: PreviewRecipeScenario) -> (String,
     .dynamicTypeSize(.accessibility3)
 }
 #endif
+
+private struct CoverViewerTarget: Identifiable {
+    let id: String
+}
