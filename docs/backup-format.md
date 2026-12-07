@@ -20,7 +20,7 @@ El archivo local de la app y el respaldo son **el mismo documento JSON**. El có
 {
   schema_version: 1,
   exported_at, device_id,
-  settings: {name, currency, timezone, default_margin_percent, price_stale_days},
+  settings: {name, currency, timezone, default_margin_percent, price_stale_days, owner_name?},   # owner_name: opcional, nombre con el que la app saluda en Inicio (I50); nulo = usar el de la cuenta
   units:          [{id, name, abbreviation, base_unit: "g"|"ml"|"pz", factor_to_base, ...}],   # solo las del negocio
   ingredients:    [{id, name, base_unit, group, notes, conversions: [{unit_id, quantity_in_base}], reference_ids,
                     waste_percent, min_stock, ...}],

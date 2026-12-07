@@ -70,11 +70,11 @@ struct HomeView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
-            Text(Date.now.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(Locale(identifier: "es_MX"))).capitalized(with: Locale(identifier: "es_MX")))
+            Text(headerDate)
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(.inkMuted)
 
-            Text("Hola, \(session.me?.firstName ?? "")")
+            Text(greeting)
                 .font(.largeTitle.weight(.heavy))
                 .accessibilityAddTraits(.isHeader)
 
@@ -82,6 +82,19 @@ struct HomeView: View {
                 .font(.body)
                 .foregroundStyle(.inkMuted)
         }
+    }
+
+    private var headerDate: String {
+        let str = Date.now.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(Locale(identifier: "es_MX")))
+        return str.prefix(1).uppercased() + str.dropFirst()
+    }
+
+    /// Nombre de Ajustes (I50) si existe; si no, el de la cuenta; si no, solo "Hola".
+    private var greeting: String {
+        let owner = model.store.data.settings.ownerName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        if !owner.isEmpty { return "Hola, \(owner)" }
+        let first = session.me?.firstName.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        return first.isEmpty ? "Hola" : "Hola, \(first)"
     }
 
     private var deliveriesSubtitle: String {

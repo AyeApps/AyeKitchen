@@ -8,11 +8,13 @@ struct BusinessSettingsView: View {
 
     private let store: LocalStore
 
+    @State private var ownerName: String
     @State private var name: String
     @State private var marginText: String
     @State private var priceStaleDaysText: String
     @State private var staleDaysValue: Int
 
+    @State private var ownerNameError: String?
     @State private var nameError: String?
     @State private var marginError: String?
     @State private var staleDaysError: String?
@@ -23,6 +25,7 @@ struct BusinessSettingsView: View {
     @ScaledMetric(relativeTo: .body) private var minHeight: CGFloat = 56
 
     private enum Field: Hashable {
+        case ownerName
         case name
         case margin
         case staleDays
@@ -31,6 +34,7 @@ struct BusinessSettingsView: View {
     init(store: LocalStore = .shared) {
         self.store = store
         let currentSettings = store.data.settings
+        self._ownerName = State(initialValue: currentSettings.ownerName ?? "")
         self._name = State(initialValue: currentSettings.name)
         self._marginText = State(initialValue: "\(currentSettings.defaultMarginPercent)")
         self._priceStaleDaysText = State(initialValue: "\(currentSettings.priceStaleDays)")
@@ -77,10 +81,48 @@ struct BusinessSettingsView: View {
 
     private var fieldsSection: some View {
         VStack(alignment: .leading, spacing: Spacing.lg) {
+            ownerNameField
             nameField
             marginField
             staleDaysField
             currencyField
+        }
+    }
+
+    // 0. Tu nombre (opcional)
+    private var ownerNameField: some View {
+        VStack(alignment: .leading, spacing: Spacing.sm) {
+            Text("Tu nombre")
+                .font(.subheadline.weight(.bold))
+                .foregroundStyle(.inkPrimary)
+
+            TextField("", text: $ownerName)
+                .font(.body)
+                .foregroundStyle(.inkPrimary)
+                .focused($focusedField, equals: .ownerName)
+                .padding(.horizontal, 18)
+                .frame(minHeight: minHeight)
+                .background(.surfaceInput, in: .rect(cornerRadius: Radius.card))
+                .overlay {
+                    RoundedRectangle(cornerRadius: Radius.card)
+                        .strokeBorder(
+                            ownerNameError != nil ? Color.warningText : (focusedField == .ownerName ? Color.accentColor : Color.borderInput),
+                            lineWidth: (focusedField == .ownerName || ownerNameError != nil) ? 2 : 1.5
+                        )
+                }
+                .onChange(of: ownerName) { _, _ in
+                    ownerNameError = nil
+                }
+
+            Text("Así te saludamos en Inicio.")
+                .font(.footnote)
+                .foregroundStyle(.inkMuted)
+
+            if let ownerNameError {
+                Text(ownerNameError)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.warningText)
+            }
         }
     }
 
@@ -273,6 +315,7 @@ struct BusinessSettingsView: View {
     // MARK: - Guardar
 
     private func save() {
+        ownerNameError = nil
         nameError = nil
         marginError = nil
         staleDaysError = nil
@@ -310,13 +353,16 @@ struct BusinessSettingsView: View {
                     currency: "MXN",
                     defaultMarginPercent: marginInt,
                     priceStaleDays: daysInt,
+                    ownerName: ownerName,
                     ctx: ctx
                 )
             }
             dismiss()
         } catch let domainError as DomainError {
             if case .invalidValue(let detail) = domainError {
-                if detail.localizedCaseInsensitiveContains("nombre") {
+                if detail.localizedCaseInsensitiveContains("Tu nombre") {
+                    ownerNameError = detail
+                } else if detail.localizedCaseInsensitiveContains("nombre") {
                     nameError = detail
                 } else if detail.localizedCaseInsensitiveContains("margen") {
                     marginError = detail

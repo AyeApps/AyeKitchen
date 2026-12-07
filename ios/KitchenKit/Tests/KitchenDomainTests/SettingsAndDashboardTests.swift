@@ -519,4 +519,47 @@ struct SettingsAndDashboardTests {
         #expect(item.complete == false)
         #expect(item.hasStalePrices == false)
     }
+
+    // MARK: - Tu nombre (I50)
+
+    @Test("ownerName: se recorta, vacío lo borra, más de 40 falla y otros cambios no lo tocan")
+    func ownerNameRules() throws {
+        let ctx = makeContext(prefix: "own")
+        var data = KitchenData(deviceId: "test-dev")
+        #expect(data.settings.ownerName == nil)
+
+        try data.updateSettings(ownerName: "  Ana  ", ctx: ctx)
+        #expect(data.settings.ownerName == "Ana")
+
+        try data.updateSettings(defaultMarginPercent: 55, ctx: ctx)
+        #expect(data.settings.ownerName == "Ana")
+        #expect(data.settings.defaultMarginPercent == 55)
+
+        try data.updateSettings(ownerName: "   ", ctx: ctx)
+        #expect(data.settings.ownerName == nil)
+
+        let tooLong = String(repeating: "a", count: 41)
+        #expect(throws: DomainError.self) {
+            try data.updateSettings(ownerName: tooLong, ctx: ctx)
+        }
+        #expect(data.settings.ownerName == nil)
+
+        try data.updateSettings(ownerName: String(repeating: "a", count: 40), ctx: ctx)
+        #expect(data.settings.ownerName?.count == 40)
+    }
+
+    @Test("ownerName: JSON sin owner_name se lee nulo y al codificar sale owner_name")
+    func ownerNameCoding() throws {
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        let old = Data(#"{"name":"Mi cocina","currency":"MXN","timezone":"America/Mexico_City","default_margin_percent":40,"price_stale_days":90}"#.utf8)
+        let decoded = try decoder.decode(KitchenSettings.self, from: old)
+        #expect(decoded.ownerName == nil)
+
+        let encoder = JSONEncoder()
+        encoder.keyEncodingStrategy = .convertToSnakeCase
+        let json = try encoder.encode(KitchenSettings(ownerName: "Ana"))
+        let text = String(decoding: json, as: UTF8.self)
+        #expect(text.contains("\"owner_name\":\"Ana\""))
+    }
 }

@@ -449,14 +449,17 @@ public struct KitchenSettings: Codable, Sendable, Hashable {
     public var defaultMarginPercent: Int
     /// Un precio con más días que esto es "precio viejo".
     public var priceStaleDays: Int
+    /// Nombre con el que la app saluda en Inicio (I50). Nulo = usar el de la cuenta.
+    public var ownerName: String?
 
     public init(name: String = "Mi cocina", currency: String = "MXN", timezone: String = "America/Mexico_City",
-                defaultMarginPercent: Int = 40, priceStaleDays: Int = 90) {
+                defaultMarginPercent: Int = 40, priceStaleDays: Int = 90, ownerName: String? = nil) {
         self.name = name
         self.currency = currency
         self.timezone = timezone
         self.defaultMarginPercent = defaultMarginPercent
         self.priceStaleDays = priceStaleDays
+        self.ownerName = ownerName
     }
 }
 

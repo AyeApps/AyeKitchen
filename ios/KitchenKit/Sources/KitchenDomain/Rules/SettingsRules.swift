@@ -6,6 +6,7 @@ import Foundation
 /// - `name`: recortado, de 1 a 80 caracteres.
 /// - `defaultMarginPercent`: de 0 a 1000 %.
 /// - `priceStaleDays`: de 1 a 3650 días.
+/// - `ownerName`: opcional; recortado, vacío lo borra, máximo 40 caracteres.
 /// - `currency`: 3 letras mayúsculas (ej. "MXN").
 /// - Si un valor está fuera de rango o vacío, lanza `DomainError.invalidValue`.
 /// - Si lanza, `KitchenData` queda intacto (operación atómica).
@@ -16,19 +17,22 @@ public struct SettingsUpdateDraft: Sendable {
     public var defaultMarginPercent: Int?
     public var priceStaleDays: Int?
     public var timezone: String?
+    public var ownerName: String?
 
     public init(
         name: String? = nil,
         currency: String? = nil,
         defaultMarginPercent: Int? = nil,
         priceStaleDays: Int? = nil,
-        timezone: String? = nil
+        timezone: String? = nil,
+        ownerName: String? = nil
     ) {
         self.name = name
         self.currency = currency
         self.defaultMarginPercent = defaultMarginPercent
         self.priceStaleDays = priceStaleDays
         self.timezone = timezone
+        self.ownerName = ownerName
     }
 }
 
@@ -88,6 +92,18 @@ extension KitchenData {
             newSettings.timezone = trimmed
         }
 
+        if let owner = draft.ownerName {
+            let trimmed = owner.trimmingCharacters(in: .whitespacesAndNewlines)
+            if trimmed.isEmpty {
+                newSettings.ownerName = nil
+            } else {
+                guard trimmed.count <= 40 else {
+                    throw DomainError.invalidValue(detail: "Tu nombre no puede tener más de 40 caracteres")
+                }
+                newSettings.ownerName = trimmed
+            }
+        }
+
         clone.settings = newSettings
         self = clone
         return newSettings
@@ -101,6 +117,7 @@ extension KitchenData {
         defaultMarginPercent: Int? = nil,
         priceStaleDays: Int? = nil,
         timezone: String? = nil,
+        ownerName: String? = nil,
         ctx: MutationContext = MutationContext()
     ) throws -> KitchenSettings {
         try updateSettings(
@@ -109,7 +126,8 @@ extension KitchenData {
                 currency: currency,
                 defaultMarginPercent: defaultMarginPercent,
                 priceStaleDays: priceStaleDays,
-                timezone: timezone
+                timezone: timezone,
+                ownerName: ownerName
             ),
             ctx: ctx
         )
