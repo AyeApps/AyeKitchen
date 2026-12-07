@@ -1,0 +1,43 @@
+# Aviso de privacidad de AyeKitchen
+
+Última actualización: 7 de diciembre de 2026
+
+Borrador para publicar en ayeapps.com. Revisar con un abogado si el negocio crece; está escrito para cumplir lo que pide Apple y la Ley Federal de Protección de Datos Personales en Posesión de los Particulares (México).
+
+## Quién es responsable
+AyeApps, con domicilio en Querétaro, México, es responsable del tratamiento de tus datos en la app AyeKitchen. Contacto: contact@ayeapps.com.
+
+## Qué datos usamos
+- **Datos de tu cuenta Aye:** correo electrónico, nombre (si lo das) y un identificador de cuenta. Si entras con Apple, recibimos solo lo que Apple comparte (puede ser un correo privado de reenvío).
+- **Lo que tú capturas en la app:** ingredientes, marcas, tiendas y precios, recetas, pedidos, pagos, gastos, inventario, tus clientes (nombre y, si quieres, teléfono y notas) y fotos de referencia opcionales.
+- **Verificación del dispositivo:** al entrar o crear una cuenta con correo, la app usa App Attest de Apple para confirmar que la solicitud viene de la app original. No identifica tu teléfono ni a ti.
+
+No usamos publicidad, no rastreamos tu actividad en otras apps o sitios y no usamos herramientas de analítica de terceros.
+
+## Para qué los usamos
+- Para que puedas entrar con tu cuenta Aye.
+- Para guardar un respaldo de tu información y que puedas recuperarla si cambias o pierdes tu teléfono.
+
+Toda tu información se guarda y se calcula en tu teléfono. El servidor solo recibe el respaldo, que se manda automáticamente cada pocos minutos mientras usas la app. Guardamos tus últimos 5 respaldos.
+
+## Con quién los compartimos
+Con nadie para fines comerciales. Tus datos se guardan en servidores que contratamos para operar el servicio. No vendemos ni rentamos tu información.
+
+## Los datos de tus clientes
+Si guardas datos de tus clientes (nombre, teléfono), tú eres quien los recaba y decide cómo usarlos; AyeKitchen solo los guarda por ti, en tu teléfono y en tu respaldo.
+
+## Tus derechos
+Puedes ver y corregir tu información directamente en la app. Puedes borrarla en cualquier momento:
+- **Borrar mis datos de AyeKitchen:** borra tus datos de esta app y sus respaldos, y deja tu cuenta Aye.
+- **Eliminar cuenta:** borra tus datos de AyeKitchen, tus respaldos y tu cuenta Aye (que también usan las demás apps de AyeApps).
+
+Para cualquier otra solicitud de acceso, rectificación, cancelación u oposición, escríbenos a contact@ayeapps.com y te respondemos en un máximo de 20 días hábiles.
+
+## Cámara y fotos
+La app pide acceso a la cámara solo cuando decides agregar una foto de referencia. Las fotos se guardan en tu teléfono y en tu respaldo.
+
+## Menores de edad
+AyeKitchen no está dirigida a menores de 13 años.
+
+## Cambios a este aviso
+Si cambiamos este aviso, actualizamos la fecha de arriba y, si el cambio es importante, te avisamos dentro de la app.
