@@ -479,3 +479,161 @@ struct InventoryK11Tests {
         #expect(!text.contains("sources"))
     }
 }
+
+struct InventoryK13Tests {
+    private let now = KitchenCoding.parseDate("2026-12-08T10:00:00.000Z")!
+
+    private struct World {
+        var data: KitchenData
+        var ctx: MutationContext
+        var leche: Ingredient
+        var lala: Presentation
+        var nutri: Presentation
+        var pastel: Recipe
+        var frappe: Recipe
+        var order: Order
+    }
+
+    private func world(pastelPin: Bool = true, frappePin: Bool = true) throws -> World {
+        let gen = FixedIdGenerator(prefix: "k13")
+        let ctx = MutationContext(now: now, newId: { gen.next() })
+        var data = KitchenData.empty(deviceId: "dev-test")
+        let leche = try data.createIngredient(name: "Leche", baseUnit: .ml, ctx: ctx)
+        let lala = try data.createPresentation(ingredientId: leche.id, brand: "Lala", packageQuantity: "1000", ctx: ctx)
+        let nutri = try data.createPresentation(ingredientId: leche.id, brand: "Nutrileche", packageQuantity: "1000", ctx: ctx)
+        try data.recordPurchase(ingredientId: leche.id, quantity: "5000", ctx: ctx)
+        let pastel = try data.createRecipe(
+            name: "Pastel",
+            items: [RecipeItem(kind: .ingredient, refId: leche.id, quantity: "200", pinnedPresentationId: pastelPin ? lala.id : nil)],
+            yieldQuantity: "1", yieldUnit: .pz, ctx: ctx)
+        let frappe = try data.createRecipe(
+            name: "Frappé",
+            items: [RecipeItem(kind: .ingredient, refId: leche.id, quantity: "300", pinnedPresentationId: frappePin ? nutri.id : nil)],
+            yieldQuantity: "1", yieldUnit: .pz, ctx: ctx)
+        let order = try data.createOrder(
+            customerName: "Cliente", deliveryAt: now,
+            items: [OrderItemDraft(recipeId: pastel.id, soldBy: .batch, quantity: "1", unitPriceCents: 10000),
+                    OrderItemDraft(recipeId: frappe.id, soldBy: .batch, quantity: "1", unitPriceCents: 5000)],
+            ctx: ctx)
+        return World(data: data, ctx: ctx, leche: leche, lala: lala, nutri: nutri, pastel: pastel, frappe: frappe, order: order)
+    }
+
+    @Test("Plan con dos recetas y marcas distintas")
+    func planTwoRecipes() throws {
+        let w = try world()
+        let plan = w.data.orderStockPlan(orderId: w.order.id)
+        #expect(plan.count == 2)
+        let p = try #require(plan.first { $0.recipeId == w.pastel.id })
+        #expect(p.presentationId == w.lala.id && p.quantity == "200")
+        let f = try #require(plan.first { $0.recipeId == w.frappe.id })
+        #expect(f.presentationId == w.nutri.id && f.quantity == "300")
+    }
+
+    @Test("Plan con la marca vigente y con una marca fijada distinta")
+    func planCurrentAndPinned() throws {
+        var w = try world(pastelPin: false, frappePin: false)
+        let current = w.data.costingIndex().currentPresentation(for: w.leche.id)?.presentation.id
+        let plan = w.data.orderStockPlan(orderId: w.order.id)
+        #expect(plan.allSatisfy { $0.presentationId == current })
+        // Con una sola receta fijada distinta de la vigente.
+        w = try world(pastelPin: true, frappePin: false)
+        let p2 = w.data.orderStockPlan(orderId: w.order.id)
+        #expect(p2.first { $0.recipeId == w.pastel.id }?.presentationId == w.lala.id)
+        #expect(p2.first { $0.recipeId == w.frappe.id }?.presentationId == w.data.costingIndex().currentPresentation(for: w.leche.id)?.presentation.id)
+    }
+
+    @Test("Un ingrediente sin marca tiene fuente nula y la suma coincide con la vista previa")
+    func planNoBrandAndInvariant() throws {
+        let gen = FixedIdGenerator(prefix: "k13b")
+        let ctx = MutationContext(now: now, newId: { gen.next() })
+        var data = KitchenData.empty(deviceId: "dev-test")
+        let nuez = try data.createIngredient(name: "Nuez", baseUnit: .g, ctx: ctx)
+        try data.setInventorySettings(ingredientId: nuez.id, wastePercent: 20, minStock: "500", ctx: ctx)
+        try data.recordPurchase(ingredientId: nuez.id, quantity: "1000", ctx: ctx)
+        let a = try data.createRecipe(name: "A", items: [RecipeItem(kind: .ingredient, refId: nuez.id, quantity: "33.3333")],
+                                      yieldQuantity: "1", yieldUnit: .pz, ctx: ctx)
+        let b = try data.createRecipe(name: "B", items: [RecipeItem(kind: .ingredient, refId: nuez.id, quantity: "11.1111")],
+                                      yieldQuantity: "1", yieldUnit: .pz, ctx: ctx)
+        let order = try data.createOrder(
+            customerName: "C", deliveryAt: now,
+            items: [OrderItemDraft(recipeId: a.id, soldBy: .batch, quantity: "1", unitPriceCents: 100),
+                    OrderItemDraft(recipeId: b.id, soldBy: .batch, quantity: "1", unitPriceCents: 100)],
+            ctx: ctx)
+        let plan = data.orderStockPlan(orderId: order.id)
+        #expect(plan.count == 2 && plan.allSatisfy { $0.presentationId == nil })
+        let sum = plan.reduce(Decimal(0)) { $0 + (Qty.decimal($1.quantity) ?? 0) }
+        let preview = try #require(data.orderStockPreview(orderId: order.id).first)
+        #expect(sum == Qty.decimal(preview.gross))
+    }
+
+    @Test("consumeOrderStock con dos fuentes crea dos movimientos con uses")
+    func consumeTwoSources() throws {
+        var w = try world()
+        let moves = try w.data.consumeOrderStock(orderId: w.order.id, ctx: w.ctx)
+        #expect(moves.count == 2)
+        let lala = try #require(moves.first { $0.presentationId == w.lala.id })
+        #expect(lala.quantity == "-200" && lala.uses == [StockUse(recipeId: w.pastel.id, recipeName: "Pastel", quantity: "200")])
+        let nutri = try #require(moves.first { $0.presentationId == w.nutri.id })
+        #expect(nutri.quantity == "-300" && nutri.uses?.first?.recipeName == "Frappé")
+        #expect(w.data.stockOnHand(ingredientId: w.leche.id) == 4500)
+        #expect(throws: DomainError.invalidValue(detail: "Este pedido ya descontó sus ingredientes")) {
+            try w.data.consumeOrderStock(orderId: w.order.id, ctx: w.ctx)
+        }
+        #expect(w.data.returnOrderStock(orderId: w.order.id, ctx: w.ctx) == 2)
+        #expect(w.data.stockOnHand(ingredientId: w.leche.id) == 5000)
+    }
+
+    @Test("Misma marca en dos recetas da un solo movimiento con dos uses")
+    func sameBrandOneMovement() throws {
+        var w = try world(pastelPin: true, frappePin: false)
+        let alloc = [StockAllocation(ingredientId: w.leche.id, recipeId: w.frappe.id, presentationId: w.lala.id)]
+        let moves = try w.data.consumeOrderStock(orderId: w.order.id, allocations: alloc, ctx: w.ctx)
+        #expect(moves.count == 1)
+        #expect(moves[0].quantity == "-500" && moves[0].uses?.count == 2)
+    }
+
+    @Test("Las elecciones cambian la fuente y se validan")
+    func allocations() throws {
+        var w = try world()
+        let granel = [StockAllocation(ingredientId: w.leche.id, recipeId: w.pastel.id, presentationId: nil)]
+        let moves = try w.data.consumeOrderStock(orderId: w.order.id, allocations: granel, ctx: w.ctx)
+        #expect(moves.count == 2)
+        #expect(moves.first { $0.uses?.first?.recipeId == w.pastel.id }?.presentationId == nil)
+
+        var v = try world()
+        let otro = try v.data.createIngredient(name: "Azúcar", baseUnit: .g, ctx: v.ctx)
+        let ajena = try v.data.createPresentation(ingredientId: otro.id, brand: "Zulka", packageQuantity: "1000", ctx: v.ctx)
+        #expect(throws: DomainError.invalidReference(detail: "Esa marca no es de este ingrediente")) {
+            try v.data.consumeOrderStock(orderId: v.order.id,
+                allocations: [StockAllocation(ingredientId: v.leche.id, recipeId: v.pastel.id, presentationId: ajena.id)], ctx: v.ctx)
+        }
+        #expect(throws: DomainError.self) {
+            try v.data.consumeOrderStock(orderId: v.order.id,
+                allocations: [StockAllocation(ingredientId: v.leche.id, recipeId: "no-existe", presentationId: nil)], ctx: v.ctx)
+        }
+        #expect(v.data.stockMovements.filter { $0.kind == .orderUse }.isEmpty)
+    }
+
+    @Test("Ajuste con marca válida y con marca de otro ingrediente")
+    func adjustmentWithBrand() throws {
+        var w = try world()
+        let m = try w.data.recordAdjustment(ingredientId: w.leche.id, kind: .waste, direction: .subtract,
+                                            quantity: "100", presentationId: w.lala.id, ctx: w.ctx)
+        #expect(m.presentationId == w.lala.id)
+        let otro = try w.data.createIngredient(name: "Azúcar", baseUnit: .g, ctx: w.ctx)
+        let ajena = try w.data.createPresentation(ingredientId: otro.id, brand: "Zulka", packageQuantity: "1000", ctx: w.ctx)
+        #expect(throws: DomainError.invalidReference(detail: "Esa marca no es de este ingrediente")) {
+            try w.data.recordAdjustment(ingredientId: w.leche.id, kind: .waste, direction: .subtract,
+                                        quantity: "100", presentationId: ajena.id, ctx: w.ctx)
+        }
+    }
+
+    @Test("Un respaldo sin uses se lee con uses nulo")
+    func oldBackupHasNilUses() throws {
+        var w = try world()
+        _ = try w.data.recordAdjustment(ingredientId: w.leche.id, kind: .waste, direction: .subtract, quantity: "10", ctx: w.ctx)
+        let decoded = try KitchenCoding.decode(KitchenCoding.encode(w.data))
+        #expect(decoded.stockMovements.allSatisfy { $0.uses == nil })
+        #expect(!String(decoding: try KitchenCoding.encode(w.data), as: UTF8.self).contains("uses"))
+    }
+}

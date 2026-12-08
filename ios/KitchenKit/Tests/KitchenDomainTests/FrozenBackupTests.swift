@@ -112,6 +112,21 @@ struct FrozenBackupTests {
         #expect(data.stockMovements.first { $0.id == "mov-11" }?.sources == nil)
     }
 
+    @Test("El respaldo del 2026-12-08c conserva el desglose por receta y marca")
+    func knownValues20261208c() throws {
+        let url = try #require(try Self.fixtureURLs().first { $0.lastPathComponent == "backup_v1_2026-12-08c.json" })
+        let data = try KitchenCoding.decode(Data(contentsOf: url))
+        #expect(data.schemaVersion == 1)
+        let lala = try #require(data.stockMovements.first { $0.id == "mov-15" })
+        #expect(lala.kind == .orderUse && lala.quantity == "-200" && lala.presentationId == "pres-lala" && lala.orderId == "ord-2")
+        #expect(lala.uses == [StockUse(recipeId: "rec-pastel", recipeName: "Pastel", quantity: "200")])
+        let nutri = try #require(data.stockMovements.first { $0.id == "mov-16" })
+        #expect(nutri.presentationId == "pres-nutrileche" && nutri.uses?.first?.recipeId == "rec-frappe")
+        let ajuste = try #require(data.stockMovements.first { $0.id == "mov-17" })
+        #expect(ajuste.kind == .adjustment && ajuste.presentationId == "pres-lala" && ajuste.uses == nil)
+        #expect(data.stockMovements.first { $0.id == "mov-2" }?.uses == nil)
+    }
+
     /// Todo lo que hay en `before` debe estar igual en `after` (un `null` en `before` equivale a no estar).
     /// `after` puede traer llaves de más (campos nuevos con valor por defecto).
     private static func compare(_ before: Any, _ after: Any?, path: String, problems: inout [String]) {

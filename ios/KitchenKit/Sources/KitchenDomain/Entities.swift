@@ -537,6 +537,21 @@ public struct StockSource: Codable, Sendable, Hashable {
     }
 }
 
+/// K13: cuánto de un movimiento de pedido salió para una receta (desglose de un descuento).
+public struct StockUse: Codable, Sendable, Hashable {
+    public var recipeId: String
+    /// Copia del nombre: la receta puede borrarse o renombrarse después.
+    public var recipeName: String
+    /// Texto decimal positivo en la unidad base del ingrediente.
+    public var quantity: String
+
+    public init(recipeId: String, recipeName: String, quantity: String) {
+        self.recipeId = recipeId
+        self.recipeName = recipeName
+        self.quantity = quantity
+    }
+}
+
 /// Movimiento de inventario de un ingrediente. Lo que tienes = suma de `quantity` de los activos.
 public struct StockMovement: Codable, Sendable, Hashable, Identifiable {
     public var id: String
@@ -565,12 +580,14 @@ public struct StockMovement: Codable, Sendable, Hashable, Identifiable {
     public var supplierId: String?
     /// K12, opcional: en conteos, de dónde sale la diferencia (no cambia lo que se cree que tienes).
     public var sources: [StockSource]?
+    /// K13, opcional: en descuentos de pedido, cuánto salió para cada receta.
+    public var uses: [StockUse]?
 
     public init(id: String, ingredientId: String, kind: StockMovementKind, quantity: String,
                 countedQuantity: String? = nil, presentationId: String? = nil, packages: Int? = nil,
                 totalCents: Int? = nil, orderId: String? = nil, expenseId: String? = nil,
                 note: String? = nil, occurredAt: Date, createdAt: Date, updatedAt: Date, deletedAt: Date? = nil,
-                supplierId: String? = nil, sources: [StockSource]? = nil) {
+                supplierId: String? = nil, sources: [StockSource]? = nil, uses: [StockUse]? = nil) {
         self.id = id
         self.ingredientId = ingredientId
         self.kind = kind
@@ -588,5 +605,6 @@ public struct StockMovement: Codable, Sendable, Hashable, Identifiable {
         self.deletedAt = deletedAt
         self.supplierId = supplierId
         self.sources = sources
+        self.uses = uses
     }
 }

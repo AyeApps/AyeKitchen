@@ -228,12 +228,19 @@ extension KitchenData {
         unitId: String? = nil,
         occurredAt: Date? = nil,
         note: String? = nil,
+        presentationId: String? = nil,
         ctx: MutationContext = MutationContext()
     ) throws -> StockMovement {
         var copy = self
 
         guard let ingredient = copy.ingredients.active(ingredientId) else {
             throw DomainError.notFound(detail: "Ingrediente no encontrado")
+        }
+
+        if let presId = presentationId {
+            guard let pres = copy.presentations.active(presId), pres.ingredientId == ingredientId else {
+                throw DomainError.invalidReference(detail: "Esa marca no es de este ingrediente")
+            }
         }
 
         guard kind == .externalUse || kind == .waste || kind == .adjustment else {
@@ -254,6 +261,7 @@ extension KitchenData {
             ingredientId: ingredientId,
             kind: kind,
             quantity: Qty.text(direction == .add ? qtyInBase : -qtyInBase),
+            presentationId: presentationId,
             note: cleanNote,
             occurredAt: occurredAt ?? ctx.now,
             createdAt: ctx.now,
@@ -406,6 +414,7 @@ extension KitchenData {
     @discardableResult
     public mutating func consumeOrderStock(
         orderId: String,
+        allocations: [StockAllocation]? = nil,
         ctx: MutationContext = MutationContext()
     ) throws -> [StockMovement] {
         var copy = self
@@ -418,21 +427,58 @@ extension KitchenData {
             throw DomainError.invalidValue(detail: "Este pedido ya descontó sus ingredientes")
         }
 
-        let preview = copy.orderStockPreview(orderId: orderId)
-        guard !preview.isEmpty else { return [] }
+        var plan = copy.orderStockPlan(orderId: orderId)
+
+        // K13: las elecciones reemplazan la fuente de su línea (la cantidad no cambia).
+        for choice in allocations ?? [] {
+            if let presId = choice.presentationId {
+                guard let pres = copy.presentations.active(presId), pres.ingredientId == choice.ingredientId else {
+                    throw DomainError.invalidReference(detail: "Esa marca no es de este ingrediente")
+                }
+            }
+            guard let i = plan.firstIndex(where: { $0.ingredientId == choice.ingredientId && $0.recipeId == choice.recipeId }) else {
+                throw DomainError.invalidValue(detail: "Esa elección no corresponde a este pedido")
+            }
+            plan[i].presentationId = choice.presentationId
+        }
+
+        guard !plan.isEmpty else { return [] }
+
+        // Un movimiento por ingrediente y fuente, en el orden del plan.
+        struct GroupKey: Hashable { var ingredientId: String; var presentationId: String? }
+        var order: [GroupKey] = []
+        var groups: [GroupKey: [StockPlanLine]] = [:]
+        for line in plan {
+            let key = GroupKey(ingredientId: line.ingredientId, presentationId: line.presentationId)
+            if groups[key] == nil { order.append(key) }
+            groups[key, default: []].append(line)
+        }
 
         var created: [StockMovement] = []
-        for need in preview {
-            let gross = Qty.decimal(need.gross) ?? 0
+        for key in order {
+            let lines = groups[key] ?? []
+            var total: Decimal = 0
+            var uses: [StockUse] = []
+            for line in lines {
+                let q = Qty.decimal(line.quantity) ?? 0
+                total += q
+                if let j = uses.firstIndex(where: { $0.recipeId == line.recipeId }) {
+                    uses[j].quantity = Qty.text((Qty.decimal(uses[j].quantity) ?? 0) + q)
+                } else {
+                    uses.append(StockUse(recipeId: line.recipeId, recipeName: line.recipeName, quantity: Qty.text(q)))
+                }
+            }
             let movement = StockMovement(
                 id: ctx.newId(),
-                ingredientId: need.id,
+                ingredientId: key.ingredientId,
                 kind: .orderUse,
-                quantity: Qty.text(-gross),
+                quantity: Qty.text(-total),
+                presentationId: key.presentationId,
                 orderId: orderId,
                 occurredAt: ctx.now,
                 createdAt: ctx.now,
-                updatedAt: ctx.now
+                updatedAt: ctx.now,
+                uses: uses
             )
             copy.stockMovements.append(movement)
             created.append(movement)

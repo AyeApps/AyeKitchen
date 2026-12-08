@@ -39,6 +39,43 @@ public struct IngredientStock: Sendable, Hashable, Identifiable {
     }
 }
 
+/// K13: una línea del plan de descuento de un pedido (ingrediente, receta y marca).
+public struct StockPlanLine: Sendable, Hashable {
+    public var ingredientId: String
+    public var ingredientName: String
+    public var baseUnit: BaseUnit
+    public var recipeId: String
+    public var recipeName: String
+    /// Nulo = a granel o sin marca.
+    public var presentationId: String?
+    /// Bruto (con merma) en la unidad base.
+    public var quantity: String
+
+    public init(ingredientId: String, ingredientName: String, baseUnit: BaseUnit, recipeId: String,
+                recipeName: String, presentationId: String? = nil, quantity: String) {
+        self.ingredientId = ingredientId
+        self.ingredientName = ingredientName
+        self.baseUnit = baseUnit
+        self.recipeId = recipeId
+        self.recipeName = recipeName
+        self.presentationId = presentationId
+        self.quantity = quantity
+    }
+}
+
+/// K13: la fuente elegida para una línea del plan (ingrediente y receta); nulo = a granel o sin marca.
+public struct StockAllocation: Sendable, Hashable {
+    public var ingredientId: String
+    public var recipeId: String
+    public var presentationId: String?
+
+    public init(ingredientId: String, recipeId: String, presentationId: String? = nil) {
+        self.ingredientId = ingredientId
+        self.recipeId = recipeId
+        self.presentationId = presentationId
+    }
+}
+
 public struct IngredientNeed: Sendable, Hashable, Identifiable {
     public var id: String
     public var ingredientName: String
@@ -337,6 +374,85 @@ extension KitchenData {
     public func orderStockPreview(orderId: String) -> [IngredientNeed] {
         guard let order = orders.active(orderId) else { return [] }
         return ingredientNeeds(for: [order]).items.filter { isTracked(ingredientId: $0.id) }
+    }
+
+    /// K13: lo que `consumeOrderStock` descuenta, por receta de primer nivel y por marca.
+    /// Solo ingredientes con inventario. La suma de `quantity` por ingrediente es igual al `gross` de `orderStockPreview`.
+    public func orderStockPlan(orderId: String) -> [StockPlanLine] {
+        guard let order = orders.active(orderId) else { return [] }
+        let preview = orderStockPreview(orderId: orderId)
+        guard !preview.isEmpty else { return [] }
+        let index = costingIndex()
+
+        // Recetas de primer nivel en orden de aparición.
+        var recipeIds: [String] = []
+        for item in order.items where !recipeIds.contains(item.recipeId) { recipeIds.append(item.recipeId) }
+
+        var lines: [StockPlanLine] = []
+        for recipeId in recipeIds {
+            var partial = order
+            partial.items = order.items.filter { $0.recipeId == recipeId }
+            let needs = ingredientNeeds(for: [partial]).items.filter { isTracked(ingredientId: $0.id) }
+            for need in needs {
+                guard let gross = Qty.decimal(need.gross), gross > 0 else { continue }
+                let recipeName = index.recipesById[recipeId]?.name
+                    ?? partial.items.first?.recipeName ?? recipeId
+                lines.append(StockPlanLine(
+                    ingredientId: need.id,
+                    ingredientName: need.ingredientName,
+                    baseUnit: need.baseUnit,
+                    recipeId: recipeId,
+                    recipeName: recipeName,
+                    presentationId: stockPlanPresentation(recipeId: recipeId, ingredientId: need.id, index: index),
+                    quantity: need.gross
+                ))
+            }
+        }
+
+        // El redondeo por receta puede diferir en milésimas del total: el residuo va a la última línea del ingrediente.
+        for need in preview {
+            guard let total = Qty.decimal(need.gross) else { continue }
+            let idxs = lines.indices.filter { lines[$0].ingredientId == need.id }
+            guard let last = idxs.last else { continue }
+            let sum = idxs.reduce(Decimal(0)) { $0 + (Qty.decimal(lines[$1].quantity) ?? 0) }
+            let residual = total - sum
+            if residual != 0 {
+                lines[last].quantity = Qty.text((Qty.decimal(lines[last].quantity) ?? 0) + residual)
+            }
+        }
+
+        lines.sort { a, b in
+            let cmp = compareNamesInsensitive(a.ingredientName, b.ingredientName)
+            if cmp != .orderedSame { return cmp == .orderedAscending }
+            if a.ingredientId != b.ingredientId { return a.ingredientId < b.ingredientId }
+            return a.recipeId < b.recipeId
+        }
+        return lines
+    }
+
+    /// Marca que una receta usa para un ingrediente: la fijada en el renglón si es válida, si no la vigente, si no nulo.
+    /// Si hay varios renglones del ingrediente (o en subrecetas) se usa el primero encontrado.
+    private func stockPlanPresentation(recipeId: String, ingredientId: String, index: CostingIndex) -> String? {
+        func firstItem(in recipe: Recipe, depth: Int) -> RecipeItem? {
+            for item in recipe.items {
+                if item.kind == .ingredient && item.refId == ingredientId { return item }
+            }
+            guard depth < 10 else { return nil }
+            for item in recipe.items where item.kind == .recipe {
+                if let sub = index.recipesById[item.refId], let found = firstItem(in: sub, depth: depth + 1) {
+                    return found
+                }
+            }
+            return nil
+        }
+        if let recipe = index.recipesById[recipeId],
+           let item = firstItem(in: recipe, depth: 1),
+           let pinnedId = item.pinnedPresentationId,
+           let pinned = index.presentationsById[pinnedId],
+           pinned.ingredientId == ingredientId {
+            return pinned.id
+        }
+        return index.currentPresentation(for: ingredientId)?.presentation.id
     }
 
     /// Faltantes para surtir un pedido. Vacío si el pedido no existe o ya descontó su inventario.
