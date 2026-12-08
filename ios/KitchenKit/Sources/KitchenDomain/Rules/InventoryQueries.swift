@@ -592,14 +592,142 @@ public struct RecipeUsage: Sendable, Hashable, Identifiable {
     }
 }
 
+/// K15: tamaño del periodo de una serie de tiempo.
+public enum StockTimelineGranularity: String, Sendable, Hashable, CaseIterable {
+    case day, week, month
+}
+
+/// K15: cantidad usada en pedidos de una fuente durante un periodo. Positiva, en la unidad base.
+public struct StockTimelineUse: Sendable, Hashable {
+    /// Nulo = a granel o sin marca.
+    public var presentationId: String?
+    public var quantity: Decimal
+
+    public init(presentationId: String?, quantity: Decimal) {
+        self.presentationId = presentationId
+        self.quantity = quantity
+    }
+}
+
+/// K15: nivel de una fuente al cierre de un periodo, en la unidad base.
+public struct StockTimelineLevel: Sendable, Hashable {
+    public var presentationId: String?
+    public var level: Decimal
+    public var isApproximate: Bool
+
+    public init(presentationId: String?, level: Decimal, isApproximate: Bool) {
+        self.presentationId = presentationId
+        self.level = level
+        self.isApproximate = isApproximate
+    }
+}
+
+/// K15: un periodo de la serie. `end` es el último instante del periodo (o `now` si está en curso).
+public struct StockTimelinePoint: Sendable, Hashable {
+    public var start: Date
+    public var end: Date
+    public var uses: [StockTimelineUse]
+    public var levels: [StockTimelineLevel]
+
+    public init(start: Date, end: Date, uses: [StockTimelineUse], levels: [StockTimelineLevel]) {
+        self.start = start
+        self.end = end
+        self.uses = uses
+        self.levels = levels
+    }
+}
+
+/// K15: serie de tiempo de un ingrediente. `sources` va en orden estable: marcas por su primera compra, la nula al final.
+public struct StockTimeline: Sendable, Hashable {
+    public var points: [StockTimelinePoint]
+    public var sources: [String?]
+
+    public init(points: [StockTimelinePoint], sources: [String?]) {
+        self.points = points
+        self.sources = sources
+    }
+}
+
 extension KitchenData {
+
+    /// K15: uso en pedidos y nivel al cierre de cada fuente, por día, semana o mes (zona horaria del negocio).
+    /// Devuelve los últimos `periods` periodos que terminan en el de `now`, del más viejo al más nuevo.
+    public func stockTimeline(ingredientId: String, granularity: StockTimelineGranularity,
+                              periods: Int, now: Date) -> StockTimeline {
+        guard periods > 0 else { return StockTimeline(points: [], sources: []) }
+        let tz = TimeZone(identifier: settings.timezone) ?? TimeZone(identifier: "America/Mexico_City") ?? TimeZone(secondsFromGMT: 0)!
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = tz
+        calendar.locale = Locale(identifier: "es_MX")
+        calendar.firstWeekday = calendar.firstWeekday
+
+        let component: Calendar.Component
+        switch granularity {
+        case .day: component = .day
+        case .week: component = .weekOfYear
+        case .month: component = .month
+        }
+        guard let currentStart = calendar.dateInterval(of: component, for: now)?.start else {
+            return StockTimeline(points: [], sources: [])
+        }
+        var starts: [Date] = []
+        for back in stride(from: periods - 1, through: 0, by: -1) {
+            if let d = calendar.date(byAdding: component, value: -back, to: currentStart) { starts.append(d) }
+        }
+
+        let movements = stockMovements.filter { $0.isActive && $0.ingredientId == ingredientId }
+        var usesByPeriod: [[String?: Decimal]] = Array(repeating: [:], count: starts.count)
+        for mov in movements where mov.kind == .orderUse {
+            guard let q = Qty.decimal(mov.quantity), q < 0 else { continue }
+            // Último periodo cuyo inicio es menor o igual a la fecha del movimiento.
+            guard let idx = starts.lastIndex(where: { $0 <= mov.occurredAt }) else { continue }
+            if idx == starts.count - 1 {
+                if mov.occurredAt > now { continue }
+            } else if mov.occurredAt >= starts[idx + 1] { continue }
+            usesByPeriod[idx][mov.presentationId, default: 0] += -q
+        }
+
+        var firstPurchase: [String: Date] = [:]
+        for mov in movements where mov.kind == .purchase {
+            guard let pid = mov.presentationId, (Qty.decimal(mov.quantity) ?? 0) > 0 else { continue }
+            if let prev = firstPurchase[pid], prev <= mov.occurredAt { continue }
+            firstPurchase[pid] = mov.occurredAt
+        }
+
+        var points: [StockTimelinePoint] = []
+        var seen: Set<String?> = []
+        for (i, start) in starts.enumerated() {
+            let end: Date = i == starts.count - 1 ? max(now, start) : starts[i + 1].addingTimeInterval(-0.001)
+            let uses = usesByPeriod[i].filter { $0.value > 0 }
+                .map { StockTimelineUse(presentationId: $0.key, quantity: $0.value) }
+                .sorted { ($0.presentationId ?? "") < ($1.presentationId ?? "") }
+            let levels = stockBySource(ingredientId: ingredientId, asOf: end)
+                .map { StockTimelineLevel(presentationId: $0.presentationId, level: $0.expected, isApproximate: $0.isApproximate) }
+            for u in uses { seen.insert(u.presentationId) }
+            for l in levels where l.level != 0 { seen.insert(l.presentationId) }
+            points.append(StockTimelinePoint(start: start, end: end, uses: uses, levels: levels))
+        }
+
+        let sources = seen.sorted { a, b in
+            if (a == nil) != (b == nil) { return b == nil }
+            let fa = a.flatMap { firstPurchase[$0] } ?? .distantFuture
+            let fb = b.flatMap { firstPurchase[$0] } ?? .distantFuture
+            if fa != fb { return fa < fb }
+            return (a ?? "") < (b ?? "")
+        }
+        // Los niveles solo listan fuentes que aparecen en la serie.
+        let keep = Set(sources)
+        for i in points.indices { points[i].levels.removeAll { !keep.contains($0.presentationId) } }
+        return StockTimeline(points: points, sources: sources)
+    }
 
     /// Texto de la receta especial para descuentos anteriores a K13.
     public static let usageWithoutRecipeName = "Sin detalle de receta"
 
     /// K14: cuánto se espera que haya en cada fuente (marca o a granel). La suma es exactamente `stockOnHand`.
     /// Solo devuelve fuentes con saldo distinto de cero o con alguna compra; la fuente nula siempre.
-    public func stockBySource(ingredientId: String) -> [SourceStock] {
+    /// K15: con `asOf`, solo cuentan los movimientos con `occurredAt` menor o igual a esa fecha.
+    public func stockBySource(ingredientId: String, asOf: Date? = nil) -> [SourceStock] {
         typealias Source = String?
         var balance: [Source: Decimal] = [:]
         var firstSeen: [Source: Int] = [:]
@@ -667,7 +795,7 @@ extension KitchenData {
 
         balance[nil] = 0
         let movements = stockMovements
-            .filter { $0.isActive && $0.ingredientId == ingredientId }
+            .filter { $0.isActive && $0.ingredientId == ingredientId && (asOf == nil || $0.occurredAt <= asOf!) }
             .sorted { a, b in
                 if a.occurredAt != b.occurredAt { return a.occurredAt < b.occurredAt }
                 if a.createdAt != b.createdAt { return a.createdAt < b.createdAt }

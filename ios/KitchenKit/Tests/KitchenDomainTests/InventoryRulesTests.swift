@@ -862,3 +862,136 @@ struct SourceStockTests {
         }
     }
 }
+
+@Suite("K15: serie de tiempo de un ingrediente")
+struct StockTimelineTests {
+    private let ing = "ing-leche"
+    private let tz = TimeZone(identifier: "America/Mexico_City")!
+
+    private func date(_ y: Int, _ m: Int, _ d: Int, _ h: Int = 12, _ mi: Int = 0) -> Date {
+        var c = Calendar(identifier: .gregorian)
+        c.timeZone = tz
+        return c.date(from: DateComponents(year: y, month: m, day: d, hour: h, minute: mi))!
+    }
+
+    private func mov(_ id: String, _ kind: StockMovementKind, _ qty: String, _ when: Date, pres: String? = nil,
+                     uses: [StockUse]? = nil, deleted: Bool = false) -> StockMovement {
+        StockMovement(id: id, ingredientId: ing, kind: kind, quantity: qty, presentationId: pres,
+                      occurredAt: when, createdAt: when, updatedAt: when, deletedAt: deleted ? when : nil, uses: uses)
+    }
+
+    private func data(_ movs: [StockMovement]) -> KitchenData {
+        var d = KitchenData.empty(deviceId: "dev-test")
+        d.settings.timezone = "America/Mexico_City"
+        d.stockMovements = movs
+        return d
+    }
+
+    private func use(_ q: String) -> [StockUse] { [StockUse(recipeId: "r1", recipeName: "Flan", quantity: q)] }
+
+    private func usage(_ p: StockTimelinePoint, _ s: String?) -> Decimal {
+        p.uses.first { $0.presentationId == s }?.quantity ?? 0
+    }
+    private func level(_ p: StockTimelinePoint, _ s: String?) -> Decimal {
+        p.levels.first { $0.presentationId == s }?.level ?? 0
+    }
+
+    private var scenario: KitchenData {
+        data([
+            mov("m1", .purchase, "1000", date(2026, 11, 29, 9), pres: "lala"),
+            mov("m2", .purchase, "2000", date(2026, 11, 30, 23, 59), pres: "nutri"),
+            mov("m3", .orderUse, "-300", date(2026, 12, 1, 0, 1), pres: "lala", uses: use("300")),
+            mov("m4", .orderUse, "-200", date(2026, 12, 3, 10), pres: "nutri", uses: use("200")),
+            mov("m5", .orderUse, "-50", date(2026, 12, 3, 11)),
+            mov("m6", .orderUse, "-999", date(2026, 12, 3, 12), pres: "lala", uses: use("999"), deleted: true),
+        ])
+    }
+
+    @Test("Por día con límites en la zona del negocio")
+    func daily() {
+        let now = date(2026, 12, 4, 15)
+        let t = scenario.stockTimeline(ingredientId: ing, granularity: .day, periods: 5, now: now)
+        #expect(t.points.count == 5)
+        #expect(t.points[0].start == date(2026, 11, 30, 0))
+        #expect(t.points[4].start == date(2026, 12, 4, 0) && t.points[4].end == now)
+        // 23:59 del 30 pertenece al 30; 00:01 del 1 al 1.
+        #expect(usage(t.points[1], "lala") == 300 && usage(t.points[0], "lala") == 0)
+        #expect(level(t.points[0], "nutri") == 2000)
+        #expect(level(t.points[0], "lala") == 1000)
+        #expect(level(t.points[1], "lala") == 700)
+        // Uso por fuente y descuento viejo en la fuente nula.
+        #expect(usage(t.points[3], "nutri") == 200)
+        #expect(t.sources == ["lala", "nutri", nil])
+        // Sin movimientos conserva el nivel y uso cero.
+        #expect(t.points[2].uses.isEmpty)
+        #expect(level(t.points[2], "lala") == level(t.points[1], "lala"))
+        #expect(level(t.points[4], "nutri") == level(t.points[3], "nutri"))
+    }
+
+    @Test("Por semana y por mes")
+    func weeklyAndMonthly() {
+        let now = date(2026, 12, 4, 15)
+        let m = scenario.stockTimeline(ingredientId: ing, granularity: .month, periods: 2, now: now)
+        #expect(m.points[0].start == date(2026, 11, 1, 0) && m.points[1].start == date(2026, 12, 1, 0))
+        #expect(usage(m.points[0], "lala") == 0 && usage(m.points[1], "lala") == 300)
+        #expect(level(m.points[0], "lala") == 1000 && level(m.points[0], "nutri") == 2000)
+
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = tz
+        cal.locale = Locale(identifier: "es_MX")
+        let w = scenario.stockTimeline(ingredientId: ing, granularity: .week, periods: 2, now: now)
+        #expect(w.points.count == 2)
+        #expect(cal.component(.weekday, from: w.points[1].start) == cal.firstWeekday)
+        #expect(w.points[1].start <= now && w.points[1].end == now)
+        #expect(w.points[0].start < w.points[1].start)
+    }
+
+    @Test("Nivel al cierre coincide con stockBySource y suma stockOnHand")
+    func levelsMatch() {
+        let d = scenario
+        let t = d.stockTimeline(ingredientId: ing, granularity: .day, periods: 6, now: date(2026, 12, 4, 15))
+        for p in t.points {
+            let rows = d.stockBySource(ingredientId: ing, asOf: p.end)
+            for row in rows where row.expected != 0 { #expect(level(p, row.presentationId) == row.expected) }
+            var upTo = d
+            upTo.stockMovements = d.stockMovements.filter { $0.occurredAt <= p.end }
+            #expect(p.levels.reduce(Decimal(0)) { $0 + $1.level } == upTo.stockOnHand(ingredientId: ing))
+        }
+    }
+
+    @Test("Descuento anterior a K13 cae en la fuente nula")
+    func legacyUse() {
+        let t = scenario.stockTimeline(ingredientId: ing, granularity: .day, periods: 3, now: date(2026, 12, 4, 15))
+        #expect(usage(t.points[1], nil) == 50)
+    }
+
+    @Test("Ingrediente sin movimientos")
+    func empty() {
+        let t = data([]).stockTimeline(ingredientId: ing, granularity: .week, periods: 4, now: date(2026, 12, 4))
+        #expect(t.points.count == 4 && t.sources.isEmpty)
+        #expect(t.points.allSatisfy { $0.uses.isEmpty && $0.levels.isEmpty })
+    }
+
+    @Test("stockBySource sin asOf es idéntico y con asOf ignora lo posterior")
+    func asOfParameter() {
+        let d = scenario
+        #expect(d.stockBySource(ingredientId: ing) == d.stockBySource(ingredientId: ing, asOf: nil))
+        let early = d.stockBySource(ingredientId: ing, asOf: date(2026, 11, 29, 10))
+        #expect(early.first { $0.presentationId == "lala" }?.expected == 1000)
+        #expect(early.first { $0.presentationId == "nutri" } == nil)
+    }
+
+    @Test("Rendimiento con 2,000 movimientos")
+    func performance() {
+        var movs: [StockMovement] = [mov("p0", .purchase, "100000", date(2026, 1, 1), pres: "lala")]
+        for i in 1...2000 {
+            movs.append(mov("p\(i)", .orderUse, "-1", date(2026, 11, 1).addingTimeInterval(Double(i) * 1200),
+                            pres: "lala", uses: use("1")))
+        }
+        let d = data(movs)
+        let started = Date()
+        let t = d.stockTimeline(ingredientId: ing, granularity: .day, periods: 14, now: date(2026, 12, 4, 15))
+        #expect(t.points.count == 14)
+        #expect(Date().timeIntervalSince(started) < 3)
+    }
+}
