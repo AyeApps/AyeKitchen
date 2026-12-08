@@ -47,18 +47,20 @@ struct AboutSection: View {
                 .accessibilityHint("Abre la página en Safari")
             }
         } header: {
+            // Las hojas van en el encabezado (una sola vista estable). Sobre el Section se aplicarían a
+            // cada fila y se pelean entre sí: la hoja se abría y se cerraba al instante.
             Text("Acerca de")
+                .sheet(isPresented: $showingWhatsNew) {
+                    WhatsNewView(entries: whatsNew.entries, closeTitle: "Listo") {
+                        showingWhatsNew = false
+                    }
+                }
         } footer: {
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 if let checked = updates.lastCheckedAt {
                     Text("Última revisión: \(AppInfo.format(dateTime: checked))")
                 }
                 Text("© 2026 AyeApps")
-            }
-        }
-        .sheet(isPresented: $showingWhatsNew) {
-            WhatsNewView(entries: whatsNew.entries, closeTitle: "Listo") {
-                showingWhatsNew = false
             }
         }
     }
