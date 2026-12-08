@@ -65,6 +65,7 @@ struct StockMovementSheet: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var model: StockMovementModel
+    @State private var showingNewBrandSheet = false
     private let store: LocalStore
 
     init(ingredientId: String, mode: StockMovementModel.Mode, store: LocalStore = .shared) {
@@ -136,6 +137,15 @@ struct StockMovementSheet: View {
                     }
                 }
             }
+            .sheet(isPresented: $showingNewBrandSheet) {
+                BrandFormView(
+                    mode: .create(ingredientId: model.ingredientId),
+                    store: store,
+                    onSave: { saved in
+                        model.selectNewBrand(id: saved.id)
+                    }
+                )
+            }
         }
     }
 
@@ -147,16 +157,51 @@ struct StockMovementSheet: View {
                 .font(.subheadline.weight(.bold))
                 .foregroundStyle(.inkPrimary)
 
-            Picker("Marca", selection: selection) {
+            let selectedName = model.brandName(forId: selection.wrappedValue)
+            Menu {
                 ForEach(model.presentations) { presentation in
-                    Text(model.presentationOptionLabel(presentation))
-                        .tag(Optional(presentation.id))
+                    Button {
+                        selection.wrappedValue = presentation.id
+                    } label: {
+                        if selection.wrappedValue == presentation.id {
+                            Label(model.presentationOptionLabel(presentation), systemImage: "checkmark")
+                        } else {
+                            Text(model.presentationOptionLabel(presentation))
+                        }
+                    }
                 }
                 if includeNone {
-                    Text("Sin marca").tag(Optional<String>.none)
+                    Button {
+                        selection.wrappedValue = nil
+                    } label: {
+                        if selection.wrappedValue == nil {
+                            Label("Sin marca", systemImage: "checkmark")
+                        } else {
+                            Text("Sin marca")
+                        }
+                    }
                 }
+                Divider()
+                Button {
+                    showingNewBrandSheet = true
+                } label: {
+                    Label("Nueva marca…", systemImage: "plus")
+                }
+            } label: {
+                HStack(spacing: Spacing.sm) {
+                    Text(selectedName ?? "Sin marca")
+                        .font(.body)
+                        .foregroundStyle(.inkPrimary)
+                        .multilineTextAlignment(.leading)
+                    Spacer(minLength: Spacing.sm)
+                    Image(systemName: "chevron.up.chevron.down")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.inkMuted)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
             }
-            .pickerStyle(.menu)
+            .accessibilityLabel(selectedName.map { "Marca: \($0)" } ?? "Marca: sin marca")
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 18)
             .frame(minHeight: 56)
@@ -215,9 +260,7 @@ struct StockMovementSheet: View {
                 )
             }
 
-            if !model.presentations.isEmpty {
-                brandMenu(selection: $model.bulkPresentationId, includeNone: true)
-            }
+            brandMenu(selection: $model.bulkPresentationId, includeNone: true)
         }
 
         StorePickerField(

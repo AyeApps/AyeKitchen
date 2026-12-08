@@ -213,6 +213,26 @@ struct CountLine: Identifiable, Equatable, Sendable {
         }
     }
 
+    /// Deja seleccionada la marca recién creada según el modo actual de compra.
+    /// Si todavía no había marca elegida para por paquetes, también la deja lista ahí.
+    func selectNewBrand(id: String) {
+        if purchaseByPackages {
+            selectedPresentationId = id
+        } else {
+            bulkPresentationId = id
+            if selectedPresentationId == nil {
+                selectedPresentationId = id
+            }
+        }
+        applyBrandSupplier()
+    }
+
+    /// Nombre de la marca elegida, o nulo si no hay.
+    func brandName(forId id: String?) -> String? {
+        guard let id else { return nil }
+        return presentation(withId: id)?.brand
+    }
+
     func chooseSupplier(_ selection: SupplierSelection) {
         supplier = selection
         supplierChosenByHand = true
