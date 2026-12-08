@@ -1,4 +1,5 @@
 import SwiftUI
+import StoreKit
 import TipKit
 import KitchenDomain
 
@@ -10,6 +11,7 @@ struct RecipeEditorView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.requestReview) private var requestReview
 
     @State private var model: RecipeEditorModel
     private let store: LocalStore
@@ -861,7 +863,17 @@ struct RecipeEditorView: View {
                 let saved = try model.save()
                 onSave?(saved)
                 Haptics.success()
+                let activeCount = store.data.recipes.filter { $0.deletedAt == nil }.count
+                let shouldAskReview = ReviewPrompt.shouldRequest(mode: model.mode, activeRecipeCount: activeCount)
+                if shouldAskReview { ReviewPrompt.markRequested() }
+                let askReview = requestReview
                 dismiss()
+                if shouldAskReview {
+                    Task { @MainActor in
+                        try? await Task.sleep(for: .milliseconds(1500))
+                        askReview()
+                    }
+                }
             } catch {
                 model.errorMessage = userFacingRecipeError(error)
             }
