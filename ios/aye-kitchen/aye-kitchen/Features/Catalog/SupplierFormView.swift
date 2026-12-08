@@ -239,38 +239,45 @@ struct SupplierFormView: View {
 
     @ViewBuilder
     private var emptyLocation: some View {
-        Button {
-            location.requestLocationOnce()
-        } label: {
-            Label(
-                location.state == .requesting ? "Buscando tu ubicación…" : "Usar mi ubicación",
-                systemImage: "location"
-            )
-        }
-        .buttonStyle(.kitchenSecondary)
-        .disabled(location.state == .requesting)
+        if RemoteFlags.isDisabled("location") {
+            Text("La ubicación está desactivada temporalmente.")
+                .font(.footnote)
+                .foregroundStyle(.inkMuted)
+                .padding(.horizontal, Spacing.xs)
+        } else {
+            Button {
+                location.requestLocationOnce()
+            } label: {
+                Label(
+                    location.state == .requesting ? "Buscando tu ubicación…" : "Usar mi ubicación",
+                    systemImage: "location"
+                )
+            }
+            .buttonStyle(.kitchenSecondary)
+            .disabled(location.state == .requesting)
 
-        Text("Estando ahí, toca el botón para guardar el punto en el mapa. Solo se usa en ese momento.")
-            .font(.footnote)
-            .foregroundStyle(.inkMuted)
-            .padding(.horizontal, Spacing.xs)
+            Text("Estando ahí, toca el botón para guardar el punto en el mapa. Solo se usa en ese momento.")
+                .font(.footnote)
+                .foregroundStyle(.inkMuted)
+                .padding(.horizontal, Spacing.xs)
 
-        if location.state == .denied {
-            VStack(alignment: .leading, spacing: Spacing.sm) {
-                Text("Para guardar el punto, permite que AyeKitchen use tu ubicación mientras la usas. Puedes guardar la tienda sin ubicación.")
+            if location.state == .denied {
+                VStack(alignment: .leading, spacing: Spacing.sm) {
+                    Text("Para guardar el punto, permite que AyeKitchen use tu ubicación mientras la usas. Puedes guardar la tienda sin ubicación.")
+                        .font(.footnote)
+                        .foregroundStyle(.warningText)
+                    Button("Abrir Ajustes") {
+                        location.openSettings()
+                    }
+                    .buttonStyle(.kitchenSecondary)
+                }
+                .padding(.horizontal, Spacing.xs)
+            } else if location.state == .failed {
+                Text("No pudimos obtener tu ubicación. Intenta de nuevo.")
                     .font(.footnote)
                     .foregroundStyle(.warningText)
-                Button("Abrir Ajustes") {
-                    location.openSettings()
-                }
-                .buttonStyle(.kitchenSecondary)
+                    .padding(.horizontal, Spacing.xs)
             }
-            .padding(.horizontal, Spacing.xs)
-        } else if location.state == .failed {
-            Text("No pudimos obtener tu ubicación. Intenta de nuevo.")
-                .font(.footnote)
-                .foregroundStyle(.warningText)
-                .padding(.horizontal, Spacing.xs)
         }
     }
 

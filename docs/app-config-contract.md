@@ -18,7 +18,7 @@ Sin cabeceras personalizadas ni identificadores. Soporta `If-None-Match` (`ETag`
   "latest_version": "2.2.0",
   "recommended_version": "2.2.0",
   "minimum_version": "2.0.0",
-  "store_url": "https://apps.apple.com/app/id0000000000",
+  "store_url": "https://apps.apple.com/mx/app/ayekitchen-costos-y-pedidos/id6828682144",
   "blocking": {
     "enabled": false,
     "title": { "es": "Actualiza AyeKitchen", "en": "Update AyeKitchen" },

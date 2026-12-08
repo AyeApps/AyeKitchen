@@ -44,6 +44,8 @@ final class BackupService {
     func backupNow(force: Bool = false) async throws {
         let store = LocalStore.shared
         guard store.state == .ready, !isBackingUp else { return }
+        // Apagado por emergencia desde la configuración remota: no sube y el cambio sigue pendiente.
+        guard !RemoteFlags.isDisabled("backup_upload") else { return }
         isBackingUp = true
         defer { isBackingUp = false }
 

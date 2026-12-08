@@ -25,6 +25,8 @@ struct HomeView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: Spacing.section) {
+                    RemoteCardsSection()
+
                     header
 
                     if !model.overdueOrders.isEmpty {

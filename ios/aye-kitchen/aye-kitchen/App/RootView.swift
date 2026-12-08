@@ -1,4 +1,18 @@
 import SwiftUI
+import KitchenDomain
+
+/// Hoja que RootView puede presentar (nunca dos a la vez).
+private enum RootSheet: Identifiable {
+    case message(PlannedMessage)
+    case update(AppVersion)
+
+    var id: String {
+        switch self {
+        case .message(let m): "message-\(m.id)"
+        case .update(let v): "update-\(v.description)"
+        }
+    }
+}
 
 /// Decide entre entrar, la preparación de los datos locales, la app o el aviso de sin conexión.
 struct RootView: View {
@@ -8,41 +22,57 @@ struct RootView: View {
     /// Cuenta que ya terminó "Tu negocio" en esta sesión (para redibujar sin esperar a UserDefaults).
     @State private var setupFinishedFor: String?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.openURL) private var openURL
+    /// Hoja de avisos o de actualización que se ve ahora.
+    @State private var activeSheet: RootSheet?
+    /// Lo que ya se presentó en esta apertura (cada cosa una sola vez).
+    @State private var presentedMessageIds: Set<String> = []
+    @State private var didPresentUpdateNotice = false
 
     private var bootstrap: LocalBootstrap { .shared }
 
     var body: some View {
         Group {
-            switch session.state {
-            case .checking:
-                ProgressView()
-                    .controlSize(.large)
+            // Bloqueo por versión mínima: solo con el interruptor remoto encendido (hoy apagado).
+            if UpdateAvailability.shared.status == .blockRequired {
+                UpdateRequiredView(
+                    title: UpdateAvailability.shared.blockingTitle,
+                    message: UpdateAvailability.shared.blockingBody
+                ) {
+                    openURL(UpdateAvailability.shared.updateURL)
+                }
+            } else {
+                switch session.state {
+                case .checking:
+                    ProgressView()
+                        .controlSize(.large)
+                        .kitchenScreenTransition()
+                case .signedOut:
+                    if welcomeSeen {
+                        LoginView()
+                            .kitchenScreenTransition()
+                    } else {
+                        WelcomeView { welcomeSeen = true }
+                            .kitchenScreenTransition()
+                    }
+                case .signedIn(let me):
+                    if welcomeSeen {
+                        localContent
+                            .id(AppReset.shared.generation)
+                            .task(id: me.id) {
+                                await bootstrap.prepare(accountId: me.id)
+                            }
+                    } else {
+                        // Solo pasa tras "Borrar mis datos": la app arranca de cero con sesión abierta.
+                        WelcomeView { welcomeSeen = true }
+                            .kitchenScreenTransition()
+                    }
+                case .unavailable(let message):
+                    unavailable(title: "No pudimos conectarnos", message: message) {
+                        Task { await session.start() }
+                    }
                     .kitchenScreenTransition()
-            case .signedOut:
-                if welcomeSeen {
-                    LoginView()
-                        .kitchenScreenTransition()
-                } else {
-                    WelcomeView { welcomeSeen = true }
-                        .kitchenScreenTransition()
                 }
-            case .signedIn(let me):
-                if welcomeSeen {
-                    localContent
-                        .id(AppReset.shared.generation)
-                        .task(id: me.id) {
-                            await bootstrap.prepare(accountId: me.id)
-                        }
-                } else {
-                    // Solo pasa tras "Borrar mis datos": la app arranca de cero con sesión abierta.
-                    WelcomeView { welcomeSeen = true }
-                        .kitchenScreenTransition()
-                }
-            case .unavailable(let message):
-                unavailable(title: "No pudimos conectarnos", message: message) {
-                    Task { await session.start() }
-                }
-                .kitchenScreenTransition()
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -50,6 +80,30 @@ struct RootView: View {
         .animation(Motion.animation(Motion.screen, reduceMotion: reduceMotion), value: screenKey)
         .background(.canvasBackground)
         .task { await session.start() }
+        .task { await AppConfigService.shared.start() }
+        .sheet(item: $activeSheet) { sheet in
+            switch sheet {
+            case .message(let message):
+                RemoteMessageSheet(
+                    message: message,
+                    onAction: { RemoteActions.perform(message, openURL: openURL) },
+                    onClose: {
+                        if message.dismissible { MessageStore.shared.markDismissed(message.id) }
+                        activeSheet = nil
+                    })
+            case .update(let version):
+                UpdateNoticeSheet(
+                    version: version.description,
+                    onUpdate: {
+                        openURL(UpdateAvailability.shared.updateURL)
+                        activeSheet = nil
+                    },
+                    onLater: { activeSheet = nil })
+            }
+        }
+        .onChange(of: screenKey) { evaluateSheet() }
+        .onChange(of: AppConfigService.shared.revision) { evaluateSheet() }
+        .onChange(of: activeSheet == nil) { evaluateSheet() }
         .onChange(of: session.state) { _, newState in
             if case .signedOut = newState {
                 LocalStore.shared.close()
@@ -108,6 +162,34 @@ struct RootView: View {
             }
             .kitchenScreenTransition()
         }
+    }
+
+    /// Decide si toca presentar una hoja. Solo con la app a la vista y sin otra hoja abierta.
+    /// Prioridad: aviso crítico, luego actualización, luego avisos. Cada una una vez por apertura.
+    private func evaluateSheet() {
+        guard activeSheet == nil, screenKey == "app",
+              UpdateAvailability.shared.status != .blockRequired else { return }
+
+        let planned = MessageStore.shared.sessionSheet
+        if let message = planned, message.type == .critical, !presentedMessageIds.contains(message.id) {
+            present(message)
+            return
+        }
+        if !didPresentUpdateNotice, let version = UpdateAvailability.shared.versionToAnnounce() {
+            didPresentUpdateNotice = true
+            UpdateAvailability.shared.markAnnounced(version)
+            activeSheet = .update(version)
+            return
+        }
+        if let message = planned, !presentedMessageIds.contains(message.id) {
+            present(message)
+        }
+    }
+
+    private func present(_ message: PlannedMessage) {
+        presentedMessageIds.insert(message.id)
+        MessageStore.shared.markShown(message.id)
+        activeSheet = .message(message)
     }
 
     /// Qué pantalla completa se ve. Solo cambia cuando cambia la pantalla (no con cada dato de la cuenta),
