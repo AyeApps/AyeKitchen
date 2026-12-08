@@ -1,5 +1,6 @@
 import SwiftUI
 import KitchenDomain
+import TipKit
 
 // MARK: - Selector de unidad compartido para hojas de inventario
 
@@ -66,15 +67,24 @@ struct StockMovementSheet: View {
 
     @State private var model: StockMovementModel
     @State private var showingNewBrandSheet = false
+    /// Consejos de Compré: uno visible a la vez (primero el modo, luego la tienda).
+    @State private var purchaseTips = TipGroup(.ordered) {
+        PurchaseModeTip()
+        PurchaseStoreTip()
+    }
+    /// Consejos de Contar: guiado, luego paquetes, luego diferencia (uno a la vez).
+    @State private var countTips: TipGroup
     private let store: LocalStore
 
     init(ingredientId: String, mode: StockMovementModel.Mode, store: LocalStore = .shared) {
         self.store = store
-        self._model = State(initialValue: StockMovementModel(
+        let initialModel = StockMovementModel(
             ingredientId: ingredientId,
             mode: mode,
             store: store
-        ))
+        )
+        self._model = State(initialValue: initialModel)
+        self._countTips = State(initialValue: Self.makeCountTips(for: initialModel))
     }
 
     #if DEBUG
@@ -82,8 +92,25 @@ struct StockMovementSheet: View {
     init(model: StockMovementModel, store: LocalStore) {
         self.store = store
         self._model = State(initialValue: model)
+        self._countTips = State(initialValue: Self.makeCountTips(for: model))
     }
     #endif
+
+    /// El consejo de paquetes solo entra al grupo cuando el conteo tiene una fila de marca.
+    private static func makeCountTips(for model: StockMovementModel) -> TipGroup {
+        let hasBrandRow = model.countRows.contains { $0.presentationId != nil }
+        return TipGroup(.ordered) {
+            CountGuidedTip()
+            if hasBrandRow {
+                CountPackagesTip()
+            }
+            CountDifferenceTip()
+        }
+    }
+
+    private var firstBrandRowId: UUID? {
+        model.countRows.first(where: { $0.presentationId != nil })?.id
+    }
 
     var body: some View {
         NavigationStack {
@@ -115,7 +142,13 @@ struct StockMovementSheet: View {
                     Spacer(minLength: Spacing.lg)
 
                     Button("Guardar") {
+                        let mode = model.mode
                         if model.save() {
+                            switch mode {
+                            case .purchase: KitchenTips.markPurchaseSaved()
+                            case .count: KitchenTips.markCountSaved()
+                            case .adjust: KitchenTips.markAdjustSaved()
+                            }
                             Haptics.success()
                             dismiss()
                         } else {
@@ -135,6 +168,9 @@ struct StockMovementSheet: View {
                 .onChange(of: model.purchaseByPackages) { model.applyBrandSupplier() }
             }
             .keyboardDismissable()
+            .onAppear {
+                PurchaseStoreTip.purchaseHasStores = store.data.suppliers.contains { $0.isActive }
+            }
             .background(.canvasBackground)
             .navigationTitle(model.mode.title)
             .navigationBarTitleDisplayMode(.inline)
@@ -223,6 +259,11 @@ struct StockMovementSheet: View {
 
     @ViewBuilder
     private var purchaseFields: some View {
+        if let tip = purchaseTips.currentTip as? PurchaseModeTip {
+            TipView(tip)
+                .tipBackground(.surfaceCard)
+        }
+
         if !model.presentations.isEmpty {
             Picker("Cómo compraste", selection: $model.purchaseByPackages) {
                 Text("Por paquetes").tag(true)
@@ -271,6 +312,11 @@ struct StockMovementSheet: View {
             brandMenu(selection: $model.bulkPresentationId, includeNone: true)
         }
 
+        if let tip = purchaseTips.currentTip as? PurchaseStoreTip {
+            TipView(tip)
+                .tipBackground(.surfaceCard)
+        }
+
         StorePickerField(
             selection: Binding(
                 get: { model.supplier },
@@ -300,6 +346,9 @@ struct StockMovementSheet: View {
 
     @ViewBuilder
     private var adjustFields: some View {
+        TipView(AdjustTip())
+            .tipBackground(.surfaceCard)
+
         VStack(alignment: .leading, spacing: Spacing.sm) {
             Text("Motivo")
                 .font(.subheadline.weight(.bold))
@@ -419,6 +468,11 @@ struct StockMovementSheet: View {
 
     @ViewBuilder
     private var countFields: some View {
+        if let tip = countTips.currentTip as? CountGuidedTip {
+            TipView(tip)
+                .tipBackground(.surfaceCard)
+        }
+
         VStack(alignment: .leading, spacing: Spacing.md) {
             Text("¿Cuánto hay de cada uno?")
                 .font(.subheadline.weight(.bold))
@@ -427,11 +481,15 @@ struct StockMovementSheet: View {
             inProcessNotice
 
             ForEach($model.countRows) { $row in
+                if row.id == firstBrandRowId, let tip = countTips.currentTip as? CountPackagesTip {
+                    TipView(tip)
+                        .tipBackground(.surfaceCard)
+                }
                 countRowView($row)
             }
 
             if model.countHasApproximateRow {
-                Text("Si lo esperado dice aprox., al guardar lo que escribas (o lo esperado, si lo dejas vacío) queda como la cuenta real de esa fuente.")
+                Text("Lo que escribas se guarda como la cuenta real de esa marca.")
                     .font(.footnote)
                     .foregroundStyle(.inkMuted)
                     .fixedSize(horizontal: false, vertical: true)
@@ -545,6 +603,11 @@ struct StockMovementSheet: View {
                 .font(.headline.weight(.bold))
                 .monospacedDigit()
                 .foregroundStyle(.inkPrimary)
+
+            if let tip = countTips.currentTip as? CountDifferenceTip {
+                TipView(tip)
+                    .tipBackground(.surfaceCard)
+            }
 
             Text("Opcional. Explica de dónde sale; lo que no expliques queda como diferencia sin explicar.")
                 .font(.footnote)
