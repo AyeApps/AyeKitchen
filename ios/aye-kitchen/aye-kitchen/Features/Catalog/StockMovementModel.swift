@@ -93,6 +93,24 @@ struct InventoryUnitOptions: Sendable {
     }
 }
 
+// MARK: - Línea de conteo (modo "Contar lo que tengo")
+
+struct CountLine: Identifiable, Equatable, Sendable {
+    enum Kind: Equatable, Sendable {
+        case loose
+        case packages
+    }
+
+    let id = UUID()
+    var kind: Kind
+    // Suelta
+    var quantityText: String = ""
+    var unitId: String = ""
+    // Paquetes
+    var presentationId: String = ""
+    var packagesText: String = "1"
+}
+
 // MARK: - Modelo de registro de movimiento de inventario
 
 @Observable final class StockMovementModel {
@@ -128,6 +146,8 @@ struct InventoryUnitOptions: Sendable {
     var quantityText: String = ""
     var selectedUnitId: String = ""
     var noteText: String = ""
+    /// Líneas del conteo (solo modo conteo): siempre hay al menos una.
+    var countLines: [CountLine] = []
     var occurredAt: Date = Date()
     var errorMessage: String?
     /// Verdadero en cuanto se guardó: un doble toque en "Guardar" no registra el movimiento dos veces.
@@ -146,6 +166,81 @@ struct InventoryUnitOptions: Sendable {
         if mode == .purchase {
             self.selectedPresentationId = presentations.first?.id
         }
+
+        if mode == .count {
+            self.countLines = [CountLine(kind: .loose, unitId: selectedUnitId)]
+        }
+    }
+
+    // MARK: Líneas de conteo
+
+    func addLooseLine() {
+        countLines.append(CountLine(kind: .loose, unitId: unitOptions.defaultUnitId))
+    }
+
+    func addPackagesLine() {
+        guard let first = presentations.first else { return }
+        countLines.append(CountLine(kind: .packages, presentationId: first.id))
+    }
+
+    func removeCountLine(id: UUID) {
+        guard countLines.count > 1 else { return }
+        countLines.removeAll { $0.id == id }
+    }
+
+    func presentation(withId id: String) -> CatalogPresentation? {
+        presentations.first(where: { $0.id == id })
+    }
+
+    /// Texto de paquetes normalizado (coma o punto) como decimal; nulo si no es número.
+    static func packagesValue(_ text: String) -> Decimal? {
+        let normalized = text.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: ",", with: ".")
+        return Qty.decimal(normalized)
+    }
+
+    /// Suma o resta medio paquete; nunca baja de 0.5 ni sube de 10,000.
+    func stepPackages(lineId: UUID, by delta: Decimal) {
+        guard let idx = countLines.firstIndex(where: { $0.id == lineId }) else { return }
+        let current = Self.packagesValue(countLines[idx].packagesText) ?? 0.5
+        let next = min(max(current + delta, 0.5), 10_000)
+        countLines[idx].packagesText = Qty.text(next)
+    }
+
+    /// Líneas sueltas con texto, listas para las reglas. Nulo si alguna con texto es inválida.
+    private func countRuleLines() -> (loose: [CountLooseLine], packages: [CountPackageLine])? {
+        var loose: [CountLooseLine] = []
+        var packages: [CountPackageLine] = []
+        for line in countLines {
+            switch line.kind {
+            case .loose:
+                let trimmed = line.quantityText.trimmingCharacters(in: .whitespaces)
+                if trimmed.isEmpty { continue }
+                guard let parsed = InventoryFormat.parseAllowingZero(trimmed) else { return nil }
+                loose.append(CountLooseLine(quantity: parsed, unitId: line.unitId.isEmpty ? nil : line.unitId))
+            case .packages:
+                guard let value = Self.packagesValue(line.packagesText), value > 0, value <= 10_000,
+                      !line.presentationId.isEmpty else { return nil }
+                packages.append(CountPackageLine(presentationId: line.presentationId, packages: Qty.text(value)))
+            }
+        }
+        guard !loose.isEmpty || !packages.isEmpty else { return nil }
+        return (loose, packages)
+    }
+
+    /// Total del conteo en unidad base, o nulo si no hay líneas válidas.
+    var countTotalInBase: Decimal? {
+        guard mode == .count, let lines = countRuleLines() else { return nil }
+        return try? store.data.countTotalInBase(
+            ingredientId: ingredientId,
+            looseLines: lines.loose,
+            packageLines: lines.packages
+        )
+    }
+
+    /// "Total: 2,500 g", o "Total: —" si todavía no hay nada válido.
+    var countTotalText: String {
+        guard let ingredient, let total = countTotalInBase else { return "Total: —" }
+        return "Total: \(Quantity.format(Qty.text(total))) \(ingredient.baseUnit.rawValue)"
     }
 
     var ingredient: Ingredient? {
@@ -226,7 +321,7 @@ struct InventoryUnitOptions: Sendable {
         case .out:
             return Quantity.parse(quantityText) != nil
         case .count:
-            return InventoryFormat.parseAllowingZero(quantityText) != nil
+            return countTotalInBase != nil
         }
     }
 
@@ -276,11 +371,17 @@ struct InventoryUnitOptions: Sendable {
                         )
                     }
                 case .count:
-                    if let parsedCounted = InventoryFormat.parseAllowingZero(quantityText) {
+                    if let lines = countRuleLines() {
+                        let total = try data.countTotalInBase(
+                            ingredientId: ingredientId,
+                            looseLines: lines.loose,
+                            packageLines: lines.packages
+                        )
+                        // El total ya está en unidad base: sin unidad, recordCount lo toma como base.
                         try data.recordCount(
                             ingredientId: ingredientId,
-                            counted: parsedCounted,
-                            unitId: unitId,
+                            counted: Qty.text(total),
+                            unitId: nil,
                             occurredAt: occurredAt,
                             note: note,
                             ctx: ctx

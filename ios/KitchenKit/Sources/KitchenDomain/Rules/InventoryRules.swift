@@ -237,6 +237,44 @@ extension KitchenData {
         return movement
     }
 
+    /// Suma las líneas de un conteo (cantidades sueltas con su unidad y paquetes por marca, con medios)
+    /// y devuelve el total en la unidad base del ingrediente. No guarda nada: el total se pasa a `recordCount`.
+    public func countTotalInBase(
+        ingredientId: String,
+        looseLines: [CountLooseLine],
+        packageLines: [CountPackageLine]
+    ) throws -> Decimal {
+        guard let ingredient = ingredients.active(ingredientId) else {
+            throw DomainError.notFound(detail: "Ingrediente no encontrado")
+        }
+        guard !looseLines.isEmpty || !packageLines.isEmpty else {
+            throw DomainError.invalidValue(detail: "Escribe una cantidad válida")
+        }
+
+        var total: Decimal = 0
+
+        for line in looseLines {
+            let inBase = try parseAndConvertToBase(quantity: line.quantity, unitId: line.unitId, ingredient: ingredient)
+            guard inBase >= 0 else {
+                throw DomainError.invalidValue(detail: "Lo contado no puede ser negativo")
+            }
+            total += inBase
+        }
+
+        for line in packageLines {
+            guard let pres = presentations.active(line.presentationId), pres.ingredientId == ingredientId else {
+                throw DomainError.invalidReference(detail: "Esa marca no es de este ingrediente")
+            }
+            guard let pkgs = Qty.decimal(line.packages), pkgs > 0, pkgs <= 10_000 else {
+                throw DomainError.invalidValue(detail: "Los paquetes deben ser entre 0.5 y 10,000")
+            }
+            let pkgQty = Qty.decimal(pres.packageQuantity) ?? 0
+            total += pkgs * pkgQty
+        }
+
+        return total
+    }
+
     /// Borra un movimiento de inventario (soft delete).
     public mutating func deleteStockMovement(
         id: String,
@@ -314,5 +352,27 @@ extension KitchenData {
 
         self = copy
         return count
+    }
+}
+
+/// Línea suelta de un conteo: cantidad en texto y su unidad (nulo = unidad base).
+public struct CountLooseLine: Sendable, Hashable {
+    public var quantity: String
+    public var unitId: String?
+
+    public init(quantity: String, unitId: String?) {
+        self.quantity = quantity
+        self.unitId = unitId
+    }
+}
+
+/// Línea de paquetes de un conteo: marca y número de paquetes en texto decimal (admite medios).
+public struct CountPackageLine: Sendable, Hashable {
+    public var presentationId: String
+    public var packages: String
+
+    public init(presentationId: String, packages: String) {
+        self.presentationId = presentationId
+        self.packages = packages
     }
 }

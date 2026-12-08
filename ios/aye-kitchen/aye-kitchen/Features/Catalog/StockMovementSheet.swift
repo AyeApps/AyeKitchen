@@ -259,16 +259,38 @@ struct StockMovementSheet: View {
     @ViewBuilder
     private var countFields: some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
-            KitchenTextField(
-                label: "¿Cuánto tienes ahora?",
-                text: $model.quantityText,
-                keyboard: .decimalPad
-            )
+            Text("¿Cuánto tienes ahora?")
+                .font(.subheadline.weight(.bold))
+                .foregroundStyle(.inkPrimary)
 
-            InventoryUnitPicker(
-                options: model.unitOptions,
-                selectedUnitId: $model.selectedUnitId
-            )
+            ForEach($model.countLines) { $line in
+                countLineRow($line)
+            }
+
+            HStack(spacing: Spacing.md) {
+                Button("Agregar cantidad suelta") {
+                    model.addLooseLine()
+                }
+                .font(.subheadline.weight(.semibold))
+
+                if !model.presentations.isEmpty {
+                    Button("Agregar paquetes") {
+                        model.addPackagesLine()
+                    }
+                    .font(.subheadline.weight(.semibold))
+                }
+            }
+            .tint(Color.accentColor)
+
+            Text(model.countTotalText)
+                .font(.headline.weight(.bold))
+                .monospacedDigit()
+                .foregroundStyle(.accentInk)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 18)
+                .padding(.vertical, Spacing.md)
+                .background(.accentSoft, in: .rect(cornerRadius: Radius.card))
+                .accessibilityLabel(model.countTotalText)
 
             Text("La app cree que tienes \(model.expectedOnHandText). Guardamos la diferencia.")
                 .font(.subheadline)
@@ -276,11 +298,109 @@ struct StockMovementSheet: View {
                 .foregroundStyle(.inkMuted)
                 .padding(.horizontal, Spacing.xs)
         }
+        .animation(Motion.animation(Motion.content, reduceMotion: reduceMotion), value: model.countLines.count)
 
         KitchenTextField(
             label: "Nota",
             text: $model.noteText
         )
+    }
+
+    @ViewBuilder
+    private func countLineRow(_ line: Binding<CountLine>) -> some View {
+        let canRemove = model.countLines.count > 1
+        VStack(alignment: .leading, spacing: Spacing.sm) {
+            switch line.wrappedValue.kind {
+            case .loose:
+                KitchenTextField(
+                    label: "Cantidad suelta",
+                    text: line.quantityText,
+                    keyboard: .decimalPad
+                )
+                InventoryUnitPicker(
+                    options: model.unitOptions,
+                    selectedUnitId: line.unitId
+                )
+            case .packages:
+                countPackagesRow(line)
+            }
+
+            if canRemove {
+                Button(role: .destructive) {
+                    model.removeCountLine(id: line.wrappedValue.id)
+                } label: {
+                    Text("Quitar")
+                        .font(.footnote.weight(.semibold))
+                }
+                .accessibilityLabel("Quitar esta línea")
+            }
+        }
+        .padding(Spacing.md)
+        .overlay {
+            RoundedRectangle(cornerRadius: Radius.card)
+                .strokeBorder(.borderInput, lineWidth: 1)
+        }
+    }
+
+    @ViewBuilder
+    private func countPackagesRow(_ line: Binding<CountLine>) -> some View {
+        let current = line.wrappedValue
+        let selected = model.presentation(withId: current.presentationId)
+        let brandName = selected?.brand ?? "marca"
+        let sizeText = selected.map { packageText(for: $0) } ?? ""
+
+        Picker("Marca", selection: line.presentationId) {
+            ForEach(model.presentations) { presentation in
+                Text(model.presentationOptionLabel(presentation)).tag(presentation.id)
+            }
+        }
+        .pickerStyle(.menu)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 18)
+        .frame(minHeight: 56)
+        .background(.surfaceInput, in: .rect(cornerRadius: Radius.card))
+        .overlay {
+            RoundedRectangle(cornerRadius: Radius.card)
+                .strokeBorder(.borderInput, lineWidth: 1.5)
+        }
+
+        let controls = HStack(spacing: Spacing.md) {
+            Button {
+                model.stepPackages(lineId: current.id, by: -0.5)
+            } label: {
+                Image(systemName: "minus.circle.fill")
+                    .font(.title2)
+            }
+            .accessibilityLabel("Medio paquete menos")
+
+            TextField("Paquetes", text: line.packagesText)
+                .keyboardType(.decimalPad)
+                .multilineTextAlignment(.center)
+                .font(.body.weight(.semibold))
+                .monospacedDigit()
+                .frame(minWidth: 64, minHeight: 44)
+                .background(.surfaceInput, in: .rect(cornerRadius: Radius.card))
+                .accessibilityLabel("Paquetes de \(brandName) \(sizeText), \(current.packagesText)")
+
+            Button {
+                model.stepPackages(lineId: current.id, by: 0.5)
+            } label: {
+                Image(systemName: "plus.circle.fill")
+                    .font(.title2)
+            }
+            .accessibilityLabel("Medio paquete más")
+
+            Text(current.packagesText == "1" ? "paquete" : "paquetes")
+                .font(.subheadline)
+                .foregroundStyle(.inkMuted)
+        }
+        .tint(Color.accentColor)
+
+        if dynamicTypeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: Spacing.sm) { controls }
+        } else {
+            controls
+        }
     }
 
     // MARK: - Fecha

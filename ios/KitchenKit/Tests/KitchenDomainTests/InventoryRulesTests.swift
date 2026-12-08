@@ -179,4 +179,101 @@ struct InventoryRulesTests {
         #expect(decoded.stockMovements[0].kind.rawValue == "future_kind")
         #expect(decoded.stockMovements[0].quantity == "123.45")
     }
+
+    @Test("Conteo con varias líneas: sueltos y paquetes por marca")
+    func countWithMultipleLines() throws {
+        let gen = FixedIdGenerator(prefix: "cnt")
+        let ctx = MutationContext(now: now, newId: { gen.next() })
+        var data = KitchenData.empty(deviceId: "dev-test")
+
+        let azucar = try data.createIngredient(name: "Azúcar", baseUnit: .g, ctx: ctx)
+        let zulka = try data.createPresentation(ingredientId: azucar.id, brand: "Zulka", packageQuantity: "1000", ctx: ctx)
+        let harina = try data.createIngredient(name: "Harina", baseUnit: .g, ctx: ctx)
+        let ajena = try data.createPresentation(ingredientId: harina.id, brand: "Selecta", packageQuantity: "1000", ctx: ctx)
+        let inactiva = try data.createPresentation(ingredientId: azucar.id, brand: "Vieja", packageQuantity: "500", ctx: ctx)
+        try data.deletePresentation(id: inactiva.id, ctx: ctx)
+
+        // 500 g sueltos + 2 paquetes de 1 kg = 2500
+        let total = try data.countTotalInBase(
+            ingredientId: azucar.id,
+            looseLines: [CountLooseLine(quantity: "500", unitId: "sys.g")],
+            packageLines: [CountPackageLine(presentationId: zulka.id, packages: "2")]
+        )
+        #expect(total == 2500)
+
+        // Medio paquete = 500
+        let medio = try data.countTotalInBase(
+            ingredientId: azucar.id, looseLines: [],
+            packageLines: [CountPackageLine(presentationId: zulka.id, packages: "0.5")]
+        )
+        #expect(medio == 500)
+
+        // Se guarda como un solo conteo con el total
+        let mov = try data.recordCount(ingredientId: azucar.id, counted: Qty.text(total), ctx: ctx)
+        #expect(mov.countedQuantity == "2500")
+        #expect(data.stockOnHand(ingredientId: azucar.id) == 2500)
+        #expect(data.stockMovements.filter { $0.kind == .count }.count == 1)
+
+        // Cero total válido con una línea en cero
+        let cero = try data.countTotalInBase(
+            ingredientId: azucar.id,
+            looseLines: [CountLooseLine(quantity: "0", unitId: nil)],
+            packageLines: []
+        )
+        #expect(cero == 0)
+
+        // Sin líneas, rechazado
+        #expect(throws: DomainError.self) {
+            try data.countTotalInBase(ingredientId: azucar.id, looseLines: [], packageLines: [])
+        }
+
+        // Marca de otro ingrediente e inactiva
+        #expect(throws: DomainError.invalidReference(detail: "Esa marca no es de este ingrediente")) {
+            try data.countTotalInBase(
+                ingredientId: azucar.id, looseLines: [],
+                packageLines: [CountPackageLine(presentationId: ajena.id, packages: "1")]
+            )
+        }
+        #expect(throws: DomainError.invalidReference(detail: "Esa marca no es de este ingrediente")) {
+            try data.countTotalInBase(
+                ingredientId: azucar.id, looseLines: [],
+                packageLines: [CountPackageLine(presentationId: inactiva.id, packages: "1")]
+            )
+        }
+
+        // Paquetes en cero o negativos
+        for bad in ["0", "-1", "10001", "abc"] {
+            #expect(throws: DomainError.self) {
+                try data.countTotalInBase(
+                    ingredientId: azucar.id, looseLines: [],
+                    packageLines: [CountPackageLine(presentationId: zulka.id, packages: bad)]
+                )
+            }
+        }
+
+        // Suelto negativo
+        #expect(throws: DomainError.self) {
+            try data.countTotalInBase(
+                ingredientId: azucar.id,
+                looseLines: [CountLooseLine(quantity: "-5", unitId: nil)], packageLines: []
+            )
+        }
+    }
+
+    @Test("Conteo con unidades mezcladas en ml")
+    func countMixedUnitsMl() throws {
+        let gen = FixedIdGenerator(prefix: "mix")
+        let ctx = MutationContext(now: now, newId: { gen.next() })
+        var data = KitchenData.empty(deviceId: "dev-test")
+
+        let leche = try data.createIngredient(name: "Leche", baseUnit: .ml, ctx: ctx)
+        let litro = try data.createPresentation(ingredientId: leche.id, brand: "Lala", packageQuantity: "1000", ctx: ctx)
+
+        let total = try data.countTotalInBase(
+            ingredientId: leche.id,
+            looseLines: [CountLooseLine(quantity: "300", unitId: "sys.ml")],
+            packageLines: [CountPackageLine(presentationId: litro.id, packages: "3")]
+        )
+        #expect(total == 3300)
+    }
 }
