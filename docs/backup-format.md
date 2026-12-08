@@ -57,6 +57,10 @@ El archivo local de la app y el respaldo son **el mismo documento JSON**. El có
   # supplier_id y el tipo adjustment (K11, opcionales, 2026-12-08; no sube schema_version): supplier_id = la
   # tienda o puesto donde se compró (solo compras); adjustment = ajuste que suma o resta (quantity con signo).
   # Una compra puede llevar presentation_id sin packages (a granel con marca).
+  # sources (K12, opcional, 2026-12-08; no sube schema_version): solo en conteos, lista de
+  # {reason, presentation_id, quantity, note} que explica parte de la diferencia. reason: given_extra, leftover,
+  # waste, used, other; presentation_id nulo = a granel; quantity positiva en la base_unit. No cambia quantity
+  # (la diferencia total sigue siendo lo que cuenta para lo que tienes).
 }
 ```
 

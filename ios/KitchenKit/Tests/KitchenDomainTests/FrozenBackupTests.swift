@@ -95,6 +95,23 @@ struct FrozenBackupTests {
         #expect(data.stockMovements.first { $0.id == "mov-11" }?.quantity == "-80")
     }
 
+    @Test("El respaldo del 2026-12-08b conserva los orígenes de los conteos")
+    func knownValues20261208b() throws {
+        let url = try #require(try Self.fixtureURLs().first { $0.lastPathComponent == "backup_v1_2026-12-08b.json" })
+        let data = try KitchenCoding.decode(Data(contentsOf: url))
+        #expect(data.schemaVersion == 1)
+        let positivo = try #require(data.stockMovements.first { $0.id == "mov-12" })
+        #expect(positivo.kind == .count)
+        #expect(positivo.quantity == "20")
+        let fuentes = try #require(positivo.sources)
+        #expect(fuentes.count == 2)
+        #expect(fuentes[0].reason == .givenExtra && fuentes[0].presentationId == nil && fuentes[0].quantity == "10")
+        #expect(fuentes[1].reason == .leftover && fuentes[1].presentationId == "pres-harina" && fuentes[1].note == "Sobró una bolsa")
+        let negativo = try #require(data.stockMovements.first { $0.id == "mov-13" })
+        #expect(negativo.sources?.count == 1 && negativo.sources?.first?.reason == .waste)
+        #expect(data.stockMovements.first { $0.id == "mov-11" }?.sources == nil)
+    }
+
     /// Todo lo que hay en `before` debe estar igual en `after` (un `null` en `before` equivale a no estar).
     /// `after` puede traer llaves de más (campos nuevos con valor por defecto).
     private static func compare(_ before: Any, _ after: Any?, path: String, problems: inout [String]) {

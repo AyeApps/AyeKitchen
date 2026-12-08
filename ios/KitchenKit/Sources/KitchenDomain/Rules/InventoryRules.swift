@@ -273,6 +273,7 @@ extension KitchenData {
         unitId: String? = nil,
         occurredAt: Date? = nil,
         note: String? = nil,
+        sources: [CountSourceInput]? = nil,
         ctx: MutationContext = MutationContext()
     ) throws -> StockMovement {
         var copy = self
@@ -290,6 +291,45 @@ extension KitchenData {
         let currentOnHand = copy.stockOnHand(ingredientId: ingredientId)
         let diff = countedInBase - currentOnHand
 
+        var savedSources: [StockSource]?
+        if let sources, !sources.isEmpty {
+            guard diff != 0 else {
+                throw DomainError.invalidValue(detail: "No hay diferencia que explicar")
+            }
+            var list: [StockSource] = []
+            var sum: Decimal = 0
+            for input in sources {
+                let reason = input.reason
+                if diff > 0, reason == .waste || reason == .used {
+                    throw DomainError.invalidValue(detail: "Ese motivo solo aplica cuando falta producto")
+                }
+                if diff < 0, reason == .givenExtra || reason == .leftover {
+                    throw DomainError.invalidValue(detail: "Ese motivo solo aplica cuando sobra producto")
+                }
+                if let presId = input.presentationId {
+                    guard let pres = copy.presentations.active(presId), pres.ingredientId == ingredientId else {
+                        throw DomainError.invalidReference(detail: "Esa marca no es de este ingrediente")
+                    }
+                }
+                let inBase = try copy.parseAndConvertToBase(quantity: input.quantity, unitId: input.unitId, ingredient: ingredient)
+                guard inBase > 0 else {
+                    throw DomainError.invalidValue(detail: "La cantidad debe ser mayor que cero")
+                }
+                sum += inBase
+                list.append(StockSource(
+                    reason: reason,
+                    presentationId: input.presentationId,
+                    quantity: Qty.text(inBase),
+                    note: try Self.validateInventoryNote(input.note)
+                ))
+            }
+            let magnitude = diff < 0 ? -diff : diff
+            guard sum <= magnitude else {
+                throw DomainError.invalidValue(detail: "Lo explicado no puede pasar de la diferencia")
+            }
+            savedSources = list
+        }
+
         let movement = StockMovement(
             id: ctx.newId(),
             ingredientId: ingredientId,
@@ -299,7 +339,8 @@ extension KitchenData {
             note: cleanNote,
             occurredAt: occurredAt ?? ctx.now,
             createdAt: ctx.now,
-            updatedAt: ctx.now
+            updatedAt: ctx.now,
+            sources: savedSources
         )
 
         copy.stockMovements.append(movement)
@@ -422,6 +463,24 @@ extension KitchenData {
 
         self = copy
         return count
+    }
+}
+
+/// K12: un origen de la diferencia de un conteo, tal como lo escribe la persona (cantidad en texto y su unidad).
+public struct CountSourceInput: Sendable, Hashable {
+    public var reason: StockSourceReason
+    public var presentationId: String?
+    public var quantity: String
+    public var unitId: String?
+    public var note: String?
+
+    public init(reason: StockSourceReason, presentationId: String? = nil, quantity: String,
+                unitId: String? = nil, note: String? = nil) {
+        self.reason = reason
+        self.presentationId = presentationId
+        self.quantity = quantity
+        self.unitId = unitId
+        self.note = note
     }
 }
 

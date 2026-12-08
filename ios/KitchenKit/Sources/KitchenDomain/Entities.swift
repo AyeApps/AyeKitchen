@@ -505,6 +505,38 @@ public struct StockMovementKind: RawRepresentable, Codable, Sendable, Hashable {
     public static let adjustment = StockMovementKind(rawValue: "adjustment")
 }
 
+/// K12: motivo por el que un conteo difiere de lo esperado (abierto: acepta valores desconocidos).
+public struct StockSourceReason: RawRepresentable, Codable, Sendable, Hashable {
+    public let rawValue: String
+
+    public init(rawValue: String) {
+        self.rawValue = rawValue
+    }
+
+    public static let givenExtra = StockSourceReason(rawValue: "given_extra")
+    public static let leftover = StockSourceReason(rawValue: "leftover")
+    public static let waste = StockSourceReason(rawValue: "waste")
+    public static let used = StockSourceReason(rawValue: "used")
+    public static let other = StockSourceReason(rawValue: "other")
+}
+
+/// K12: una parte de la diferencia de un conteo y de dónde sale.
+public struct StockSource: Codable, Sendable, Hashable {
+    public var reason: StockSourceReason
+    /// Nulo = a granel o sin marca.
+    public var presentationId: String?
+    /// Magnitud positiva en la `baseUnit` del ingrediente.
+    public var quantity: String
+    public var note: String?
+
+    public init(reason: StockSourceReason, presentationId: String? = nil, quantity: String, note: String? = nil) {
+        self.reason = reason
+        self.presentationId = presentationId
+        self.quantity = quantity
+        self.note = note
+    }
+}
+
 /// Movimiento de inventario de un ingrediente. Lo que tienes = suma de `quantity` de los activos.
 public struct StockMovement: Codable, Sendable, Hashable, Identifiable {
     public var id: String
@@ -531,12 +563,14 @@ public struct StockMovement: Codable, Sendable, Hashable, Identifiable {
     public var deletedAt: Date?
     /// K11, opcional: la tienda o puesto donde se compró (solo compras).
     public var supplierId: String?
+    /// K12, opcional: en conteos, de dónde sale la diferencia (no cambia lo que se cree que tienes).
+    public var sources: [StockSource]?
 
     public init(id: String, ingredientId: String, kind: StockMovementKind, quantity: String,
                 countedQuantity: String? = nil, presentationId: String? = nil, packages: Int? = nil,
                 totalCents: Int? = nil, orderId: String? = nil, expenseId: String? = nil,
                 note: String? = nil, occurredAt: Date, createdAt: Date, updatedAt: Date, deletedAt: Date? = nil,
-                supplierId: String? = nil) {
+                supplierId: String? = nil, sources: [StockSource]? = nil) {
         self.id = id
         self.ingredientId = ingredientId
         self.kind = kind
@@ -553,5 +587,6 @@ public struct StockMovement: Codable, Sendable, Hashable, Identifiable {
         self.updatedAt = updatedAt
         self.deletedAt = deletedAt
         self.supplierId = supplierId
+        self.sources = sources
     }
 }

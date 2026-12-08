@@ -365,4 +365,117 @@ struct InventoryK11Tests {
         }
         #expect(data.stockOnHand(ingredientId: harina.id) == 1000)
     }
+
+    // MARK: K12 conteo con origen de la diferencia
+
+    private func k12Setup() throws -> (KitchenData, MutationContext, String, String) {
+        let gen = FixedIdGenerator(prefix: "k12")
+        let ctx = MutationContext(now: now, newId: { gen.next() })
+        var data = KitchenData.empty(deviceId: "dev-test")
+        let harina = try data.createIngredient(name: "Harina", baseUnit: .g, ctx: ctx)
+        let marca = try data.createPresentation(ingredientId: harina.id, brand: "Selecta", packageQuantity: "1000", ctx: ctx)
+        try data.recordPurchase(ingredientId: harina.id, quantity: "1000", ctx: ctx)
+        return (data, ctx, harina.id, marca.id)
+    }
+
+    @Test("Conteo con orígenes que suman la diferencia")
+    func countSourcesSumDifference() throws {
+        var (data, ctx, ing, marca) = try k12Setup()
+        let m = try data.recordCount(ingredientId: ing, counted: "1020", sources: [
+            CountSourceInput(reason: .givenExtra, quantity: "10"),
+            CountSourceInput(reason: .leftover, presentationId: marca, quantity: "0.01", unitId: "sys.kg")
+        ], ctx: ctx)
+        #expect(m.quantity == "20")
+        #expect(m.countedQuantity == "1020")
+        #expect(m.sources?.count == 2)
+        #expect(m.sources?[0].quantity == "10")
+        #expect(m.sources?[0].presentationId == nil)
+        #expect(m.sources?[1].quantity == "10")
+        #expect(m.sources?[1].presentationId == marca)
+    }
+
+    @Test("Conteo con suma menor es válido; lista vacía equivale a nulo")
+    func countSourcesLessAndEmpty() throws {
+        var (data, ctx, ing, _) = try k12Setup()
+        let m = try data.recordCount(ingredientId: ing, counted: "900", sources: [
+            CountSourceInput(reason: .waste, quantity: "40")
+        ], ctx: ctx)
+        #expect(m.quantity == "-100")
+        #expect(m.sources?.count == 1)
+        let vacio = try data.recordCount(ingredientId: ing, counted: "950", sources: [], ctx: ctx)
+        #expect(vacio.sources == nil)
+    }
+
+    @Test("Conteo con orígenes inválidos se rechaza y no guarda nada")
+    func countSourcesRejected() throws {
+        var (data, ctx, ing, marca) = try k12Setup()
+        let otro = try data.createIngredient(name: "Azúcar", baseUnit: .g, ctx: ctx)
+        let marcaOtro = try data.createPresentation(ingredientId: otro.id, brand: "Zulka", packageQuantity: "1000", ctx: ctx)
+        let before = data.stockMovements.count
+
+        // suma mayor
+        #expect(throws: DomainError.self) {
+            try data.recordCount(ingredientId: ing, counted: "1020", sources: [
+                CountSourceInput(reason: .givenExtra, quantity: "21")
+            ], ctx: ctx)
+        }
+        // motivo incoherente con el signo
+        #expect(throws: DomainError.self) {
+            try data.recordCount(ingredientId: ing, counted: "1020", sources: [
+                CountSourceInput(reason: .waste, quantity: "5")
+            ], ctx: ctx)
+        }
+        #expect(throws: DomainError.self) {
+            try data.recordCount(ingredientId: ing, counted: "980", sources: [
+                CountSourceInput(reason: .leftover, quantity: "5")
+            ], ctx: ctx)
+        }
+        // diferencia cero
+        #expect(throws: DomainError.self) {
+            try data.recordCount(ingredientId: ing, counted: "1000", sources: [
+                CountSourceInput(reason: .other, quantity: "5")
+            ], ctx: ctx)
+        }
+        // marca de otro ingrediente
+        #expect(throws: DomainError.self) {
+            try data.recordCount(ingredientId: ing, counted: "1020", sources: [
+                CountSourceInput(reason: .leftover, presentationId: marcaOtro.id, quantity: "5")
+            ], ctx: ctx)
+        }
+        // cantidad cero o negativa
+        #expect(throws: DomainError.self) {
+            try data.recordCount(ingredientId: ing, counted: "1020", sources: [
+                CountSourceInput(reason: .givenExtra, presentationId: marca, quantity: "0")
+            ], ctx: ctx)
+        }
+        #expect(throws: DomainError.self) {
+            try data.recordCount(ingredientId: ing, counted: "1020", sources: [
+                CountSourceInput(reason: .givenExtra, quantity: "-5")
+            ], ctx: ctx)
+        }
+        #expect(data.stockMovements.count == before)
+    }
+
+    @Test("Conteo sin orígenes igual que antes; el stock es el mismo con o sin orígenes")
+    func countWithoutSourcesAndSameStock() throws {
+        var (a, ctx, ing, _) = try k12Setup()
+        var (b, ctxB, ingB, _) = try k12Setup()
+        let sin = try a.recordCount(ingredientId: ing, counted: "1020", ctx: ctx)
+        let con = try b.recordCount(ingredientId: ingB, counted: "1020", sources: [
+            CountSourceInput(reason: .givenExtra, quantity: "20")
+        ], ctx: ctxB)
+        #expect(sin.sources == nil)
+        #expect(sin.quantity == con.quantity)
+        #expect(a.stockOnHand(ingredientId: ing) == 1020)
+        #expect(b.stockOnHand(ingredientId: ingB) == 1020)
+    }
+
+    @Test("Un respaldo viejo se lee con sources nulo")
+    func oldBackupHasNilSources() throws {
+        let (data, _, _, _) = try k12Setup()
+        let decoded = try KitchenCoding.decode(KitchenCoding.encode(data))
+        #expect(decoded.stockMovements.allSatisfy { $0.sources == nil })
+        let text = String(decoding: try KitchenCoding.encode(data), as: UTF8.self)
+        #expect(!text.contains("sources"))
+    }
 }
