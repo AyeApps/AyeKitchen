@@ -219,9 +219,27 @@ struct StockMovementRow: View {
         }
     }
 
+    private func brandLabel(forId id: String?) -> String {
+        guard let id else { return "A granel" }
+        if let pres = data.presentations.first(where: { $0.id == id && $0.isActive }) {
+            return pres.brand
+        }
+        return "Marca borrada"
+    }
+
+    /// K14: lo contado por fuente en un conteo, una línea cada una.
+    private var countedLineTexts: [String] {
+        guard movement.kind == .count, let counts = movement.counts else { return [] }
+        return counts.map { counted in
+            "Contado · \(brandLabel(forId: counted.presentationId)) · \(Quantity.format(counted.quantity)) \(baseUnit.rawValue)"
+        }
+    }
+
+    private var detailLineTexts: [String] { sourceLineTexts + countedLineTexts }
+
     @ViewBuilder
     private var sourcesList: some View {
-        ForEach(sourceLineTexts, id: \.self) { text in
+        ForEach(detailLineTexts, id: \.self) { text in
             Text(text)
                 .font(.footnote)
                 .foregroundStyle(.inkSecondary)
@@ -285,6 +303,22 @@ struct StockMovementRow: View {
                 parts.append(Money.format(cents: totalCents))
             }
         }
+        switch movement.kind {
+        case .adjustment, .waste, .externalUse:
+            if let presId = movement.presentationId {
+                parts.append(brandLabel(forId: presId))
+            }
+        case .orderUse:
+            if let uses = movement.uses, !uses.isEmpty {
+                let recipes = uses.map { "\($0.recipeName) \(Quantity.format($0.quantity)) \(baseUnit.rawValue)" }
+                parts.append(recipes.joined(separator: " · "))
+            }
+            if let presId = movement.presentationId {
+                parts.append(brandLabel(forId: presId))
+            }
+        default:
+            break
+        }
         return parts.joined(separator: " · ")
     }
 
@@ -297,7 +331,7 @@ struct StockMovementRow: View {
         if let note, !note.isEmpty {
             parts.append(note)
         }
-        parts.append(contentsOf: sourceLineTexts)
+        parts.append(contentsOf: detailLineTexts)
         return parts.joined(separator: ", ")
     }
 }
@@ -326,6 +360,24 @@ private func makeHistoryPreviewStore() -> LocalStore {
         ctx: ctx
     )
     return LocalStore.preview(data)
+}
+
+private func makeOrderUsePreviewStore() -> LocalStore {
+    var data = KitchenData.previewSample
+    let ctx = MutationContext()
+    _ = try? data.recordPurchase(ingredientId: "ing-harina", presentationId: "pres-selecta", packages: 2, totalCents: 4700, ctx: ctx)
+    _ = try? data.consumeOrderStock(orderId: "ord-1", ctx: ctx)
+    _ = try? data.recordAdjustment(
+        ingredientId: "ing-harina", kind: .waste, direction: .subtract, quantity: "50",
+        presentationId: "pres-selecta", ctx: ctx
+    )
+    return LocalStore.preview(data)
+}
+
+#Preview("Descuento de pedido por receta") {
+    NavigationStack {
+        StockHistoryView(ingredientId: "ing-harina", store: makeOrderUsePreviewStore())
+    }
 }
 
 #Preview("Claro") {

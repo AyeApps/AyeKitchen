@@ -331,6 +331,10 @@ struct StockMovementSheet: View {
             .pickerStyle(.segmented)
         }
 
+        if !model.presentations.isEmpty {
+            adjustSourceMenu
+        }
+
         VStack(alignment: .leading, spacing: Spacing.md) {
             KitchenTextField(
                 label: "Cantidad",
@@ -363,33 +367,72 @@ struct StockMovementSheet: View {
             .padding(.horizontal, Spacing.xs)
     }
 
+    private var adjustSourceMenu: some View {
+        let selection = $model.adjustPresentationId
+        let options: [String?] = [nil] + model.presentations.map { Optional($0.id) }
+        let selectedLabel = model.adjustSourceLabel(selection.wrappedValue)
+
+        return VStack(alignment: .leading, spacing: Spacing.sm) {
+            Text("¿De qué fuente?")
+                .font(.subheadline.weight(.bold))
+                .foregroundStyle(.inkPrimary)
+
+            Menu {
+                ForEach(options, id: \.self) { option in
+                    Button {
+                        selection.wrappedValue = option
+                    } label: {
+                        if selection.wrappedValue == option {
+                            Label(model.adjustSourceLabel(option), systemImage: "checkmark")
+                        } else {
+                            Text(model.adjustSourceLabel(option))
+                        }
+                    }
+                }
+            } label: {
+                HStack(spacing: Spacing.sm) {
+                    Text(selectedLabel)
+                        .font(.body)
+                        .foregroundStyle(.inkPrimary)
+                        .multilineTextAlignment(.leading)
+                    Spacer(minLength: Spacing.sm)
+                    Image(systemName: "chevron.up.chevron.down")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.inkMuted)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
+            }
+            .accessibilityLabel("Fuente del ajuste: \(selectedLabel)")
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 18)
+            .frame(minHeight: 56)
+            .background(.surfaceInput, in: .rect(cornerRadius: Radius.card))
+            .overlay {
+                RoundedRectangle(cornerRadius: Radius.card)
+                    .strokeBorder(.borderInput, lineWidth: 1.5)
+            }
+        }
+    }
+
     // MARK: - Conteo
 
     @ViewBuilder
     private var countFields: some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
-            Text("¿Cuánto tienes ahora?")
+            Text("¿Cuánto hay de cada uno?")
                 .font(.subheadline.weight(.bold))
                 .foregroundStyle(.inkPrimary)
 
-            ForEach($model.countLines) { $line in
-                countLineRow($line)
+            ForEach($model.countRows) { $row in
+                countRowView($row)
             }
 
-            HStack(spacing: Spacing.md) {
-                Button("Agregar cantidad suelta") {
-                    model.addLooseLine()
-                }
-                .font(.subheadline.weight(.semibold))
-
-                if !model.presentations.isEmpty {
-                    Button("Agregar paquetes") {
-                        model.addPackagesLine()
-                    }
-                    .font(.subheadline.weight(.semibold))
-                }
-            }
-            .tint(Color.accentColor)
+            Text("Si lo esperado dice aprox., al guardar lo que escribas (o lo esperado, si lo dejas vacío) queda como la cuenta real de esa fuente.")
+                .font(.footnote)
+                .foregroundStyle(.inkMuted)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, Spacing.xs)
 
             Text(model.countTotalText)
                 .font(.headline.weight(.bold))
@@ -401,7 +444,7 @@ struct StockMovementSheet: View {
                 .background(.accentSoft, in: .rect(cornerRadius: Radius.card))
                 .accessibilityLabel(model.countTotalText)
 
-            Text("La app cree que tienes \(model.expectedOnHandText). Guardamos la diferencia.")
+            Text("La app cree que tienes \(model.expectedOnHandText)")
                 .font(.subheadline)
                 .monospacedDigit()
                 .foregroundStyle(.inkMuted)
@@ -411,7 +454,6 @@ struct StockMovementSheet: View {
                 sourcesSection(summary: summary)
             }
         }
-        .animation(Motion.animation(Motion.content, reduceMotion: reduceMotion), value: model.countLines.count)
         .animation(Motion.animation(Motion.content, reduceMotion: reduceMotion), value: model.sourceLines.count)
         .animation(Motion.animation(Motion.content, reduceMotion: reduceMotion), value: model.differenceSign)
         .onChange(of: model.differenceSign) { model.syncSourcesToDifference() }
@@ -538,32 +580,58 @@ struct StockMovementSheet: View {
     }
 
     @ViewBuilder
-    private func countLineRow(_ line: Binding<CountLine>) -> some View {
-        let canRemove = model.countLines.count > 1
+    private func countRowView(_ row: Binding<CountRow>) -> some View {
+        let current = row.wrappedValue
+        let isBrand = current.presentationId != nil
+        let difference = model.rowDifferenceText(current)
+
         VStack(alignment: .leading, spacing: Spacing.sm) {
-            switch line.wrappedValue.kind {
-            case .loose:
-                KitchenTextField(
-                    label: "Cantidad suelta",
-                    text: line.quantityText,
-                    keyboard: .decimalPad
-                )
-                InventoryUnitPicker(
-                    options: model.unitOptions,
-                    selectedUnitId: line.unitId
-                )
-            case .packages:
-                countPackagesRow(line)
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+                Text(model.rowName(current))
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(.inkPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(model.rowExpectedText(current))
+                    .font(.subheadline)
+                    .monospacedDigit()
+                    .foregroundStyle(.inkMuted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(model.rowAccessibilityLabel(current))
+
+            if isBrand {
+                Toggle("Contar por paquetes", isOn: row.byPackages)
+                    .font(.subheadline.weight(.semibold))
+                    .tint(Color.accentColor)
+                    .onChange(of: current.byPackages) { _, _ in
+                        row.wrappedValue.quantityText = ""
+                        row.wrappedValue.packagesText = ""
+                    }
             }
 
-            if canRemove {
-                Button(role: .destructive) {
-                    model.removeCountLine(id: line.wrappedValue.id)
-                } label: {
-                    Text("Quitar")
-                        .font(.footnote.weight(.semibold))
+            if isBrand && current.byPackages {
+                countPackagesControls(row)
+            } else {
+                VStack(alignment: .leading, spacing: Spacing.sm) {
+                    KitchenTextField(
+                        label: "Hay",
+                        text: row.quantityText,
+                        keyboard: .decimalPad
+                    )
+                    InventoryUnitPicker(
+                        options: model.unitOptions,
+                        selectedUnitId: row.unitId
+                    )
                 }
-                .accessibilityLabel("Quitar esta línea")
+            }
+
+            if let difference {
+                Text(difference)
+                    .font(.subheadline.weight(.bold))
+                    .monospacedDigit()
+                    .foregroundStyle(.accentTextDeep)
+                    .accessibilityHidden(true)
             }
         }
         .padding(Spacing.md)
@@ -574,47 +642,30 @@ struct StockMovementSheet: View {
     }
 
     @ViewBuilder
-    private func countPackagesRow(_ line: Binding<CountLine>) -> some View {
-        let current = line.wrappedValue
-        let selected = model.presentation(withId: current.presentationId)
-        let brandName = selected?.brand ?? "marca"
-        let sizeText = selected.map { packageText(for: $0) } ?? ""
-
-        Picker("Marca", selection: line.presentationId) {
-            ForEach(model.presentations) { presentation in
-                Text(model.presentationOptionLabel(presentation)).tag(presentation.id)
-            }
-        }
-        .pickerStyle(.menu)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 18)
-        .frame(minHeight: 56)
-        .background(.surfaceInput, in: .rect(cornerRadius: Radius.card))
-        .overlay {
-            RoundedRectangle(cornerRadius: Radius.card)
-                .strokeBorder(.borderInput, lineWidth: 1.5)
-        }
+    private func countPackagesControls(_ row: Binding<CountRow>) -> some View {
+        let current = row.wrappedValue
+        let brandName = model.rowBrandName(current)
 
         let controls = HStack(spacing: Spacing.md) {
             Button {
-                model.stepPackages(lineId: current.id, by: -0.5)
+                model.stepPackages(rowId: current.id, by: -0.5)
             } label: {
                 Image(systemName: "minus.circle.fill")
                     .font(.title2)
             }
             .accessibilityLabel("Medio paquete menos")
 
-            TextField("Paquetes", text: line.packagesText)
+            TextField("Paquetes", text: row.packagesText)
                 .keyboardType(.decimalPad)
                 .multilineTextAlignment(.center)
                 .font(.body.weight(.semibold))
                 .monospacedDigit()
                 .frame(minWidth: 64, minHeight: 44)
                 .background(.surfaceInput, in: .rect(cornerRadius: Radius.card))
-                .accessibilityLabel("Paquetes de \(brandName) \(sizeText), \(current.packagesText)")
+                .accessibilityLabel("Paquetes de \(brandName), \(current.packagesText)")
 
             Button {
-                model.stepPackages(lineId: current.id, by: 0.5)
+                model.stepPackages(rowId: current.id, by: 0.5)
             } label: {
                 Image(systemName: "plus.circle.fill")
                     .font(.title2)
@@ -631,6 +682,13 @@ struct StockMovementSheet: View {
             VStack(alignment: .leading, spacing: Spacing.sm) { controls }
         } else {
             controls
+        }
+
+        if let equivalent = model.rowPackagesEquivalentText(current) {
+            Text(equivalent)
+                .font(.subheadline)
+                .monospacedDigit()
+                .foregroundStyle(.inkMuted)
         }
     }
 
@@ -678,7 +736,9 @@ private func makeCountSourcesPreview() -> (StockMovementModel, LocalStore) {
     _ = try? data.recordCount(ingredientId: "ing-harina", counted: "500")
     let store = LocalStore.preview(data)
     let model = StockMovementModel(ingredientId: "ing-harina", mode: .count, store: store)
-    model.countLines[0].quantityText = "520"
+    if let idx = model.countRows.firstIndex(where: { $0.presentationId == nil }) {
+        model.countRows[idx].quantityText = "520"
+    }
     model.sourceLines = [
         SourceLine(reason: .givenExtra, presentationId: nil, quantityText: "10", unitId: model.unitOptions.defaultUnitId),
         SourceLine(reason: .leftover, presentationId: "pres-selecta", quantityText: "10", unitId: model.unitOptions.defaultUnitId)
@@ -688,6 +748,23 @@ private func makeCountSourcesPreview() -> (StockMovementModel, LocalStore) {
 
 #Preview("Contar con orígenes - Claro") {
     let (model, store) = makeCountSourcesPreview()
+    StockMovementSheet(model: model, store: store)
+}
+
+private func makeGuidedCountPreview() -> (StockMovementModel, LocalStore) {
+    var data = KitchenData.previewSample
+    _ = try? data.recordPurchase(ingredientId: "ing-harina", presentationId: "pres-selecta", packages: 1, totalCents: 2300)
+    _ = try? data.recordPurchase(ingredientId: "ing-harina", presentationId: nil, quantity: "100", unitId: nil, totalCents: nil)
+    let store = LocalStore.preview(data)
+    let model = StockMovementModel(ingredientId: "ing-harina", mode: .count, store: store)
+    if let idx = model.countRows.firstIndex(where: { $0.presentationId == "pres-selecta" }) {
+        model.countRows[idx].quantityText = "520"
+    }
+    return (model, store)
+}
+
+#Preview("Conteo guiado con marcas y a granel - Claro") {
+    let (model, store) = makeGuidedCountPreview()
     StockMovementSheet(model: model, store: store)
 }
 

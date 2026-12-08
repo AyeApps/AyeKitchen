@@ -93,22 +93,21 @@ struct InventoryUnitOptions: Sendable {
     }
 }
 
-// MARK: - Línea de conteo (modo "Contar lo que tengo")
+// MARK: - Fila de conteo guiado (una por fuente)
 
-struct CountLine: Identifiable, Equatable, Sendable {
-    enum Kind: Equatable, Sendable {
-        case loose
-        case packages
-    }
-
+struct CountRow: Identifiable, Equatable, Sendable {
     let id = UUID()
-    var kind: Kind
-    // Suelta
+    /// Nulo = a granel o sin marca.
+    var presentationId: String?
+    /// Lo que la app cree que hay en esta fuente (unidad base).
+    var expected: Decimal
+    var isApproximate: Bool
+    /// Vacío = sin contar: se queda igual.
     var quantityText: String = ""
     var unitId: String = ""
-    // Paquetes
-    var presentationId: String = ""
-    var packagesText: String = "1"
+    /// Solo filas de marca: se cuenta por paquetes en vez de por cantidad.
+    var byPackages: Bool = false
+    var packagesText: String = ""
 }
 
 // MARK: - Origen de la diferencia de un conteo (I58)
@@ -162,7 +161,7 @@ extension StockSourceReason {
         var helpText: String {
             switch self {
             case .purchase: "Registra lo que surtiste: por paquetes de una marca guardada, o a granel por cantidad."
-            case .count: "Cuenta lo que tienes ahora, suelto o en paquetes. La app guarda la diferencia."
+            case .count: "Escribe lo que hay de cada uno. Lo que no escribas se queda como estaba. La app guarda la diferencia."
             case .adjust: "Corrige lo que tienes sin contar: merma, algo que sobró o faltó, o lo que usaste fuera de la app."
             }
         }
@@ -194,8 +193,10 @@ extension StockSourceReason {
     var quantityText: String = ""
     var selectedUnitId: String = ""
     var noteText: String = ""
-    /// Líneas del conteo (solo modo conteo): siempre hay al menos una.
-    var countLines: [CountLine] = []
+    /// Filas del conteo guiado (solo modo conteo): una por fuente.
+    var countRows: [CountRow] = []
+    /// Ajustes: fuente del ajuste (nulo = a granel o sin marca).
+    var adjustPresentationId: String? = nil
     /// Orígenes de la diferencia del conteo (opcionales).
     var sourceLines: [SourceLine] = []
     var occurredAt: Date = Date()
@@ -220,7 +221,11 @@ extension StockSourceReason {
         }
 
         if mode == .count {
-            self.countLines = [CountLine(kind: .loose, unitId: selectedUnitId)]
+            self.countRows = buildCountRows()
+        }
+
+        if mode == .adjust {
+            self.adjustPresentationId = defaultAdjustSource()
         }
     }
 
@@ -269,20 +274,33 @@ extension StockSourceReason {
         supplierChosenByHand = true
     }
 
-    // MARK: Líneas de conteo
+    // MARK: Conteo guiado por fuente
 
-    func addLooseLine() {
-        countLines.append(CountLine(kind: .loose, unitId: unitOptions.defaultUnitId))
-    }
+    private func buildCountRows() -> [CountRow] {
+        let activeIds = Set(presentations.map(\.id))
+        let defaultUnit = unitOptions.defaultUnitId
+        var rows: [CountRow] = []
+        var seen: Set<String> = []
+        func key(_ id: String?) -> String { id ?? "\u{0}bulk" }
 
-    func addPackagesLine() {
-        guard let first = presentations.first else { return }
-        countLines.append(CountLine(kind: .packages, presentationId: first.id))
-    }
-
-    func removeCountLine(id: UUID) {
-        guard countLines.count > 1 else { return }
-        countLines.removeAll { $0.id == id }
+        for entry in store.data.stockBySource(ingredientId: ingredientId) {
+            if let id = entry.presentationId, !activeIds.contains(id) { continue }
+            guard seen.insert(key(entry.presentationId)).inserted else { continue }
+            rows.append(CountRow(
+                presentationId: entry.presentationId,
+                expected: entry.expected,
+                isApproximate: entry.isApproximate,
+                unitId: defaultUnit
+            ))
+        }
+        if !seen.contains(key(nil)) {
+            rows.insert(CountRow(presentationId: nil, expected: 0, isApproximate: false, unitId: defaultUnit), at: 0)
+            seen.insert(key(nil))
+        }
+        for pres in presentations where !seen.contains(key(pres.id)) {
+            rows.append(CountRow(presentationId: pres.id, expected: 0, isApproximate: false, unitId: defaultUnit))
+        }
+        return rows
     }
 
     func presentation(withId id: String) -> CatalogPresentation? {
@@ -295,49 +313,162 @@ extension StockSourceReason {
         return Qty.decimal(normalized)
     }
 
-    /// Suma o resta medio paquete; nunca baja de 0.5 ni sube de 10,000.
-    func stepPackages(lineId: UUID, by delta: Decimal) {
-        guard let idx = countLines.firstIndex(where: { $0.id == lineId }) else { return }
-        let current = Self.packagesValue(countLines[idx].packagesText) ?? 0.5
-        let next = min(max(current + delta, 0.5), 10_000)
-        countLines[idx].packagesText = Qty.text(next)
+    /// Suma o resta medio paquete en una fila; nunca baja de 0 ni sube de 10,000.
+    func stepPackages(rowId: UUID, by delta: Decimal) {
+        guard let idx = countRows.firstIndex(where: { $0.id == rowId }) else { return }
+        let current = Self.packagesValue(countRows[idx].packagesText) ?? 0
+        let next = min(max(current + delta, 0), 10_000)
+        countRows[idx].packagesText = Qty.text(next)
     }
 
-    /// Líneas sueltas con texto, listas para las reglas. Nulo si alguna con texto es inválida.
-    private func countRuleLines() -> (loose: [CountLooseLine], packages: [CountPackageLine])? {
-        var loose: [CountLooseLine] = []
-        var packages: [CountPackageLine] = []
-        for line in countLines {
-            switch line.kind {
-            case .loose:
-                let trimmed = line.quantityText.trimmingCharacters(in: .whitespaces)
-                if trimmed.isEmpty { continue }
-                guard let parsed = InventoryFormat.parseAllowingZero(trimmed) else { return nil }
-                loose.append(CountLooseLine(quantity: parsed, unitId: line.unitId.isEmpty ? nil : line.unitId))
-            case .packages:
-                guard let value = Self.packagesValue(line.packagesText), value > 0, value <= 10_000,
-                      !line.presentationId.isEmpty else { return nil }
-                packages.append(CountPackageLine(presentationId: line.presentationId, packages: Qty.text(value)))
-            }
+    /// Lo escrito en una fila, en unidad base.
+    enum CountValue {
+        case empty
+        case invalid
+        case value(Decimal)
+    }
+
+    func countValue(_ row: CountRow) -> CountValue {
+        if row.byPackages, let id = row.presentationId {
+            let trimmed = row.packagesText.trimmingCharacters(in: .whitespaces)
+            if trimmed.isEmpty { return .empty }
+            guard let packs = Self.packagesValue(trimmed), packs >= 0, packs <= 10_000,
+                  let size = presentation(withId: id).flatMap({ Qty.decimal($0.packageQuantity) }) else { return .invalid }
+            return .value(packs * size)
         }
-        guard !loose.isEmpty || !packages.isEmpty else { return nil }
-        return (loose, packages)
+        let trimmed = row.quantityText.trimmingCharacters(in: .whitespaces)
+        if trimmed.isEmpty { return .empty }
+        guard let ingredient,
+              let parsed = InventoryFormat.parseAllowingZero(trimmed).flatMap({ Qty.decimal($0) }),
+              let inBase = try? store.data.costingIndex().convertToBase(
+                quantity: parsed,
+                unitId: row.unitId.isEmpty ? nil : row.unitId,
+                ingredient: ingredient
+              ), inBase >= 0 else { return .invalid }
+        return .value(inBase)
     }
 
-    /// Total del conteo en unidad base, o nulo si no hay líneas válidas.
+    /// Lo que cuenta la fila para el total: lo escrito, o lo esperado si no se escribió.
+    private func countedBase(_ row: CountRow) -> Decimal? {
+        switch countValue(row) {
+        case .empty: return max(row.expected, 0)
+        case .invalid: return nil
+        case .value(let v): return v
+        }
+    }
+
+    var countHasWrittenRow: Bool {
+        countRows.contains { if case .value = countValue($0) { return true } else { return false } }
+    }
+
+    var countHasInvalidRow: Bool {
+        countRows.contains { if case .invalid = countValue($0) { return true } else { return false } }
+    }
+
+    /// Entradas por fuente para las reglas y su total; nulo si no hay nada escrito o algo es inválido.
+    private func countBySourceInputs() -> (total: Decimal, inputs: [CountBySourceInput])? {
+        guard mode == .count, countHasWrittenRow, !countHasInvalidRow else { return nil }
+        var total: Decimal = 0
+        var inputs: [CountBySourceInput] = []
+        for row in countRows {
+            guard let value = countedBase(row) else { return nil }
+            total += value
+            inputs.append(CountBySourceInput(presentationId: row.presentationId, quantity: Qty.text(value), unitId: nil))
+        }
+        return (total, inputs)
+    }
+
+    /// Total del conteo en unidad base (lo no escrito cuenta como lo esperado), o nulo si no hay nada válido.
     var countTotalInBase: Decimal? {
-        guard mode == .count, let lines = countRuleLines() else { return nil }
-        return try? store.data.countTotalInBase(
-            ingredientId: ingredientId,
-            looseLines: lines.loose,
-            packageLines: lines.packages
-        )
+        countBySourceInputs()?.total
     }
 
     /// "Total: 2,500 g", o "Total: —" si todavía no hay nada válido.
     var countTotalText: String {
         guard let ingredient, let total = countTotalInBase else { return "Total: —" }
         return "Total: \(Quantity.format(Qty.text(total))) \(ingredient.baseUnit.rawValue)"
+    }
+
+    func rowName(_ row: CountRow) -> String {
+        guard let id = row.presentationId, let pres = presentation(withId: id) else { return "A granel o sin marca" }
+        return "\(pres.brand) · \(packageText(for: pres))"
+    }
+
+    func rowBrandName(_ row: CountRow) -> String {
+        brandName(forId: row.presentationId) ?? "A granel o sin marca"
+    }
+
+    func rowExpectedText(_ row: CountRow) -> String {
+        guard let ingredient else { return "" }
+        let amount = "\(Quantity.format(Qty.text(max(row.expected, 0)))) \(ingredient.baseUnit.rawValue)"
+        return row.isApproximate ? "Deberías tener \(amount) (aprox.)" : "Deberías tener \(amount)"
+    }
+
+    /// Diferencia de una fila escrita (escrito menos esperado); nulo si no está escrita.
+    func rowDifference(_ row: CountRow) -> Decimal? {
+        guard case .value(let v) = countValue(row) else { return nil }
+        return v - max(row.expected, 0)
+    }
+
+    func rowDifferenceText(_ row: CountRow) -> String? {
+        guard let ingredient, let diff = rowDifference(row) else { return nil }
+        if diff == 0 { return "Igual" }
+        return InventoryFormat.signedChange(Qty.text(diff), baseUnit: ingredient.baseUnit)
+    }
+
+    /// "= 500 g" en filas por paquetes con un número válido.
+    func rowPackagesEquivalentText(_ row: CountRow) -> String? {
+        guard row.byPackages, let ingredient, case .value(let v) = countValue(row) else { return nil }
+        return "= \(Quantity.format(Qty.text(v))) \(ingredient.baseUnit.rawValue)"
+    }
+
+    private func spokenUnit(_ unit: BaseUnit) -> String {
+        switch unit {
+        case .g: "gramos"
+        case .ml: "mililitros"
+        case .pz: "piezas"
+        }
+    }
+
+    func rowAccessibilityLabel(_ row: CountRow) -> String {
+        guard let ingredient else { return "" }
+        let unit = spokenUnit(ingredient.baseUnit)
+        var parts = [rowBrandName(row)]
+        parts.append("deberías tener \(Quantity.format(Qty.text(max(row.expected, 0)))) \(unit)")
+        if case .value(let v) = countValue(row), let diff = rowDifference(row) {
+            parts.append("hay \(Quantity.format(Qty.text(v))) \(unit)")
+            if diff == 0 {
+                parts.append("sin diferencia")
+            } else {
+                let mag = Quantity.format(Qty.text(diff < 0 ? -diff : diff))
+                parts.append("diferencia \(diff > 0 ? "más" : "menos") \(mag)")
+            }
+        } else {
+            parts.append("sin contar")
+        }
+        return parts.joined(separator: ", ")
+    }
+
+    // MARK: Fuente del ajuste
+
+    /// Fuente con mayor saldo entre las activas; si no hay saldo, a granel o sin marca.
+    private func defaultAdjustSource() -> String? {
+        let activeIds = Set(presentations.map(\.id))
+        let best = store.data.stockBySource(ingredientId: ingredientId)
+            .filter { $0.presentationId == nil || activeIds.contains($0.presentationId!) }
+            .filter { $0.expected > 0 }
+            .max { $0.expected < $1.expected }
+        return best?.presentationId
+    }
+
+    /// Etiqueta del menú de fuente: "Hershey's · 500 g" (con el esperado si se conoce).
+    func adjustSourceLabel(_ id: String?) -> String {
+        let name = brandName(forId: id) ?? "A granel o sin marca"
+        guard let ingredient,
+              let entry = store.data.stockBySource(ingredientId: ingredientId).first(where: { $0.presentationId == id }) else {
+            return name
+        }
+        return "\(name) · \(Quantity.format(Qty.text(max(entry.expected, 0)))) \(ingredient.baseUnit.rawValue)"
     }
 
     // MARK: Origen de la diferencia (I58)
@@ -538,7 +669,8 @@ extension StockSourceReason {
             kind: adjustKind,
             direction: effectiveDirection,
             quantity: parsedQty,
-            unitId: selectedUnitId.isEmpty ? nil : selectedUnitId
+            unitId: selectedUnitId.isEmpty ? nil : selectedUnitId,
+            presentationId: adjustPresentationId
         )) != nil else { return nil }
         let after = max(copy.stockOnHand(ingredientId: ingredientId), 0)
         return "\(Quantity.format(Qty.text(after))) \(ingredient.baseUnit.rawValue)"
@@ -630,24 +762,21 @@ extension StockSourceReason {
                             unitId: unitId,
                             occurredAt: occurredAt,
                             note: note,
+                            presentationId: adjustPresentationId,
                             ctx: ctx
                         )
                     }
                 case .count:
-                    if let lines = countRuleLines() {
-                        let total = try data.countTotalInBase(
-                            ingredientId: ingredientId,
-                            looseLines: lines.loose,
-                            packageLines: lines.packages
-                        )
+                    if let guided = countBySourceInputs() {
                         // El total ya está en unidad base: sin unidad, recordCount lo toma como base.
                         try data.recordCount(
                             ingredientId: ingredientId,
-                            counted: Qty.text(total),
+                            counted: Qty.text(guided.total),
                             unitId: nil,
                             occurredAt: occurredAt,
                             note: note,
                             sources: sourceInputs(),
+                            countedBySource: guided.inputs,
                             ctx: ctx
                         )
                     }
