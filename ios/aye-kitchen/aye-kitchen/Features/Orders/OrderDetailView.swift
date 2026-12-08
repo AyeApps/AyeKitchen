@@ -1,4 +1,5 @@
 import SwiftUI
+import TipKit
 import KitchenDomain
 
 /// Detalle del pedido (Bloque I18 local-first).
@@ -316,6 +317,9 @@ struct OrderDetailView: View {
                     }
                 }
             }
+
+            TipView(OrderStatusTip())
+                .tipBackground(.surfaceCard)
 
             OrderStatusCard(status: order.status) { newStatus in
                 withAnimation(Motion.animation(Motion.content, reduceMotion: reduceMotion)) {

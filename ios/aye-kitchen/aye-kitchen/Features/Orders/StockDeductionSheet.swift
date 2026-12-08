@@ -1,4 +1,5 @@
 import SwiftUI
+import TipKit
 import KitchenDomain
 
 /// I59: hoja con el plan de descuento de un pedido (por ingrediente, por receta y por marca).
@@ -106,6 +107,9 @@ struct StockDeductionSheet: View {
                         .font(.subheadline)
                         .foregroundStyle(.inkMuted)
 
+                    TipView(StockDeductionTip())
+                        .tipBackground(.surfaceCard)
+
                     ForEach(groups, id: \.ingredientId) { group in
                         VStack(alignment: .leading, spacing: Spacing.md) {
                             Text(group.name)
@@ -123,6 +127,7 @@ struct StockDeductionSheet: View {
 
                     VStack(spacing: Spacing.md) {
                         Button(confirmTitle) {
+                            KitchenTips.markDeductionConfirmed()
                             onConfirm(changedAllocations())
                         }
                         .buttonStyle(.kitchenPrimary)

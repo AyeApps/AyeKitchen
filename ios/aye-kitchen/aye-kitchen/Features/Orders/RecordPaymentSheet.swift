@@ -1,4 +1,5 @@
 import SwiftUI
+import TipKit
 import KitchenDomain
 
 /// Hoja para registrar un pago a un pedido (Bloque I18 local-first).
@@ -29,6 +30,9 @@ struct RecordPaymentSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: Spacing.section) {
+                    TipView(PaymentsTip())
+                        .tipBackground(.surfaceCard)
+
                     VStack(alignment: .leading, spacing: Spacing.sm) {
                         Text("Saldo pendiente")
                             .font(.subheadline)
@@ -72,6 +76,7 @@ struct RecordPaymentSheet: View {
 
                     Button {
                         if let updated = model.savePayment() {
+                            KitchenTips.markPaymentSaved()
                             onPaymentSaved?(updated)
                             Haptics.success()
                             dismiss()
