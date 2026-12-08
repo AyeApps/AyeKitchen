@@ -195,6 +195,15 @@ struct OrderRow: View {
             }
             .padding(.horizontal, Spacing.lg)
             .padding(.vertical, Spacing.md)
+            .overlay(alignment: .leading) {
+                RoundedRectangle(cornerRadius: 2)
+                    .fill(currentOrder.status.tintForeground)
+                    .frame(width: 4)
+                    .opacity(currentOrder.status.isSettled ? 0.7 : 1)
+                    .padding(.vertical, Spacing.sm)
+                    .padding(.leading, Spacing.xs)
+                    .accessibilityHidden(true)
+            }
             .contentShape(Rectangle())
         }
     }
@@ -209,6 +218,7 @@ struct OrderRow: View {
                     .font(.headline)
                     .foregroundStyle(.inkPrimary)
                     .multilineTextAlignment(.leading)
+                    .opacity(order.status.isSettled ? 0.7 : 1)
 
                 Text(subtitle(order: order))
                     .font(.subheadline)
@@ -217,7 +227,7 @@ struct OrderRow: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
-            OrderStatusChip(status: order.status)
+            OrderStatusPill(status: order.status)
         }
     }
 
@@ -230,6 +240,7 @@ struct OrderRow: View {
                     .font(.headline)
                     .foregroundStyle(.inkPrimary)
                     .multilineTextAlignment(.leading)
+                    .opacity(order.status.isSettled ? 0.7 : 1)
 
                 Text(subtitle(order: order))
                     .font(.subheadline)
@@ -237,7 +248,7 @@ struct OrderRow: View {
                     .multilineTextAlignment(.leading)
             }
 
-            OrderStatusChip(status: order.status)
+            OrderStatusPill(status: order.status)
         }
     }
 

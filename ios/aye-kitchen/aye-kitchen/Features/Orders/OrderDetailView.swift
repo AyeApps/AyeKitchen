@@ -302,60 +302,30 @@ struct OrderDetailView: View {
                 .font(.title2.weight(.heavy))
                 .foregroundStyle(.inkPrimary)
 
-            HStack(spacing: Spacing.md) {
-                if let phone = order.customerPhone, !phone.trimmingCharacters(in: .whitespaces).isEmpty {
-                    let cleanedPhone = phone.components(separatedBy: CharacterSet.decimalDigits.inverted).joined()
-                    if let url = URL(string: "tel:\(cleanedPhone)") {
-                        Link(destination: url) {
-                            HStack(spacing: Spacing.xs) {
-                                Image(systemName: "phone.fill")
-                                    .imageScale(.small)
-                                Text(phone)
-                            }
-                            .font(.body.weight(.semibold))
-                            .foregroundStyle(.tint)
+            if let phone = order.customerPhone, !phone.trimmingCharacters(in: .whitespaces).isEmpty {
+                let cleanedPhone = phone.components(separatedBy: CharacterSet.decimalDigits.inverted).joined()
+                if let url = URL(string: "tel:\(cleanedPhone)") {
+                    Link(destination: url) {
+                        HStack(spacing: Spacing.xs) {
+                            Image(systemName: "phone.fill")
+                                .imageScale(.small)
+                            Text(phone)
                         }
-                    }
-                }
-
-                Spacer()
-
-                statusMenu(order: order)
-            }
-        }
-    }
-
-    private func statusMenu(order: Order) -> some View {
-        Menu {
-            ForEach(OrderStatus.allCases, id: \.self) { status in
-                Button {
-                    withAnimation(Motion.animation(Motion.content, reduceMotion: reduceMotion)) {
-                        model.requestStatus(status)
-                    }
-                    if model.pendingStockPrompt == nil, let refreshed = model.order {
-                        onOrderUpdated?(refreshed)
-                    }
-                } label: {
-                    HStack {
-                        Text(status.label)
-                        if status == order.status {
-                            Image(systemName: "checkmark")
-                        }
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(.tint)
                     }
                 }
             }
-        } label: {
-            HStack(spacing: Spacing.xs) {
-                OrderStatusChip(status: order.status)
-                    .id(order.status)
-                    .transition(.opacity)
-                Image(systemName: "chevron.up.chevron.down")
-                    .font(.caption2.weight(.bold))
-                    .foregroundStyle(.inkMuted)
+
+            OrderStatusCard(status: order.status) { newStatus in
+                withAnimation(Motion.animation(Motion.content, reduceMotion: reduceMotion)) {
+                    model.requestStatus(newStatus)
+                }
+                if model.pendingStockPrompt == nil, let refreshed = model.order {
+                    onOrderUpdated?(refreshed)
+                }
             }
-            .animation(Motion.animation(Motion.content, reduceMotion: reduceMotion), value: order.status)
         }
-        .accessibilityLabel("Cambiar estado: \(order.status.label)")
     }
 
     // MARK: - Productos
