@@ -40,6 +40,8 @@ struct OrdersView: View {
     @State private var showingNewOrder = false
     @State private var showingCustomers = false
     @State private var showingShopping = false
+    @State private var openedOrderId: String?
+    private var pendingOrder = PendingOrderRouter.shared
 
     init(store: LocalStore = .shared) {
         self._model = State(initialValue: OrdersModel(store: store))
@@ -94,6 +96,16 @@ struct OrdersView: View {
                 }
                 .sheet(isPresented: $showingNewOrder) {
                     OrderFormView(.create, store: model.store)
+                }
+                .navigationDestination(item: $openedOrderId) { orderId in
+                    OrderDetailView(orderId: orderId, store: model.store)
+                }
+                .onChange(of: pendingOrder.orderId, initial: true) { _, newValue in
+                    guard let id = newValue else { return }
+                    pendingOrder.orderId = nil
+                    if (try? model.store.data.order(id: id)) != nil {
+                        openedOrderId = id
+                    }
                 }
         }
     }

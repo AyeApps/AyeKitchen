@@ -15,6 +15,7 @@ struct OrderFormView: View {
     @State private var showingRecipePicker = false
     @State private var showingCustomerPicker = false
     @State private var showingCancelDialog = false
+    @State private var showingReminderPrompt = false
     let onSave: (@MainActor @Sendable (Order) -> Void)?
 
     init(
@@ -124,6 +125,17 @@ struct OrderFormView: View {
                     dismiss()
                 }
                 Button("Seguir editando", role: .cancel) {}
+            }
+            .alert("¿Te recordamos tus entregas?", isPresented: $showingReminderPrompt) {
+                Button("Sí, avísame") {
+                    Task {
+                        await NotificationService.shared.requestAuthorization()
+                        dismiss()
+                    }
+                }
+                Button("Ahora no", role: .cancel) { dismiss() }
+            } message: {
+                Text("Te avisamos el día de la entrega y si te faltan ingredientes para un pedido. Puedes cambiarlo en Ajustes.")
             }
             .sheet(isPresented: $showingRecipePicker) {
                 RecipePickerSheet(store: model.store) { selectedRecipe in
@@ -434,7 +446,19 @@ struct OrderFormView: View {
             let saved = try model.save()
             onSave?(saved)
             Haptics.success()
-            dismiss()
+            if model.isEditing {
+                dismiss()
+            } else {
+                Task {
+                    await NotificationService.shared.refreshPermission()
+                    if NotificationService.shared.shouldAskInitially {
+                        ReminderPreferencesStore.shared.didAskInitially = true
+                        showingReminderPrompt = true
+                    } else {
+                        dismiss()
+                    }
+                }
+            }
         } catch {
             // El error ya se procesa y muestra en model.errorMessage
         }

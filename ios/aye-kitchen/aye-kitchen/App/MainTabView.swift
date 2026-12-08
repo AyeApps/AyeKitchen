@@ -18,6 +18,7 @@ final class AppRouter {
 /// Las 5 secciones: Inicio, Pedidos, Recetas, Catálogo y Finanzas.
 struct MainTabView: View {
     @Bindable private var router = AppRouter.shared
+    private var pendingOrder = PendingOrderRouter.shared
 
     var body: some View {
         TabView(selection: $router.selectedTab) {
@@ -36,6 +37,9 @@ struct MainTabView: View {
             Tab("Finanzas", systemImage: "chart.bar", value: AppTab.finance) {
                 FinanceView()
             }
+        }
+        .onChange(of: pendingOrder.orderId) { _, newValue in
+            if newValue != nil { router.selectedTab = .orders }
         }
     }
 }

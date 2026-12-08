@@ -186,6 +186,13 @@ struct SettingsView: View {
                 }
             }
 
+            NavigationLink {
+                NotificationsSettingsView()
+            } label: {
+                Label("Notificaciones", systemImage: "bell")
+                    .foregroundStyle(.inkPrimary)
+            }
+
             Button {
                 showingSuppliers = true
             } label: {

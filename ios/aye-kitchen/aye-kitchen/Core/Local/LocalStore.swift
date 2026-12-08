@@ -151,6 +151,7 @@ final class LocalStore {
         setUnbacked(true)
         scheduleSave()
         onChange?()
+        NotificationService.shared.scheduleRefresh()
     }
 
     private func setUnbacked(_ value: Bool) {
