@@ -56,17 +56,19 @@ struct IngredientInventorySection: View {
                     }
                 }
             } header: {
+                // Las hojas van en el encabezado (una sola vista estable). Sobre el
+                // Section se aplicarían a cada fila y se pelean entre sí.
                 Text("Inventario")
+                    .sheet(item: $movementSheetMode) { mode in
+                        StockMovementSheet(ingredientId: ingredientId, mode: mode, store: store)
+                    }
+                    .sheet(isPresented: $showingSettingsSheet) {
+                        InventorySettingsSheet(ingredientId: ingredientId, store: store)
+                    }
             } footer: {
                 Text("Lo que tienes se calcula con tus compras, salidas, pedidos y conteos.")
             }
             .animation(Motion.animation(Motion.content, reduceMotion: reduceMotion), value: stock)
-            .sheet(item: $movementSheetMode) { mode in
-                StockMovementSheet(ingredientId: ingredientId, mode: mode, store: store)
-            }
-            .sheet(isPresented: $showingSettingsSheet) {
-                InventorySettingsSheet(ingredientId: ingredientId, store: store)
-            }
         }
     }
 
