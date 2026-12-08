@@ -46,6 +46,8 @@ struct SettingsView: View {
                 #endif
             }
             .listStyle(.insetGrouped)
+            // Ajustes es una hoja: no hereda al instante el cambio de tema de la app, así que se aplica aquí también.
+            .preferredColorScheme(AppTheme(storedValue: themeRaw).colorScheme)
             .navigationTitle("Ajustes")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
