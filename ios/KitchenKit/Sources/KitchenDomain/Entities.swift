@@ -552,6 +552,19 @@ public struct StockUse: Codable, Sendable, Hashable {
     }
 }
 
+/// K14: lo contado de una fuente (marca o a granel) en un conteo.
+public struct StockCounted: Codable, Sendable, Hashable {
+    /// Nulo = a granel o sin marca.
+    public var presentationId: String?
+    /// Texto decimal en la unidad base del ingrediente, cero o mayor.
+    public var quantity: String
+
+    public init(presentationId: String? = nil, quantity: String) {
+        self.presentationId = presentationId
+        self.quantity = quantity
+    }
+}
+
 /// Movimiento de inventario de un ingrediente. Lo que tienes = suma de `quantity` de los activos.
 public struct StockMovement: Codable, Sendable, Hashable, Identifiable {
     public var id: String
@@ -582,12 +595,14 @@ public struct StockMovement: Codable, Sendable, Hashable, Identifiable {
     public var sources: [StockSource]?
     /// K13, opcional: en descuentos de pedido, cuánto salió para cada receta.
     public var uses: [StockUse]?
+    /// K14, opcional: en conteos, lo contado por fuente (marca o a granel), en la unidad base.
+    public var counts: [StockCounted]?
 
     public init(id: String, ingredientId: String, kind: StockMovementKind, quantity: String,
                 countedQuantity: String? = nil, presentationId: String? = nil, packages: Int? = nil,
                 totalCents: Int? = nil, orderId: String? = nil, expenseId: String? = nil,
                 note: String? = nil, occurredAt: Date, createdAt: Date, updatedAt: Date, deletedAt: Date? = nil,
-                supplierId: String? = nil, sources: [StockSource]? = nil, uses: [StockUse]? = nil) {
+                supplierId: String? = nil, sources: [StockSource]? = nil, uses: [StockUse]? = nil, counts: [StockCounted]? = nil) {
         self.id = id
         self.ingredientId = ingredientId
         self.kind = kind
@@ -606,5 +621,6 @@ public struct StockMovement: Codable, Sendable, Hashable, Identifiable {
         self.supplierId = supplierId
         self.sources = sources
         self.uses = uses
+        self.counts = counts
     }
 }

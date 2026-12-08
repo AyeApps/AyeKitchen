@@ -65,6 +65,9 @@ El archivo local de la app y el respaldo son **el mismo documento JSON**. El có
   # {recipe_id, recipe_name, quantity} con cuánto de ese movimiento salió para cada receta (recipe_name es copia;
   # quantity positiva en la base_unit). Los movimientos order_use y adjustment pueden traer presentation_id
   # (la marca de la que salió; nulo = a granel o sin marca). Un pedido genera un movimiento por ingrediente y marca.
+  # counts (K14, opcional, 2026-12-08; no sube schema_version): solo en conteos, lista de
+  # {presentation_id, quantity} con lo contado de cada fuente (presentation_id nulo = a granel o sin marca;
+  # quantity cero o mayor en la base_unit). La suma coincide con counted_quantity. No cambia quantity.
 }
 ```
 

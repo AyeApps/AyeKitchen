@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "exported_at": "2026-12-08T18:00:00.000Z",
+  "device_id": "device-congelado-k13",
+  "settings": {"name": "Cocina de prueba K11", "currency": "MXN", "timezone": "America/Mexico_City", "default_margin_percent": 40, "price_stale_days": 60},
+  "units": [],
+  "ingredients": [
+    {"id": "ing-harina", "name": "Harina", "base_unit": "g", "conversions": [], "waste_percent": 15, "min_stock": "2000", "created_at": "2026-11-01T10:00:00.000Z", "updated_at": "2026-11-27T10:00:00.000Z"},
+    {"id": "ing-leche", "name": "Leche", "base_unit": "ml", "conversions": [], "min_stock": "1000", "created_at": "2026-12-08T12:00:00.000Z", "updated_at": "2026-12-08T12:00:00.000Z"},
+    {"id": "ing-azucar", "name": "Azúcar", "base_unit": "g", "conversions": [], "created_at": "2026-11-01T10:00:00.000Z", "updated_at": "2026-11-01T10:00:00.000Z"}
+  ],
+  "suppliers": [
+    {"id": "sup-tienda", "name": "La Central", "created_at": "2026-11-01T10:00:00.000Z", "updated_at": "2026-11-01T10:00:00.000Z"},
+    {"id": "sup-puesto", "name": "Puesto de Doña Lupe", "notes": "Fruta y verdura", "type": "stall", "area": "Mercado de Abastos", "latitude": 19.4326, "longitude": -99.1332, "created_at": "2026-12-08T10:00:00.000Z", "updated_at": "2026-12-08T10:00:00.000Z"}
+  ],
+  "presentations": [
+    {"id": "pres-harina", "ingredient_id": "ing-harina", "brand": "Espiga", "supplier_id": "sup-tienda", "package_quantity": "1000", "created_at": "2026-11-01T10:00:00.000Z", "updated_at": "2026-11-01T10:00:00.000Z"},
+    {"id": "pres-lala", "ingredient_id": "ing-leche", "brand": "Lala", "package_quantity": "1000", "created_at": "2026-12-08T12:00:00.000Z", "updated_at": "2026-12-08T12:00:00.000Z"},
+    {"id": "pres-nutrileche", "ingredient_id": "ing-leche", "brand": "Nutrileche", "package_quantity": "1000", "created_at": "2026-12-08T12:00:00.000Z", "updated_at": "2026-12-08T12:00:00.000Z"}
+  ],
+  "price_records": [
+    {"id": "pr-harina", "presentation_id": "pres-harina", "price_cents": 2800, "recorded_at": "2026-11-20T10:00:00.000Z", "created_at": "2026-11-20T10:00:00.000Z", "updated_at": "2026-11-20T10:00:00.000Z"}
+  ],
+  "recipes": [
+    {"id": "rec-pan", "name": "Panqué", "items": [{"kind": "ingredient", "ref_id": "ing-harina", "quantity": "500"}], "extra_costs": [], "yield_quantity": "1", "yield_unit": "pz", "created_at": "2026-11-02T10:00:00.000Z", "updated_at": "2026-11-02T10:00:00.000Z"}
+    ,{"id": "rec-pastel", "name": "Pastel", "items": [{"kind": "ingredient", "ref_id": "ing-leche", "quantity": "200", "pinned_presentation_id": "pres-lala"}], "extra_costs": [], "yield_quantity": "1", "yield_unit": "pz", "created_at": "2026-12-08T12:00:00.000Z", "updated_at": "2026-12-08T12:00:00.000Z"},
+    {"id": "rec-frappe", "name": "Frappé", "items": [{"kind": "ingredient", "ref_id": "ing-leche", "quantity": "300", "pinned_presentation_id": "pres-nutrileche"}], "extra_costs": [], "yield_quantity": "1", "yield_unit": "pz", "created_at": "2026-12-08T12:00:00.000Z", "updated_at": "2026-12-08T12:00:00.000Z"}
+  ],
+  "cost_versions": [],
+  "customers": [
+    {"id": "cus-1", "name": "Carlos Ruiz", "created_at": "2026-11-03T10:00:00.000Z", "updated_at": "2026-11-03T10:00:00.000Z"}
+  ],
+  "orders": [
+    {"id": "ord-1", "customer_id": "cus-1", "customer_name": "Carlos Ruiz", "delivery_at": "2026-11-28T16:00:00.000Z", "status": "en_proceso",
+     "items": [{"recipe_id": "rec-pan", "recipe_name": "Panqué", "sold_by": "batch", "quantity": "2", "unit_price_cents": 15000, "unit_cost_cents_snapshot": 1647}],
+     "payments": [], "created_at": "2026-11-25T10:00:00.000Z", "updated_at": "2026-11-25T10:00:00.000Z"}
+    ,{"id": "ord-2", "customer_id": "cus-1", "customer_name": "Carlos Ruiz", "delivery_at": "2026-12-09T16:00:00.000Z", "status": "en_proceso",
+     "items": [{"recipe_id": "rec-pastel", "recipe_name": "Pastel", "sold_by": "batch", "quantity": "1", "unit_price_cents": 40000, "unit_cost_cents_snapshot": 900}, {"recipe_id": "rec-frappe", "recipe_name": "Frappé", "sold_by": "batch", "quantity": "1", "unit_price_cents": 6000, "unit_cost_cents_snapshot": 700}],
+     "payments": [], "created_at": "2026-12-08T12:00:00.000Z", "updated_at": "2026-12-08T12:00:00.000Z"}
+  ],
+  "expenses": [
+    {"id": "exp-1", "description": "Compra de ingredientes · La Central", "amount_cents": 8400, "spent_at": "2026-11-25T12:00:00.000Z", "category": "Ingredientes", "supplier_id": "sup-tienda", "created_at": "2026-11-25T12:00:00.000Z", "updated_at": "2026-11-25T12:00:00.000Z"}
+  ],
+  "references": [],
+  "stock_movements": [
+    {"id": "mov-1", "ingredient_id": "ing-harina", "kind": "purchase", "quantity": "3000", "presentation_id": "pres-harina", "packages": 3, "total_cents": 8400, "expense_id": "exp-1", "occurred_at": "2026-11-25T12:00:00.000Z", "created_at": "2026-11-25T12:00:00.000Z", "updated_at": "2026-11-25T12:00:00.000Z"},
+    {"id": "mov-2", "ingredient_id": "ing-harina", "kind": "order_use", "quantity": "-1176.4706", "order_id": "ord-1", "occurred_at": "2026-11-25T13:00:00.000Z", "created_at": "2026-11-25T13:00:00.000Z", "updated_at": "2026-11-25T13:00:00.000Z"},
+    {"id": "mov-3", "ingredient_id": "ing-harina", "kind": "external_use", "quantity": "-200", "note": "Prueba de cocina", "occurred_at": "2026-11-26T09:00:00.000Z", "created_at": "2026-11-26T09:00:00.000Z", "updated_at": "2026-11-26T09:00:00.000Z"},
+    {"id": "mov-4", "ingredient_id": "ing-harina", "kind": "waste", "quantity": "-50", "note": "Se humedeció", "occurred_at": "2026-11-26T11:00:00.000Z", "created_at": "2026-11-26T11:00:00.000Z", "updated_at": "2026-11-26T11:00:00.000Z"},
+    {"id": "mov-5", "ingredient_id": "ing-harina", "kind": "count", "quantity": "26.4706", "counted_quantity": "1600", "occurred_at": "2026-11-27T08:00:00.000Z", "created_at": "2026-11-27T08:00:00.000Z", "updated_at": "2026-11-27T08:00:00.000Z"},
+    {"id": "mov-6", "ingredient_id": "ing-harina", "kind": "purchase", "quantity": "1000", "occurred_at": "2026-11-24T10:00:00.000Z", "created_at": "2026-11-24T10:00:00.000Z", "updated_at": "2026-11-24T10:05:00.000Z", "deleted_at": "2026-11-24T10:05:00.000Z"},
+    {"id": "mov-7", "ingredient_id": "ing-azucar", "kind": "future_kind", "quantity": "500", "occurred_at": "2026-11-27T09:00:00.000Z", "created_at": "2026-11-27T09:00:00.000Z", "updated_at": "2026-11-27T09:00:00.000Z"},
+    {"id": "mov-8", "ingredient_id": "ing-harina", "kind": "purchase", "quantity": "1500", "supplier_id": "sup-puesto", "total_cents": 4200, "occurred_at": "2026-12-08T09:00:00.000Z", "created_at": "2026-12-08T09:00:00.000Z", "updated_at": "2026-12-08T09:00:00.000Z"},
+    {"id": "mov-9", "ingredient_id": "ing-harina", "kind": "purchase", "quantity": "2500", "presentation_id": "pres-harina", "supplier_id": "sup-tienda", "occurred_at": "2026-12-08T09:30:00.000Z", "created_at": "2026-12-08T09:30:00.000Z", "updated_at": "2026-12-08T09:30:00.000Z"},
+    {"id": "mov-10", "ingredient_id": "ing-harina", "kind": "adjustment", "quantity": "100", "note": "Encontré una bolsa", "occurred_at": "2026-12-08T10:00:00.000Z", "created_at": "2026-12-08T10:00:00.000Z", "updated_at": "2026-12-08T10:00:00.000Z"},
+    {"id": "mov-11", "ingredient_id": "ing-harina", "kind": "adjustment", "quantity": "-80", "note": "Se cayó", "occurred_at": "2026-12-08T10:30:00.000Z", "created_at": "2026-12-08T10:30:00.000Z", "updated_at": "2026-12-08T10:30:00.000Z"},
+    {"id": "mov-12", "ingredient_id": "ing-harina", "kind": "count", "quantity": "20", "counted_quantity": "5000", "sources": [{"reason": "given_extra", "quantity": "10"}, {"reason": "leftover", "presentation_id": "pres-harina", "quantity": "10", "note": "Sobró una bolsa"}], "occurred_at": "2026-12-08T11:00:00.000Z", "created_at": "2026-12-08T11:00:00.000Z", "updated_at": "2026-12-08T11:00:00.000Z"},
+    {"id": "mov-13", "ingredient_id": "ing-harina", "kind": "count", "quantity": "-30", "counted_quantity": "4990", "sources": [{"reason": "waste", "quantity": "30"}], "occurred_at": "2026-12-08T11:30:00.000Z", "created_at": "2026-12-08T11:30:00.000Z", "updated_at": "2026-12-08T11:30:00.000Z"},
+    {"id": "mov-14", "ingredient_id": "ing-leche", "kind": "purchase", "quantity": "5000", "occurred_at": "2026-12-08T12:00:00.000Z", "created_at": "2026-12-08T12:00:00.000Z", "updated_at": "2026-12-08T12:00:00.000Z"},
+    {"id": "mov-15", "ingredient_id": "ing-leche", "kind": "order_use", "quantity": "-200", "presentation_id": "pres-lala", "order_id": "ord-2", "uses": [{"recipe_id": "rec-pastel", "recipe_name": "Pastel", "quantity": "200"}], "occurred_at": "2026-12-08T12:30:00.000Z", "created_at": "2026-12-08T12:30:00.000Z", "updated_at": "2026-12-08T12:30:00.000Z"},
+    {"id": "mov-16", "ingredient_id": "ing-leche", "kind": "order_use", "quantity": "-300", "presentation_id": "pres-nutrileche", "order_id": "ord-2", "uses": [{"recipe_id": "rec-frappe", "recipe_name": "Frappé", "quantity": "300"}], "occurred_at": "2026-12-08T12:30:00.000Z", "created_at": "2026-12-08T12:30:00.000Z", "updated_at": "2026-12-08T12:30:00.000Z"},
+    {"id": "mov-17", "ingredient_id": "ing-leche", "kind": "adjustment", "quantity": "-100", "presentation_id": "pres-lala", "note": "Se derramó", "occurred_at": "2026-12-08T13:00:00.000Z", "created_at": "2026-12-08T13:00:00.000Z", "updated_at": "2026-12-08T13:00:00.000Z"},
+    {"id": "mov-18", "ingredient_id": "ing-leche", "kind": "count", "quantity": "-400", "counted_quantity": "4000", "counts": [{"presentation_id": "pres-lala", "quantity": "1500"}, {"presentation_id": "pres-nutrileche", "quantity": "1500"}, {"quantity": "1000"}], "occurred_at": "2026-12-08T14:00:00.000Z", "created_at": "2026-12-08T14:00:00.000Z", "updated_at": "2026-12-08T14:00:00.000Z"}
+  ]
+}

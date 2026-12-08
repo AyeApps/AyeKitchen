@@ -127,6 +127,23 @@ struct FrozenBackupTests {
         #expect(data.stockMovements.first { $0.id == "mov-2" }?.uses == nil)
     }
 
+    @Test("El respaldo del 2026-12-08d conserva el conteo por fuente")
+    func knownValues20261208d() throws {
+        let url = try #require(try Self.fixtureURLs().first { $0.lastPathComponent == "backup_v1_2026-12-08d.json" })
+        let data = try KitchenCoding.decode(Data(contentsOf: url))
+        #expect(data.schemaVersion == 1)
+        let conteo = try #require(data.stockMovements.first { $0.id == "mov-18" })
+        #expect(conteo.kind == .count && conteo.quantity == "-400" && conteo.countedQuantity == "4000")
+        #expect(conteo.counts == [
+            StockCounted(presentationId: "pres-lala", quantity: "1500"),
+            StockCounted(presentationId: "pres-nutrileche", quantity: "1500"),
+            StockCounted(presentationId: nil, quantity: "1000"),
+        ])
+        #expect(data.stockMovements.first { $0.id == "mov-12" }?.counts == nil)
+        #expect(data.stockOnHand(ingredientId: "ing-leche") == 4000)
+        #expect(data.stockBySource(ingredientId: "ing-leche").reduce(Decimal(0)) { $0 + $1.expected } == 4000)
+    }
+
     /// Todo lo que hay en `before` debe estar igual en `after` (un `null` en `before` equivale a no estar).
     /// `after` puede traer llaves de más (campos nuevos con valor por defecto).
     private static func compare(_ before: Any, _ after: Any?, path: String, problems: inout [String]) {

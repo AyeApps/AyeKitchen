@@ -637,3 +637,228 @@ struct InventoryK13Tests {
         #expect(!String(decoding: try KitchenCoding.encode(w.data), as: UTF8.self).contains("uses"))
     }
 }
+
+@Suite("K14: inventario por fuente, historial de uso y conteo por fuente")
+struct SourceStockTests {
+    private let base = KitchenCoding.parseDate("2026-12-01T10:00:00.000Z")!
+    private let ing = "ing-leche"
+
+    private func at(_ minutes: Int) -> Date { base.addingTimeInterval(Double(minutes) * 60) }
+
+    private func mov(_ id: String, _ kind: StockMovementKind, _ qty: String, min: Int, pres: String? = nil,
+                     order: String? = nil, counted: String? = nil, sources: [StockSource]? = nil,
+                     uses: [StockUse]? = nil, counts: [StockCounted]? = nil, deleted: Bool = false) -> StockMovement {
+        StockMovement(id: id, ingredientId: ing, kind: kind, quantity: qty, countedQuantity: counted,
+                      presentationId: pres, orderId: order, occurredAt: at(min), createdAt: at(min),
+                      updatedAt: at(min), deletedAt: deleted ? at(min) : nil,
+                      sources: sources, uses: uses, counts: counts)
+    }
+
+    private func data(_ movs: [StockMovement]) -> KitchenData {
+        var d = KitchenData.empty(deviceId: "dev-test")
+        d.stockMovements = movs
+        return d
+    }
+
+    private func balances(_ d: KitchenData) -> [String: Decimal] {
+        var out: [String: Decimal] = [:]
+        for row in d.stockBySource(ingredientId: ing) { out[row.presentationId ?? "bulk"] = row.expected }
+        return out
+    }
+
+    private func expectInvariant(_ d: KitchenData) {
+        let sum = d.stockBySource(ingredientId: ing).reduce(Decimal(0)) { $0 + $1.expected }
+        #expect(sum == d.stockOnHand(ingredientId: ing))
+    }
+
+    @Test("Compras de dos marcas y a granel")
+    func purchases() {
+        let d = data([
+            mov("a", .purchase, "1000", min: 0, pres: "lala"),
+            mov("b", .purchase, "2000", min: 1, pres: "nutri"),
+            mov("c", .purchase, "500", min: 2),
+        ])
+        #expect(balances(d) == ["lala": 1000, "nutri": 2000, "bulk": 500])
+        #expect(d.stockBySource(ingredientId: ing).map(\.presentationId) == ["lala", "nutri", nil])
+        expectInvariant(d)
+    }
+
+    @Test("Descuentos de K13 por marca")
+    func k13Uses() {
+        let d = data([
+            mov("a", .purchase, "1000", min: 0, pres: "lala"),
+            mov("b", .purchase, "2000", min: 1, pres: "nutri"),
+            mov("c", .orderUse, "-300", min: 2, pres: "lala", order: "o1", uses: [StockUse(recipeId: "r", recipeName: "R", quantity: "300")]),
+            mov("d", .orderUse, "-100", min: 3, order: "o1", uses: [StockUse(recipeId: "r", recipeName: "R", quantity: "100")]),
+        ])
+        // El descuento sin marca (100) deja la fuente nula negativa y se cubre desde la marca más vieja.
+        #expect(balances(d) == ["lala": 600, "nutri": 2000, "bulk": 0])
+        expectInvariant(d)
+    }
+
+    @Test("Descuento antiguo sin uses: primero entra primero sale, aproximado")
+    func oldOrderUse() {
+        let d = data([
+            mov("a", .purchase, "1000", min: 0, pres: "lala"),
+            mov("b", .purchase, "2000", min: 1, pres: "nutri"),
+            mov("c", .orderUse, "-1500", min: 2, order: "o1"),
+        ])
+        #expect(balances(d) == ["lala": 0, "nutri": 1500, "bulk": 0])
+        let rows = d.stockBySource(ingredientId: ing)
+        #expect(rows.first { $0.presentationId == "lala" }?.isApproximate == true)
+        #expect(rows.first { $0.presentationId == "nutri" }?.isApproximate == true)
+        expectInvariant(d)
+    }
+
+    @Test("Ajuste a una marca y salida sin marca cubierta desde otra fuente")
+    func adjustmentAndCover() {
+        var d = data([
+            mov("a", .purchase, "1000", min: 0, pres: "lala"),
+            mov("b", .adjustment, "-200", min: 1, pres: "lala"),
+        ])
+        #expect(balances(d)["lala"] == 800)
+        expectInvariant(d)
+        // Una merma sin marca: la fuente nula se quedaría negativa y se cubre desde la marca.
+        d.stockMovements.append(mov("c", .waste, "-300", min: 2))
+        #expect(balances(d) == ["lala": 500, "bulk": 0])
+        #expect(d.stockBySource(ingredientId: ing).first { $0.presentationId == "lala" }?.isApproximate == true)
+        expectInvariant(d)
+        // Y si ya no queda nada, el faltante queda en la nula.
+        d.stockMovements.append(mov("e", .externalUse, "-800", min: 3))
+        #expect(balances(d) == ["lala": 0, "bulk": -300])
+        expectInvariant(d)
+    }
+
+    @Test("Conteo por fuente fija los saldos")
+    func countWithCounts() {
+        let d = data([
+            mov("a", .purchase, "1000", min: 0, pres: "lala"),
+            mov("b", .purchase, "500", min: 1),
+            mov("c", .count, "-300", min: 2, counted: "1200",
+                counts: [StockCounted(presentationId: "lala", quantity: "700"), StockCounted(presentationId: nil, quantity: "500")]),
+        ])
+        #expect(balances(d) == ["lala": 700, "bulk": 500])
+        expectInvariant(d)
+    }
+
+    @Test("Conteo sin counts reparte con los orígenes de K12")
+    func countWithSources() {
+        let d = data([
+            mov("a", .purchase, "1000", min: 0, pres: "lala"),
+            mov("b", .purchase, "1000", min: 1, pres: "nutri"),
+            mov("c", .count, "-300", min: 2, counted: "1700",
+                sources: [StockSource(reason: .waste, presentationId: "nutri", quantity: "100"),
+                          StockSource(reason: .used, quantity: "50")]),
+            mov("d", .count, "40", min: 3, counted: "1740",
+                sources: [StockSource(reason: .leftover, presentationId: "lala", quantity: "10")]),
+        ])
+        // c: nutri -100; lo "usado" sin marca (50) se cubre desde lala; sin explicar -150 sale FIFO de lala.
+        // d: lala +10 y lo no explicado +30 a la fuente nula.
+        #expect(balances(d) == ["lala": 810, "nutri": 900, "bulk": 30])
+        expectInvariant(d)
+    }
+
+    @Test("Un saldo que se volvería negativo se cubre desde otra fuente")
+    func negativeCovered() {
+        let d = data([
+            mov("a", .purchase, "100", min: 0, pres: "lala"),
+            mov("b", .purchase, "500", min: 1, pres: "nutri"),
+            mov("c", .orderUse, "-300", min: 2, pres: "lala", order: "o1", uses: [StockUse(recipeId: "r", recipeName: "R", quantity: "300")]),
+        ])
+        #expect(balances(d) == ["lala": 0, "nutri": 300, "bulk": 0])
+        #expect(d.stockBySource(ingredientId: ing).first { $0.presentationId == "nutri" }?.isApproximate == true)
+        expectInvariant(d)
+    }
+
+    @Test("Movimientos borrados no cuentan y la nula siempre sale")
+    func deletedAndBulkAlways() {
+        let d = data([mov("a", .purchase, "100", min: 0, pres: "lala", deleted: true)])
+        let rows = d.stockBySource(ingredientId: ing)
+        #expect(rows.count == 1 && rows[0].presentationId == nil && rows[0].expected == 0)
+    }
+
+    @Test("Historial de uso por receta y marca")
+    func usage() {
+        func use(_ id: String, _ q: String, min: Int, pres: String?, order: String, recipe: String, name: String, deleted: Bool = false) -> StockMovement {
+            mov(id, .orderUse, "-" + q, min: min, pres: pres, order: order,
+                uses: [StockUse(recipeId: recipe, recipeName: name, quantity: q)], deleted: deleted)
+        }
+        let d = data([
+            use("a", "200", min: 1, pres: "lala", order: "o1", recipe: "pastel", name: "Pastel"),
+            use("b", "300", min: 1, pres: "nutri", order: "o1", recipe: "frappe", name: "Frappé"),
+            use("c", "250", min: 5, pres: "lala", order: "o2", recipe: "pastel", name: "Pastel"),
+            use("d", "100", min: 6, pres: "nutri", order: "o3", recipe: "pastel", name: "Pastel"),
+            use("e", "999", min: 7, pres: "lala", order: "o4", recipe: "pastel", name: "Pastel", deleted: true),
+            mov("f", .waste, "-50", min: 8),
+            mov("g", .orderUse, "-80", min: 0, order: "o0"),
+        ])
+        let result = d.usageHistory(ingredientId: ing)
+        #expect(result.map(\.recipeId) == ["pastel", "frappe", nil])
+        let pastel = result[0]
+        #expect(pastel.total == 550 && pastel.orderCount == 3 && pastel.lastUsedAt == at(6))
+        #expect(pastel.brands.map(\.presentationId) == ["lala", "nutri"])
+        #expect(pastel.brands[0].total == 450 && pastel.brands[0].orderCount == 2 && pastel.brands[0].lastUsedAt == at(5))
+        #expect(pastel.brands[0].uses.map(\.movementId) == ["c", "a"])
+        #expect(result[1].total == 300 && result[1].brands[0].presentationId == "nutri")
+        #expect(result[2].recipeName == "Sin detalle de receta" && result[2].total == 80 && result[2].brands[0].presentationId == nil)
+    }
+
+    @Test("recordCount con countedBySource")
+    func recordCountBySource() throws {
+        let gen = FixedIdGenerator(prefix: "cs")
+        let ctx = MutationContext(now: base, newId: { gen.next() })
+        var d = KitchenData.empty(deviceId: "dev-test")
+        let leche = try d.createIngredient(name: "Leche", baseUnit: .ml, ctx: ctx)
+        let otra = try d.createIngredient(name: "Crema", baseUnit: .ml, ctx: ctx)
+        let lala = try d.createPresentation(ingredientId: leche.id, brand: "Lala", packageQuantity: "1000", ctx: ctx)
+        let ajena = try d.createPresentation(ingredientId: otra.id, brand: "Otra", packageQuantity: "1000", ctx: ctx)
+        _ = try d.recordPurchase(ingredientId: leche.id, presentationId: lala.id, packages: 2, ctx: ctx)
+
+        // Sin el parámetro: igual que antes.
+        var plain = d
+        let m0 = try plain.recordCount(ingredientId: leche.id, counted: "1500", ctx: ctx)
+        #expect(m0.counts == nil && m0.quantity == "-500")
+
+        let m = try d.recordCount(ingredientId: leche.id, counted: "1500", countedBySource: [
+            CountBySourceInput(presentationId: lala.id, quantity: "1", unitId: "sys.l"),
+            CountBySourceInput(presentationId: nil, quantity: "500"),
+        ], ctx: ctx)
+        #expect(m.quantity == "-500" && m.countedQuantity == "1500")
+        #expect(m.counts == [StockCounted(presentationId: lala.id, quantity: "1000"), StockCounted(presentationId: nil, quantity: "500")])
+        let rows = d.stockBySource(ingredientId: leche.id)
+        #expect(rows.first { $0.presentationId == lala.id }?.expected == 1000)
+        #expect(rows.first { $0.presentationId == nil }?.expected == 500)
+        #expect(rows.reduce(Decimal(0)) { $0 + $1.expected } == d.stockOnHand(ingredientId: leche.id))
+
+        // La suma no coincide con counted: se rechaza y no guarda nada.
+        var bad = d
+        let before = bad.stockMovements.count
+        #expect(throws: DomainError.self) {
+            try bad.recordCount(ingredientId: leche.id, counted: "1500", countedBySource: [
+                CountBySourceInput(presentationId: lala.id, quantity: "1000"),
+                CountBySourceInput(presentationId: nil, quantity: "400"),
+            ], ctx: ctx)
+        }
+        #expect(bad.stockMovements.count == before)
+        // Marca ajena.
+        #expect(throws: DomainError.self) {
+            try bad.recordCount(ingredientId: leche.id, counted: "1000", countedBySource: [
+                CountBySourceInput(presentationId: ajena.id, quantity: "1000"),
+            ], ctx: ctx)
+        }
+        // Fuente repetida.
+        #expect(throws: DomainError.self) {
+            try bad.recordCount(ingredientId: leche.id, counted: "1000", countedBySource: [
+                CountBySourceInput(presentationId: lala.id, quantity: "500"),
+                CountBySourceInput(presentationId: lala.id, quantity: "500"),
+            ], ctx: ctx)
+        }
+        // Cantidad negativa.
+        #expect(throws: DomainError.self) {
+            try bad.recordCount(ingredientId: leche.id, counted: "1000", countedBySource: [
+                CountBySourceInput(presentationId: lala.id, quantity: "-500"),
+                CountBySourceInput(presentationId: nil, quantity: "1500"),
+            ], ctx: ctx)
+        }
+    }
+}

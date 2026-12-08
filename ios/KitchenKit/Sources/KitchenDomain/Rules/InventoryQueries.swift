@@ -511,3 +511,297 @@ extension KitchenData {
         return entries.map(\.item)
     }
 }
+
+// MARK: - K14: inventario por fuente e historial de uso
+
+/// K14: cuánto se espera que haya de un ingrediente en una fuente (una marca o a granel).
+public struct SourceStock: Sendable, Hashable, Identifiable {
+    /// Nulo = a granel o sin marca.
+    public var presentationId: String?
+    /// Esperado en la unidad base (exacto: la suma de todas las fuentes es `stockOnHand`).
+    public var expected: Decimal
+    /// Verdadero si en el cálculo se repartió algo por primero-entra-primero-sale (datos sin fuente conocida).
+    public var isApproximate: Bool
+
+    public var id: String { presentationId ?? "bulk" }
+
+    public init(presentationId: String? = nil, expected: Decimal, isApproximate: Bool = false) {
+        self.presentationId = presentationId
+        self.expected = expected
+        self.isApproximate = isApproximate
+    }
+}
+
+/// K14: un uso de un ingrediente en un pedido.
+public struct UsageEntry: Sendable, Hashable, Identifiable {
+    public var movementId: String
+    public var orderId: String?
+    public var date: Date
+    /// Positiva, en la unidad base.
+    public var quantity: Decimal
+
+    public var id: String { movementId + "|" + String(describing: quantity) }
+
+    public init(movementId: String, orderId: String?, date: Date, quantity: Decimal) {
+        self.movementId = movementId
+        self.orderId = orderId
+        self.date = date
+        self.quantity = quantity
+    }
+}
+
+/// K14: uso de un ingrediente por una receta, de una marca.
+public struct BrandUsage: Sendable, Hashable, Identifiable {
+    /// Nulo = a granel o sin marca.
+    public var presentationId: String?
+    public var total: Decimal
+    public var orderCount: Int
+    public var lastUsedAt: Date
+    /// Del más reciente al más viejo.
+    public var uses: [UsageEntry]
+
+    public var id: String { presentationId ?? "bulk" }
+
+    public init(presentationId: String?, total: Decimal, orderCount: Int, lastUsedAt: Date, uses: [UsageEntry]) {
+        self.presentationId = presentationId
+        self.total = total
+        self.orderCount = orderCount
+        self.lastUsedAt = lastUsedAt
+        self.uses = uses
+    }
+}
+
+/// K14: uso de un ingrediente por una receta. `recipeId` nulo = "Sin detalle de receta" (datos anteriores a K13).
+public struct RecipeUsage: Sendable, Hashable, Identifiable {
+    public var recipeId: String?
+    public var recipeName: String
+    public var total: Decimal
+    public var orderCount: Int
+    public var lastUsedAt: Date
+    public var brands: [BrandUsage]
+
+    public var id: String { recipeId ?? "no-detail" }
+
+    public init(recipeId: String?, recipeName: String, total: Decimal, orderCount: Int, lastUsedAt: Date, brands: [BrandUsage]) {
+        self.recipeId = recipeId
+        self.recipeName = recipeName
+        self.total = total
+        self.orderCount = orderCount
+        self.lastUsedAt = lastUsedAt
+        self.brands = brands
+    }
+}
+
+extension KitchenData {
+
+    /// Texto de la receta especial para descuentos anteriores a K13.
+    public static let usageWithoutRecipeName = "Sin detalle de receta"
+
+    /// K14: cuánto se espera que haya en cada fuente (marca o a granel). La suma es exactamente `stockOnHand`.
+    /// Solo devuelve fuentes con saldo distinto de cero o con alguna compra; la fuente nula siempre.
+    public func stockBySource(ingredientId: String) -> [SourceStock] {
+        typealias Source = String?
+        var balance: [Source: Decimal] = [:]
+        var firstSeen: [Source: Int] = [:]
+        var approximate: Set<Source> = []
+        var purchased: Set<Source> = []
+        var seq = 0
+
+        func touch(_ s: Source) {
+            if firstSeen[s] == nil { seq += 1; firstSeen[s] = seq }
+        }
+        func total() -> Decimal { balance.values.reduce(Decimal(0), +) }
+        /// Fuentes con saldo positivo, de la más vieja a la más nueva; la nula cuenta como la más nueva.
+        func fifoOrder(excluding ex: Source?) -> [Source] {
+            balance.keys
+                .filter { key in (balance[key] ?? 0) > 0 && (ex == nil || key != ex!) }
+                .sorted { a, b in
+                    if (a == nil) != (b == nil) { return b == nil }
+                    let fa = firstSeen[a] ?? Int.max, fb = firstSeen[b] ?? Int.max
+                    if fa != fb { return fa < fb }
+                    return (a ?? "") < (b ?? "")
+                }
+        }
+        /// Quita `amount` de las fuentes con saldo (primero entra, primero sale); devuelve lo que no se pudo cubrir.
+        func fifo(_ amount: Decimal, excluding: Source?) -> Decimal {
+            var remaining = amount
+            for s in fifoOrder(excluding: excluding) where remaining > 0 {
+                let available = balance[s] ?? 0
+                let take = min(available, remaining)
+                balance[s] = available - take
+                remaining -= take
+                approximate.insert(s)
+            }
+            return remaining
+        }
+        /// Ninguna fuente queda negativa mientras otra tenga con qué cubrirla; el faltante final queda en la nula.
+        func normalize() {
+            let negatives = balance.keys.filter { $0 != nil && (balance[$0] ?? 0) < 0 }
+            for s in negatives {
+                let shortfall = -(balance[s] ?? 0)
+                balance[s] = 0
+                let rem = fifo(shortfall, excluding: .some(s))
+                if rem > 0 { balance[nil, default: 0] -= rem }
+            }
+            if let nilBalance = balance[nil], nilBalance < 0 {
+                let rem = fifo(-nilBalance, excluding: .some(nil))
+                balance[nil] = -rem
+            }
+        }
+        func add(_ s: Source, _ amount: Decimal) {
+            balance[s, default: 0] += amount
+            touch(s)
+        }
+        func subtract(_ s: Source, _ amount: Decimal) {
+            balance[s, default: 0] -= amount
+        }
+        /// Aplica un cambio sin fuente conocida: suma va a la nula, resta se reparte primero-entra-primero-sale.
+        func applyUnknown(_ delta: Decimal) {
+            if delta > 0 {
+                add(nil, delta)
+            } else if delta < 0 {
+                let rem = fifo(-delta, excluding: nil)
+                if rem > 0 { balance[nil, default: 0] -= rem }
+            }
+        }
+
+        balance[nil] = 0
+        let movements = stockMovements
+            .filter { $0.isActive && $0.ingredientId == ingredientId }
+            .sorted { a, b in
+                if a.occurredAt != b.occurredAt { return a.occurredAt < b.occurredAt }
+                if a.createdAt != b.createdAt { return a.createdAt < b.createdAt }
+                return a.id < b.id
+            }
+
+        for mov in movements {
+            let delta = Qty.decimal(mov.quantity) ?? 0
+            let expectedTotal = total() + delta
+
+            switch mov.kind {
+            case .count:
+                if let counts = mov.counts, !counts.isEmpty {
+                    for c in counts {
+                        balance[c.presentationId] = Qty.decimal(c.quantity) ?? 0
+                        touch(c.presentationId)
+                    }
+                    applyUnknown(expectedTotal - total())
+                } else if delta != 0 {
+                    var explained: Decimal = 0
+                    let sign: Decimal = delta > 0 ? 1 : -1
+                    for src in mov.sources ?? [] {
+                        let q = Qty.decimal(src.quantity) ?? 0
+                        guard q > 0 else { continue }
+                        let part = min(q, delta < 0 ? -delta - explained : delta - explained)
+                        guard part > 0 else { continue }
+                        explained += part
+                        if sign > 0 { add(src.presentationId, part) } else { subtract(src.presentationId, part) }
+                    }
+                    applyUnknown(delta - sign * explained)
+                }
+            case .purchase:
+                if delta > 0 {
+                    add(mov.presentationId, delta)
+                    purchased.insert(mov.presentationId)
+                } else if delta < 0 {
+                    subtract(mov.presentationId, -delta)
+                }
+            case .orderUse:
+                if delta < 0 {
+                    if mov.uses != nil || mov.presentationId != nil {
+                        subtract(mov.presentationId, -delta)
+                    } else {
+                        applyUnknown(delta)
+                    }
+                } else if delta > 0 {
+                    add(mov.presentationId, delta)
+                }
+            default:
+                if delta > 0 {
+                    add(mov.presentationId, delta)
+                } else if delta < 0 {
+                    subtract(mov.presentationId, -delta)
+                }
+            }
+            normalize()
+        }
+
+        var rows: [(order: Int, row: SourceStock)] = []
+        for (s, value) in balance where s == nil || value != 0 || purchased.contains(s) {
+            rows.append((s == nil ? Int.max : (firstSeen[s] ?? Int.max - 1),
+                         SourceStock(presentationId: s, expected: value, isApproximate: approximate.contains(s))))
+        }
+        rows.sort { a, b in
+            if a.order != b.order { return a.order < b.order }
+            return (a.row.presentationId ?? "") < (b.row.presentationId ?? "")
+        }
+        return rows.map(\.row)
+    }
+
+    /// K14: historial de uso en pedidos de un ingrediente, por receta y dentro de cada receta por marca.
+    /// Las recetas van de mayor a menor total usado. Los descuentos anteriores a K13 (sin `uses`) van en
+    /// "Sin detalle de receta". No incluye mermas, ajustes ni usos fuera de la app.
+    public func usageHistory(ingredientId: String) -> [RecipeUsage] {
+        struct Key: Hashable { var recipeId: String?; var presentationId: String? }
+        var entries: [Key: [UsageEntry]] = [:]
+        var names: [String?: String] = [:]
+
+        for mov in stockMovements where mov.isActive && mov.ingredientId == ingredientId && mov.kind == .orderUse {
+            if let uses = mov.uses {
+                for use in uses {
+                    guard let q = Qty.decimal(use.quantity), q > 0 else { continue }
+                    names[use.recipeId] = names[use.recipeId] ?? use.recipeName
+                    entries[Key(recipeId: use.recipeId, presentationId: mov.presentationId), default: []]
+                        .append(UsageEntry(movementId: mov.id, orderId: mov.orderId, date: mov.occurredAt, quantity: q))
+                }
+            } else {
+                guard let delta = Qty.decimal(mov.quantity), delta < 0 else { continue }
+                names[nil] = Self.usageWithoutRecipeName
+                entries[Key(recipeId: nil, presentationId: mov.presentationId), default: []]
+                    .append(UsageEntry(movementId: mov.id, orderId: mov.orderId, date: mov.occurredAt, quantity: -delta))
+            }
+        }
+
+        func orderCount(_ list: [UsageEntry]) -> Int {
+            Set(list.map { $0.orderId ?? "mov:" + $0.movementId }).count
+        }
+
+        var byRecipe: [String?: [BrandUsage]] = [:]
+        for (key, list) in entries {
+            let sorted = list.sorted { a, b in
+                if a.date != b.date { return a.date > b.date }
+                return a.movementId > b.movementId
+            }
+            byRecipe[key.recipeId, default: []].append(BrandUsage(
+                presentationId: key.presentationId,
+                total: sorted.reduce(Decimal(0)) { $0 + $1.quantity },
+                orderCount: orderCount(sorted),
+                lastUsedAt: sorted[0].date,
+                uses: sorted
+            ))
+        }
+
+        var result: [RecipeUsage] = byRecipe.map { recipeId, brands in
+            let sortedBrands = brands.sorted { a, b in
+                if a.total != b.total { return a.total > b.total }
+                return (a.presentationId ?? "") < (b.presentationId ?? "")
+            }
+            let all = sortedBrands.flatMap(\.uses)
+            return RecipeUsage(
+                recipeId: recipeId,
+                recipeName: names[recipeId] ?? Self.usageWithoutRecipeName,
+                total: sortedBrands.reduce(Decimal(0)) { $0 + $1.total },
+                orderCount: orderCount(all),
+                lastUsedAt: all.map(\.date).max() ?? Date.distantPast,
+                brands: sortedBrands
+            )
+        }
+        result.sort { a, b in
+            if a.total != b.total { return a.total > b.total }
+            let cmp = compareNamesInsensitive(a.recipeName, b.recipeName)
+            if cmp != .orderedSame { return cmp == .orderedAscending }
+            return (a.recipeId ?? "") < (b.recipeId ?? "")
+        }
+        return result
+    }
+}

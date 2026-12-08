@@ -282,6 +282,7 @@ extension KitchenData {
         occurredAt: Date? = nil,
         note: String? = nil,
         sources: [CountSourceInput]? = nil,
+        countedBySource: [CountBySourceInput]? = nil,
         ctx: MutationContext = MutationContext()
     ) throws -> StockMovement {
         var copy = self
@@ -338,6 +339,34 @@ extension KitchenData {
             savedSources = list
         }
 
+        var savedCounts: [StockCounted]?
+        if let countedBySource, !countedBySource.isEmpty {
+            var list: [StockCounted] = []
+            var seen: Set<String> = []
+            var sum: Decimal = 0
+            for input in countedBySource {
+                if let presId = input.presentationId {
+                    guard let pres = copy.presentations.active(presId), pres.ingredientId == ingredientId else {
+                        throw DomainError.invalidReference(detail: "Esa marca no es de este ingrediente")
+                    }
+                }
+                let key = input.presentationId ?? "\u{0}bulk"
+                guard seen.insert(key).inserted else {
+                    throw DomainError.invalidValue(detail: "No repitas la misma marca en el conteo")
+                }
+                let inBase = try copy.parseAndConvertToBase(quantity: input.quantity, unitId: input.unitId, ingredient: ingredient)
+                guard inBase >= 0 else {
+                    throw DomainError.invalidValue(detail: "Lo contado no puede ser negativo")
+                }
+                sum += inBase
+                list.append(StockCounted(presentationId: input.presentationId, quantity: Qty.text(inBase)))
+            }
+            guard sum == countedInBase else {
+                throw DomainError.invalidValue(detail: "El total contado no coincide con la suma de las marcas")
+            }
+            savedCounts = list
+        }
+
         let movement = StockMovement(
             id: ctx.newId(),
             ingredientId: ingredientId,
@@ -348,7 +377,8 @@ extension KitchenData {
             occurredAt: occurredAt ?? ctx.now,
             createdAt: ctx.now,
             updatedAt: ctx.now,
-            sources: savedSources
+            sources: savedSources,
+            counts: savedCounts
         )
 
         copy.stockMovements.append(movement)
@@ -527,6 +557,19 @@ public struct CountSourceInput: Sendable, Hashable {
         self.quantity = quantity
         self.unitId = unitId
         self.note = note
+    }
+}
+
+/// K14: lo contado de una fuente en un conteo, tal como lo escribe la persona (nulo = a granel o sin marca).
+public struct CountBySourceInput: Sendable, Hashable {
+    public var presentationId: String?
+    public var quantity: String
+    public var unitId: String?
+
+    public init(presentationId: String? = nil, quantity: String, unitId: String? = nil) {
+        self.presentationId = presentationId
+        self.quantity = quantity
+        self.unitId = unitId
     }
 }
 
