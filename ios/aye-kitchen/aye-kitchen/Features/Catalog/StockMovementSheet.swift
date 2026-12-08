@@ -430,11 +430,13 @@ struct StockMovementSheet: View {
                 countRowView($row)
             }
 
-            Text("Si lo esperado dice aprox., al guardar lo que escribas (o lo esperado, si lo dejas vacío) queda como la cuenta real de esa fuente.")
-                .font(.footnote)
-                .foregroundStyle(.inkMuted)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, Spacing.xs)
+            if model.countHasApproximateRow {
+                Text("Si lo esperado dice aprox., al guardar lo que escribas (o lo esperado, si lo dejas vacío) queda como la cuenta real de esa fuente.")
+                    .font(.footnote)
+                    .foregroundStyle(.inkMuted)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, Spacing.xs)
+            }
 
             Text(model.countTotalText)
                 .font(.headline.weight(.bold))
@@ -560,10 +562,14 @@ struct StockMovementSheet: View {
                 sourceLineRow($line)
             }
 
-            Button("Agregar origen") {
+            Button {
                 model.addSourceLine()
+            } label: {
+                Label("Agregar origen", systemImage: "plus")
+                    .font(.subheadline.weight(.semibold))
+                    .frame(minHeight: 44, alignment: .leading)
+                    .contentShape(.rect)
             }
-            .font(.subheadline.weight(.semibold))
             .tint(Color.accentColor)
 
             Text(model.unexplainedText)
@@ -660,7 +666,7 @@ struct StockMovementSheet: View {
         let difference = model.rowDifferenceText(current)
 
         VStack(alignment: .leading, spacing: Spacing.sm) {
-            VStack(alignment: .leading, spacing: Spacing.xs) {
+            let sourceTitle = VStack(alignment: .leading, spacing: Spacing.xs) {
                 Text(model.rowName(current))
                     .font(.body.weight(.semibold))
                     .foregroundStyle(.inkPrimary)
@@ -674,15 +680,46 @@ struct StockMovementSheet: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(model.rowAccessibilityLabel(current))
 
+            let hasInput = model.rowHasInput(current)
+            let shortcut = Button {
+                if hasInput {
+                    model.clearRow(rowId: current.id)
+                } else {
+                    model.setRowEqualToExpected(rowId: current.id)
+                }
+            } label: {
+                Text(hasInput ? "Borrar" : "Igual")
+                    .font(.subheadline.weight(.semibold))
+                    .frame(minWidth: 44, minHeight: 44)
+                    .contentShape(.rect)
+            }
+            .tint(Color.accentColor)
+            .accessibilityLabel(hasInput
+                ? "Borrar lo escrito de \(model.rowBrandName(current))"
+                : "Dejar \(model.rowBrandName(current)) igual a lo esperado")
+
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: Spacing.xs) {
+                    sourceTitle
+                    shortcut
+                }
+            } else {
+                HStack(alignment: .top, spacing: Spacing.sm) {
+                    sourceTitle
+                    Spacer(minLength: Spacing.sm)
+                    shortcut
+                }
+            }
+
             if isBrand {
                 countPackagesControls(row)
             }
 
             let looseControls = VStack(alignment: .leading, spacing: Spacing.sm) {
-                KitchenTextField(
+                CountAmountField(
                     label: isBrand ? "Más suelto" : "Hay",
-                    text: row.quantityText,
-                    keyboard: .decimalPad
+                    prompt: model.loosePlaceholder(current),
+                    text: row.quantityText
                 )
                 InventoryUnitPicker(
                     options: model.unitOptions,
@@ -707,6 +744,35 @@ struct StockMovementSheet: View {
                     .foregroundStyle(.accentTextDeep)
                     .accessibilityHidden(true)
             }
+
+            if model.rowWroteZero(current) {
+                let zeroWarning = Text("Escribiste 0: se guardará que ya no tienes \(model.rowBrandName(current)).")
+                    .font(.subheadline)
+                    .foregroundStyle(.warningText)
+                    .fixedSize(horizontal: false, vertical: true)
+                let undo = Button {
+                    model.clearRow(rowId: current.id)
+                } label: {
+                    Text("Deshacer")
+                        .font(.subheadline.weight(.semibold))
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(.rect)
+                }
+                .tint(Color.accentColor)
+                .accessibilityLabel("Deshacer el cero de \(model.rowBrandName(current))")
+                if dynamicTypeSize.isAccessibilitySize {
+                    VStack(alignment: .leading, spacing: Spacing.xs) {
+                        zeroWarning
+                        undo
+                    }
+                } else {
+                    HStack(alignment: .center, spacing: Spacing.sm) {
+                        zeroWarning
+                        Spacer(minLength: Spacing.sm)
+                        undo
+                    }
+                }
+            }
         }
         .padding(Spacing.md)
         .overlay {
@@ -729,7 +795,7 @@ struct StockMovementSheet: View {
             }
             .accessibilityLabel("Medio paquete menos")
 
-            TextField("Paquetes", text: row.packagesText)
+            TextField("", text: row.packagesText, prompt: Text(model.packagesPlaceholder(current)))
                 .keyboardType(.decimalPad)
                 .multilineTextAlignment(.center)
                 .font(.body.weight(.semibold))
@@ -788,6 +854,41 @@ struct StockMovementSheet: View {
                 RoundedRectangle(cornerRadius: Radius.card)
                     .strokeBorder(.borderInput, lineWidth: 1.5)
             }
+        }
+    }
+}
+
+// MARK: - Campo de cantidad del conteo (con sugerencia)
+
+/// Igual que `KitchenTextField`, pero con una sugerencia en color tenue cuando está vacío.
+private struct CountAmountField: View {
+    let label: String
+    let prompt: String
+    @Binding var text: String
+
+    @FocusState private var isFocused: Bool
+    @ScaledMetric(relativeTo: .body) private var minHeight: CGFloat = 56
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Spacing.sm) {
+            Text(label)
+                .font(.subheadline.weight(.bold))
+                .foregroundStyle(.inkPrimary)
+                .accessibilityHidden(true)
+
+            TextField("", text: $text, prompt: Text(prompt).foregroundStyle(.inkMuted))
+                .font(.body)
+                .foregroundStyle(.inkPrimary)
+                .keyboardType(.decimalPad)
+                .focused($isFocused)
+                .padding(.horizontal, 18)
+                .frame(minHeight: minHeight)
+                .background(.surfaceInput, in: .rect(cornerRadius: Radius.card))
+                .overlay {
+                    RoundedRectangle(cornerRadius: Radius.card)
+                        .strokeBorder(isFocused ? Color.accentColor : Color.borderInput, lineWidth: isFocused ? 2 : 1.5)
+                }
+                .accessibilityLabel(label)
         }
     }
 }
@@ -851,6 +952,20 @@ private func makePackagesPlusLoosePreview() -> (StockMovementModel, LocalStore) 
 
 #Preview("Conteo con paquetes y suelto - Claro") {
     let (model, store) = makePackagesPlusLoosePreview()
+    StockMovementSheet(model: model, store: store)
+}
+
+private func makeWroteZeroPreview() -> (StockMovementModel, LocalStore) {
+    let (model, store) = makeGuidedCountPreview()
+    if let idx = model.countRows.firstIndex(where: { $0.presentationId == "pres-selecta" }) {
+        model.countRows[idx].quantityText = ""
+        model.countRows[idx].packagesText = "0"
+    }
+    return (model, store)
+}
+
+#Preview("Conteo con Escribiste 0 - Claro") {
+    let (model, store) = makeWroteZeroPreview()
     StockMovementSheet(model: model, store: store)
 }
 

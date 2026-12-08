@@ -313,11 +313,85 @@ extension StockSourceReason {
     }
 
     /// Suma o resta medio paquete en una fila; nunca baja de 0 ni sube de 10,000.
+    /// Con el campo vacío parte de lo esperado (al medio paquete más cercano), no de cero.
     func stepPackages(rowId: UUID, by delta: Decimal) {
         guard let idx = countRows.firstIndex(where: { $0.id == rowId }) else { return }
-        let current = Self.packagesValue(countRows[idx].packagesText) ?? 0
+        let row = countRows[idx]
+        let current: Decimal
+        if row.packagesText.trimmingCharacters(in: .whitespaces).isEmpty {
+            current = rowExpectedPackages(row).map { Self.rounded($0 * 2, scale: 0) / 2 } ?? 0
+        } else {
+            current = Self.packagesValue(row.packagesText) ?? 0
+        }
         let next = min(max(current + delta, 0), 10_000)
         countRows[idx].packagesText = Qty.text(next)
+    }
+
+    private static func rounded(_ value: Decimal, scale: Int) -> Decimal {
+        var input = value
+        var output = Decimal()
+        NSDecimalRound(&output, &input, scale, .plain)
+        return output
+    }
+
+    /// Lo esperado de una fila de marca expresado en paquetes; nulo si no hay tamaño válido o lo esperado no es mayor que cero.
+    func rowExpectedPackages(_ row: CountRow) -> Decimal? {
+        guard row.presentationId != nil, let size = packageSize(row), size > 0, row.expected > 0 else { return nil }
+        return row.expected / size
+    }
+
+    /// Sugerencia del campo Paquetes cuando está vacío ("1", "0.5").
+    func packagesPlaceholder(_ row: CountRow) -> String {
+        guard let packs = rowExpectedPackages(row) else { return "0" }
+        return Qty.text(Self.rounded(packs, scale: 2))
+    }
+
+    /// Sugerencia de los campos "Más suelto" y "Hay": lo esperado en unidad base.
+    func loosePlaceholder(_ row: CountRow) -> String {
+        Quantity.format(Qty.text(max(row.expected, 0)))
+    }
+
+    /// Hay algo escrito en la fila (aunque sea inválido).
+    func rowHasInput(_ row: CountRow) -> Bool {
+        !row.packagesText.trimmingCharacters(in: .whitespaces).isEmpty
+            || !row.quantityText.trimmingCharacters(in: .whitespaces).isEmpty
+    }
+
+    /// Vacía la fila (vuelve a "sin contar").
+    func clearRow(rowId: UUID) {
+        guard let idx = countRows.firstIndex(where: { $0.id == rowId }) else { return }
+        countRows[idx].packagesText = ""
+        countRows[idx].quantityText = ""
+    }
+
+    /// Escribe en la fila exactamente lo esperado: en paquetes (enteros o medios) si es una marca con tamaño y se puede expresar así; si no, suelto en unidad base.
+    func setRowEqualToExpected(rowId: UUID) {
+        guard let idx = countRows.firstIndex(where: { $0.id == rowId }) else { return }
+        let row = countRows[idx]
+        let expected = max(row.expected, 0)
+        if row.presentationId != nil, let size = packageSize(row), size > 0 {
+            let packs = expected / size
+            let halves = packs * 2
+            if halves == Self.rounded(halves, scale: 0), packs <= 10_000 {
+                countRows[idx].packagesText = Qty.text(packs)
+                countRows[idx].quantityText = ""
+                return
+            }
+        }
+        countRows[idx].packagesText = ""
+        countRows[idx].quantityText = Qty.text(expected)
+        countRows[idx].unitId = unitOptions.defaultUnitId
+    }
+
+    /// La fila tiene algo escrito que suma cero mientras lo esperado es mayor que cero.
+    func rowWroteZero(_ row: CountRow) -> Bool {
+        guard row.expected > 0, case .value(let v) = countValue(row) else { return false }
+        return v == 0
+    }
+
+    /// Alguna fila declara que lo esperado es aproximado.
+    var countHasApproximateRow: Bool {
+        countRows.contains { $0.isApproximate }
     }
 
     /// Lo escrito en una fila, en unidad base.
@@ -417,7 +491,13 @@ extension StockSourceReason {
     func rowExpectedText(_ row: CountRow) -> String {
         guard let ingredient else { return "" }
         let amount = "\(Quantity.format(Qty.text(max(row.expected, 0)))) \(ingredient.baseUnit.rawValue)"
-        return row.isApproximate ? "Deberías tener \(amount) (aprox.)" : "Deberías tener \(amount)"
+        var text = "Deberías tener \(amount)"
+        if let packs = rowExpectedPackages(row), let size = packageSize(row) {
+            let packsText = Quantity.format(Qty.text(Self.rounded(packs, scale: 2)))
+            let sizeText = "\(Quantity.format(Qty.text(size))) \(ingredient.baseUnit.rawValue)"
+            text += " (\(packsText) \(packs == 1 ? "paquete" : "paquetes") de \(sizeText))"
+        }
+        return row.isApproximate ? "\(text) (aprox.)" : text
     }
 
     /// Diferencia de una fila escrita (escrito menos esperado); nulo si no está escrita.
