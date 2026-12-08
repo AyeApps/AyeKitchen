@@ -1,7 +1,8 @@
 import SwiftUI
+import TipKit
 import KitchenDomain
 
-/// Textos compartidos de "Por fuente" e "Historial de uso".
+/// Textos compartidos de "Por marca y a granel" e "Historial de uso".
 enum UsageText {
     static let bulkName = "A granel o sin marca"
     static let deletedBrandName = "Marca borrada"
@@ -62,9 +63,18 @@ struct IngredientUsageHistoryView: View {
         return all.filter { $0.recipeId != nil } + all.filter { $0.recipeId == nil }
     }
 
+    /// Misma condición que usa la gráfica para mostrar "Todavía no hay datos".
+    private var hasChartData: Bool {
+        UsageLevelsModel(ingredientId: ingredientId, store: store).hasData
+    }
+
     var body: some View {
         List {
             Section {
+                if hasChartData {
+                    TipView(UsageChartTip())
+                        .tipBackground(.surfaceCard)
+                }
                 UsageLevelsChart(ingredientId: ingredientId, store: store)
                     .listRowInsets(EdgeInsets())
                     .listRowBackground(Color.clear)
@@ -297,7 +307,7 @@ private func makeUsagePreviewStore() -> LocalStore {
     .dynamicTypeSize(.accessibility3)
 }
 
-#Preview("Por fuente - Claro") {
+#Preview("Por marca y a granel - Claro") {
     NavigationStack {
         List {
             IngredientInventorySection(ingredientId: "ing-harina", store: makeUsagePreviewStore())

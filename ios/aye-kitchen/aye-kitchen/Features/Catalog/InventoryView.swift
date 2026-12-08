@@ -1,4 +1,5 @@
 import SwiftUI
+import TipKit
 import KitchenDomain
 
 /// Pantalla general de inventario agrupada por estado (bajo el mínimo, con inventario y sin inventario).
@@ -47,6 +48,11 @@ struct InventoryView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
             List {
+                Section {
+                    TipView(InventoryIntroTip())
+                        .tipBackground(.surfaceCard)
+                }
+
                 if !model.belowMinItems.isEmpty {
                     Section("Bajo el mínimo") {
                         rows(for: model.belowMinItems)

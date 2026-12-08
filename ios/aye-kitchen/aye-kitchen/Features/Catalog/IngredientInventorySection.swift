@@ -1,4 +1,5 @@
 import SwiftUI
+import TipKit
 import KitchenDomain
 
 /// Sección "Inventario" dentro del detalle de un ingrediente.
@@ -11,6 +12,17 @@ struct IngredientInventorySection: View {
 
     @State private var movementSheetMode: StockMovementModel.Mode?
     @State private var showingSettingsSheet = false
+
+    /// Un solo consejo a la vez, en orden de prioridad (con y sin el bloque de marcas).
+    @State private var tipsWithSources = TipGroup(.ordered) {
+        InventorySourcesTip()
+        InventoryActionsTip()
+        InventoryMinimumTip()
+    }
+    @State private var tipsWithoutSources = TipGroup(.ordered) {
+        InventoryActionsTip()
+        InventoryMinimumTip()
+    }
 
     init(ingredientId: String, store: LocalStore = .shared) {
         self.ingredientId = ingredientId
@@ -31,6 +43,15 @@ struct IngredientInventorySection: View {
 
     private var sources: [SourceStock] {
         store.data.stockBySource(ingredientId: ingredientId)
+    }
+
+    private var showsSourcesBlock: Bool {
+        let rows = sources
+        return rows.count > 1 || rows.first?.presentationId != nil
+    }
+
+    private var currentTip: (any Tip)? {
+        showsSourcesBlock ? tipsWithSources.currentTip : tipsWithoutSources.currentTip
     }
 
     var body: some View {
@@ -116,11 +137,11 @@ struct IngredientInventorySection: View {
         }
         .accessibilityElement(children: .combine)
 
-        // "Corregir" abre el mismo conteo: la forma directa de cambiar cuánto tienes.
+        // "Corregir cantidad" abre el mismo conteo: la forma directa de cambiar cuánto tienes.
         let correctButton = Button {
             movementSheetMode = .count
         } label: {
-            Label("Corregir", systemImage: "pencil")
+            Label("Corregir cantidad", systemImage: "pencil")
                 .font(.subheadline.weight(.semibold))
         }
         .buttonStyle(.borderless)
@@ -143,18 +164,21 @@ struct IngredientInventorySection: View {
         .padding(.vertical, Spacing.xs)
     }
 
-    // MARK: - Por fuente
+    // MARK: - Por marca y a granel
 
     @ViewBuilder
     private func sourcesBlock(stock: IngredientStock) -> some View {
         let rows = sources
         // Con una sola fuente nula no hay nada que repartir.
-        if rows.count > 1 || rows.first?.presentationId != nil {
+        if showsSourcesBlock {
             VStack(alignment: .leading, spacing: Spacing.sm) {
-                Text("Por fuente")
+                Text("Por marca y a granel")
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.inkPrimary)
                     .accessibilityAddTraits(.isHeader)
+
+                TipView(currentTip as? InventorySourcesTip)
+                    .tipBackground(.surfaceCard)
 
                 ForEach(rows) { row in
                     sourceRow(row, baseUnit: stock.baseUnit)
@@ -219,6 +243,9 @@ struct IngredientInventorySection: View {
                 .font(.subheadline)
                 .foregroundStyle(.inkMuted)
 
+            TipView(InventoryStartTip())
+                .tipBackground(.surfaceCard)
+
             Button("Contar lo que tengo") {
                 movementSheetMode = .count
             }
@@ -276,6 +303,7 @@ struct IngredientInventorySection: View {
         }
         .font(.body.weight(.semibold))
         .foregroundStyle(Color.accentColor)
+        .popoverTip(stock.isTracked ? currentTip as? InventoryMinimumTip : nil, arrowEdge: .top)
     }
 
     // MARK: - Botones de acción
@@ -287,11 +315,13 @@ struct IngredientInventorySection: View {
                 actionButtons
             }
             .padding(.vertical, Spacing.xs)
+            .popoverTip(currentTip as? InventoryActionsTip, arrowEdge: .top)
         } else {
             HStack(spacing: Spacing.sm) {
                 actionButtons
             }
             .padding(.vertical, Spacing.xs)
+            .popoverTip(currentTip as? InventoryActionsTip, arrowEdge: .top)
         }
     }
 
