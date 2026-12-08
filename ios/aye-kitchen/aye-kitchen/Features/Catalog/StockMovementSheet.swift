@@ -424,6 +424,8 @@ struct StockMovementSheet: View {
                 .font(.subheadline.weight(.bold))
                 .foregroundStyle(.inkPrimary)
 
+            inProcessNotice
+
             ForEach($model.countRows) { $row in
                 countRowView($row)
             }
@@ -465,6 +467,71 @@ struct StockMovementSheet: View {
     }
 
     @ViewBuilder
+    private var inProcessNotice: some View {
+        let notices = model.inProcessOrderNotices
+        if !notices.isEmpty {
+            let shown = Array(notices.prefix(3))
+            let lines = shown.map { model.inProcessLineText($0) }
+            let title = "Pedidos en proceso usan este ingrediente"
+            VStack(alignment: .leading, spacing: Spacing.sm) {
+                HStack(alignment: .firstTextBaseline, spacing: Spacing.sm) {
+                    Image(systemName: "info.circle")
+                        .foregroundStyle(.accentTextDeep)
+                        .accessibilityHidden(true)
+                    Text(title)
+                        .font(.subheadline.weight(.bold))
+                        .foregroundStyle(.accentTextDeep)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
+                    Text(line)
+                        .font(.footnote)
+                        .foregroundStyle(.inkPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                if notices.count > 3 {
+                    Text("y \(notices.count - 3) más")
+                        .font(.footnote)
+                        .foregroundStyle(.inkPrimary)
+                }
+                if let sentence = model.inProcessConsumedSentence {
+                    Text(sentence)
+                        .font(.footnote)
+                        .foregroundStyle(.inkPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                if let sentence = model.inProcessPendingSentence {
+                    Text(sentence)
+                        .font(.footnote)
+                        .foregroundStyle(.inkPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(Spacing.md)
+            .background(.accentSoft, in: .rect(cornerRadius: Radius.card))
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(inProcessSpokenText(title: title, lines: lines, total: notices.count))
+        }
+    }
+
+    /// Texto que lee VoiceOver del aviso (armado por partes para que el compilador lo tipe rápido).
+    private func inProcessSpokenText(title: String, lines: [String], total: Int) -> String {
+        var parts: [String] = [title]
+        parts.append(contentsOf: lines)
+        if total > 3 {
+            parts.append("y \(total - 3) más")
+        }
+        if let sentence = model.inProcessConsumedSentence {
+            parts.append(sentence)
+        }
+        if let sentence = model.inProcessPendingSentence {
+            parts.append(sentence)
+        }
+        return parts.joined(separator: ". ")
+    }
+
+    @ViewBuilder
     private func sourcesSection(summary: String) -> some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
             Text("¿De dónde sale la diferencia?")
@@ -481,6 +548,13 @@ struct StockMovementSheet: View {
                 .font(.footnote)
                 .foregroundStyle(.inkMuted)
                 .fixedSize(horizontal: false, vertical: true)
+
+            if model.differenceSign > 0, model.inProcessConsumedTotal > 0 {
+                Text("Si el extra es producto separado para un pedido en proceso, quítalo del conteo en vez de explicarlo aquí.")
+                    .font(.footnote)
+                    .foregroundStyle(.inkMuted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
 
             ForEach($model.sourceLines) { $line in
                 sourceLineRow($line)
@@ -777,6 +851,21 @@ private func makePackagesPlusLoosePreview() -> (StockMovementModel, LocalStore) 
 
 #Preview("Conteo con paquetes y suelto - Claro") {
     let (model, store) = makePackagesPlusLoosePreview()
+    StockMovementSheet(model: model, store: store)
+}
+
+private func makeInProcessOrdersPreview() -> (StockMovementModel, LocalStore) {
+    var data = KitchenData.previewSample
+    _ = try? data.recordPurchase(ingredientId: "ing-harina", presentationId: nil, quantity: "2000", unitId: nil, totalCents: nil)
+    _ = try? data.updateOrder(id: "ord-1", status: .enProceso)
+    _ = try? data.consumeOrderStock(orderId: "ord-1")
+    let store = LocalStore.preview(data)
+    let model = StockMovementModel(ingredientId: "ing-harina", mode: .count, store: store)
+    return (model, store)
+}
+
+#Preview("Contar con pedidos en proceso - Claro") {
+    let (model, store) = makeInProcessOrdersPreview()
     StockMovementSheet(model: model, store: store)
 }
 

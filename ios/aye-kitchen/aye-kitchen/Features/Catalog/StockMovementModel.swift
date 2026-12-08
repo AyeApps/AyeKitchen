@@ -504,6 +504,103 @@ extension StockSourceReason {
         return "\(name) · \(Quantity.format(Qty.text(max(entry.expected, 0)))) \(ingredient.baseUnit.rawValue)"
     }
 
+    // MARK: Pedidos en proceso (I65)
+
+    /// Un pedido en proceso que usa este ingrediente (solo informativo al contar).
+    struct InProcessOrderNotice: Identifiable {
+        let id: String
+        let customerName: String
+        let deliveryAt: Date
+        /// Cantidad en la unidad base del ingrediente.
+        let quantity: Decimal
+        let isConsumed: Bool
+        /// Nombres de marca; nulo equivale a "A granel o sin marca".
+        let brandNames: [String]
+    }
+
+    /// Pedidos en proceso que usan este ingrediente, el más próximo primero. Vacío fuera del modo conteo.
+    var inProcessOrderNotices: [InProcessOrderNotice] {
+        guard mode == .count else { return [] }
+        let data = store.data
+        var result: [InProcessOrderNotice] = []
+        for order in data.orders where order.isActive && order.status == .enProceso {
+            let consumed = data.hasConsumedStock(orderId: order.id)
+            var total = Decimal(0)
+            var presentationIds: [String?] = []
+            if consumed {
+                let moves = data.stockMovements.filter {
+                    $0.isActive && $0.kind == .orderUse && $0.orderId == order.id && $0.ingredientId == ingredientId
+                }
+                for move in moves {
+                    let qty = Qty.decimal(move.quantity) ?? 0
+                    total += qty < 0 ? -qty : qty
+                    presentationIds.append(move.presentationId)
+                }
+            } else {
+                for line in data.orderStockPlan(orderId: order.id) where line.ingredientId == ingredientId {
+                    total += Qty.decimal(line.quantity) ?? 0
+                    presentationIds.append(line.presentationId)
+                }
+            }
+            guard !presentationIds.isEmpty, total > 0 else { continue }
+            var names: [String] = []
+            for pid in presentationIds {
+                let name = brandName(forId: pid) ?? (pid == nil ? "A granel o sin marca" : "Marca borrada")
+                if !names.contains(name) { names.append(name) }
+            }
+            result.append(InProcessOrderNotice(
+                id: order.id,
+                customerName: order.customerName,
+                deliveryAt: order.deliveryAt,
+                quantity: total,
+                isConsumed: consumed,
+                brandNames: names
+            ))
+        }
+        return result.sorted { $0.deliveryAt < $1.deliveryAt }
+    }
+
+    /// Ya descontado del inventario para pedidos en proceso, en unidad base.
+    var inProcessConsumedTotal: Decimal {
+        inProcessOrderNotices.filter(\.isConsumed).reduce(Decimal(0)) { $0 + $1.quantity }
+    }
+
+    /// Destinado a pedidos en proceso que todavía no se descuentan, en unidad base.
+    var inProcessPendingTotal: Decimal {
+        inProcessOrderNotices.filter { !$0.isConsumed }.reduce(Decimal(0)) { $0 + $1.quantity }
+    }
+
+    private var baseUnitLabel: String {
+        ingredient?.baseUnit.rawValue ?? ""
+    }
+
+    func inProcessQuantityText(_ quantity: Decimal) -> String {
+        "\(Quantity.format(Qty.text(quantity))) \(baseUnitLabel)"
+    }
+
+    /// "Pedido de Ana · entrega 12 dic · 250 g · ya descontado".
+    func inProcessLineText(_ notice: InProcessOrderNotice) -> String {
+        let date = notice.deliveryAt.formatted(.dateTime.day().month(.abbreviated).locale(Locale(identifier: "es_MX")))
+        var text = "Pedido de \(notice.customerName) · entrega \(date) · \(inProcessQuantityText(notice.quantity)) · "
+        text += notice.isConsumed ? "ya descontado" : "aún no descontado"
+        if notice.brandNames.count == 1, notice.brandNames[0] != "A granel o sin marca" {
+            text += " · \(notice.brandNames[0])"
+        }
+        return text
+    }
+
+    var inProcessConsumedSentence: String? {
+        let total = inProcessConsumedTotal
+        guard total > 0 else { return nil }
+        return "Ya descontamos \(inProcessQuantityText(total)) de tu inventario para esos pedidos. Si siguen separados en tu cocina, no los cuentes: se verían como extra."
+    }
+
+    var inProcessPendingSentence: String? {
+        let total = inProcessPendingTotal
+        guard total > 0 else { return nil }
+        return "\(inProcessQuantityText(total)) son para pedidos que todavía no descuentas. Cuéntalos normal; se descuentan cuando descuentes el pedido."
+    }
+
     // MARK: Origen de la diferencia (I58)
 
     /// Total contado menos lo que la app cree que tienes (misma fuente que usa recordCount).
