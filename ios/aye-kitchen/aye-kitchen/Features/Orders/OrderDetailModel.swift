@@ -48,6 +48,11 @@ final class OrderDetailModel {
         store.data.orderStockPreview(orderId: orderId)
     }
 
+    /// Plan de descuento por ingrediente, receta y marca (K13).
+    var stockPlan: [StockPlanLine] {
+        store.data.orderStockPlan(orderId: orderId)
+    }
+
     /// Faltantes para surtir este pedido.
     var shortages: [ShoppingItem] {
         store.data.orderShortages(orderId: orderId)
@@ -64,7 +69,11 @@ final class OrderDetailModel {
         guard let currentStatus = order?.status else { return }
 
         if newStatus == .enProceso && currentStatus != .enProceso && !hasConsumedStock && !stockPreview.isEmpty {
-            pendingStockPrompt = .consume(newStatus)
+            if stockPlan.isEmpty {
+                updateStatus(newStatus, consume: true, giveBack: false)
+            } else {
+                pendingStockPrompt = .consume(newStatus)
+            }
             return
         }
 
@@ -82,7 +91,7 @@ final class OrderDetailModel {
     }
 
     /// Cambia el estado del pedido y opcionalmente descuenta o regresa ingredientes en un solo `mutate`.
-    func updateStatus(_ newStatus: OrderStatus, consume: Bool, giveBack: Bool) {
+    func updateStatus(_ newStatus: OrderStatus, consume: Bool, giveBack: Bool, allocations: [StockAllocation]? = nil) {
         isWorking = true
         errorMessage = nil
         defer { isWorking = false }
@@ -91,7 +100,7 @@ final class OrderDetailModel {
             try store.mutate { data, ctx in
                 try data.updateOrder(id: orderId, status: newStatus, ctx: ctx)
                 if consume {
-                    try data.consumeOrderStock(orderId: orderId, ctx: ctx)
+                    try data.consumeOrderStock(orderId: orderId, allocations: allocations, ctx: ctx)
                 }
                 if giveBack {
                     data.returnOrderStock(orderId: orderId, ctx: ctx)
@@ -105,14 +114,14 @@ final class OrderDetailModel {
     }
 
     /// Descuenta los ingredientes del pedido sin cambiar su estado.
-    func consumeStockNow() {
+    func consumeStockNow(allocations: [StockAllocation]? = nil) {
         isWorking = true
         errorMessage = nil
         defer { isWorking = false }
 
         do {
             try store.mutate { data, ctx in
-                try data.consumeOrderStock(orderId: orderId, ctx: ctx)
+                try data.consumeOrderStock(orderId: orderId, allocations: allocations, ctx: ctx)
             }
         } catch let domainError as DomainError {
             errorMessage = domainError.detail

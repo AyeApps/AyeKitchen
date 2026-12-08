@@ -10,6 +10,7 @@ struct OrderDetailView: View {
 
     @State private var model: OrderDetailModel
     @State private var showingEditSheet = false
+    @State private var showingMenuDeduction = false
     @State private var showingDeleteOrderConfirmation = false
     @State private var showingRecordPaymentSheet = false
     @State private var paymentToDelete: Payment?
@@ -49,38 +50,60 @@ struct OrderDetailView: View {
     /// Diálogos de inventario (I48) aparte del cuerpo, para que el compilador lo revise a tiempo.
     private func stockDialogs<Content: View>(_ content: Content) -> some View {
         content
-            .confirmationDialog(
-                "¿Descontar ingredientes del inventario?",
-                isPresented: Binding(
-                    get: { pendingConsumeStatus != nil },
-                    set: { if !$0, case .consume = model.pendingStockPrompt { model.pendingStockPrompt = nil } }
-                ),
-                titleVisibility: .visible,
-                presenting: pendingConsumeStatus
-            ) { status in
-                Button("Descontar y pasar a En proceso") {
-                    withAnimation(Motion.animation(Motion.content, reduceMotion: reduceMotion)) {
-                        model.updateStatus(status, consume: true, giveBack: false)
-                    }
-                    model.pendingStockPrompt = nil
-                    if let refreshed = model.order {
-                        onOrderUpdated?(refreshed)
-                    }
+            .sheet(isPresented: Binding(
+                get: { pendingConsumeStatus != nil },
+                set: { if !$0, case .consume = model.pendingStockPrompt { model.pendingStockPrompt = nil } }
+            )) {
+                if let status = pendingConsumeStatus {
+                    StockDeductionSheet(
+                        lines: model.stockPlan,
+                        store: model.store,
+                        confirmTitle: "Descontar y pasar a En proceso",
+                        onSkip: {
+                            withAnimation(Motion.animation(Motion.content, reduceMotion: reduceMotion)) {
+                                model.updateStatus(status)
+                            }
+                            model.pendingStockPrompt = nil
+                            if let refreshed = model.order {
+                                onOrderUpdated?(refreshed)
+                            }
+                        },
+                        onConfirm: { allocations in
+                            withAnimation(Motion.animation(Motion.content, reduceMotion: reduceMotion)) {
+                                model.updateStatus(
+                                    status, consume: true, giveBack: false,
+                                    allocations: allocations.isEmpty ? nil : allocations
+                                )
+                            }
+                            model.pendingStockPrompt = nil
+                            if let refreshed = model.order {
+                                onOrderUpdated?(refreshed)
+                            }
+                        },
+                        onCancel: {
+                            model.pendingStockPrompt = nil
+                        }
+                    )
                 }
-                Button("Solo cambiar el estado") {
-                    withAnimation(Motion.animation(Motion.content, reduceMotion: reduceMotion)) {
-                        model.updateStatus(status)
+            }
+            .sheet(isPresented: $showingMenuDeduction) {
+                StockDeductionSheet(
+                    lines: model.stockPlan,
+                    store: model.store,
+                    confirmTitle: "Descontar",
+                    onConfirm: { allocations in
+                        showingMenuDeduction = false
+                        withAnimation(Motion.animation(Motion.content, reduceMotion: reduceMotion)) {
+                            model.consumeStockNow(allocations: allocations.isEmpty ? nil : allocations)
+                        }
+                        if let refreshed = model.order {
+                            onOrderUpdated?(refreshed)
+                        }
+                    },
+                    onCancel: {
+                        showingMenuDeduction = false
                     }
-                    model.pendingStockPrompt = nil
-                    if let refreshed = model.order {
-                        onOrderUpdated?(refreshed)
-                    }
-                }
-                Button("Cancelar", role: .cancel) {
-                    model.pendingStockPrompt = nil
-                }
-            } message: { _ in
-                Text(consumePromptMessage)
+                )
             }
             .confirmationDialog(
                 "¿Regresar los ingredientes al inventario?",
@@ -162,11 +185,15 @@ struct OrderDetailView: View {
                                 }
                             } else if !model.stockPreview.isEmpty && order.status != .cancelado {
                                 Button {
-                                    withAnimation(Motion.animation(Motion.content, reduceMotion: reduceMotion)) {
-                                        model.consumeStockNow()
-                                    }
-                                    if let refreshed = model.order {
-                                        onOrderUpdated?(refreshed)
+                                    if model.stockPlan.isEmpty {
+                                        withAnimation(Motion.animation(Motion.content, reduceMotion: reduceMotion)) {
+                                            model.consumeStockNow()
+                                        }
+                                        if let refreshed = model.order {
+                                            onOrderUpdated?(refreshed)
+                                        }
+                                    } else {
+                                        showingMenuDeduction = true
                                     }
                                 } label: {
                                     Label("Descontar ingredientes", systemImage: "minus.circle")
@@ -553,18 +580,6 @@ struct OrderDetailView: View {
     private var pendingGiveBackStatus: OrderStatus? {
         if case .giveBack(let status) = model.pendingStockPrompt { return status }
         return nil
-    }
-
-    private var consumePromptMessage: String {
-        let preview = model.stockPreview
-        var lines = preview.prefix(5).map { need in
-            "\(need.ingredientName) \(Quantity.format(need.gross)) \(need.baseUnit.rawValue)"
-        }
-        if preview.count > 5 {
-            lines.append("y \(preview.count - 5) más")
-        }
-        lines.append("Solo de los ingredientes en los que llevas inventario.")
-        return lines.joined(separator: "\n")
     }
 
     @ViewBuilder
