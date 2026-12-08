@@ -25,6 +25,14 @@ struct IngredientInventorySection: View {
         store.data.stockHistory(ingredientId: ingredientId)
     }
 
+    private var hasOrderUse: Bool {
+        history.contains { $0.kind == .orderUse }
+    }
+
+    private var sources: [SourceStock] {
+        store.data.stockBySource(ingredientId: ingredientId)
+    }
+
     var body: some View {
         if let stock {
             Section {
@@ -37,6 +45,7 @@ struct IngredientInventorySection: View {
                 settingsRows(stock: stock)
 
                 if stock.isTracked {
+                    sourcesBlock(stock: stock)
                     actionButtonsRow
                 }
 
@@ -53,6 +62,12 @@ struct IngredientInventorySection: View {
                         NavigationLink("Ver todo") {
                             StockHistoryView(ingredientId: ingredientId, store: store)
                         }
+                    }
+                }
+
+                if stock.isTracked || hasOrderUse {
+                    NavigationLink("Historial de uso") {
+                        IngredientUsageHistoryView(ingredientId: ingredientId, store: store)
                     }
                 }
             } header: {
@@ -126,6 +141,74 @@ struct IngredientInventorySection: View {
             }
         }
         .padding(.vertical, Spacing.xs)
+    }
+
+    // MARK: - Por fuente
+
+    @ViewBuilder
+    private func sourcesBlock(stock: IngredientStock) -> some View {
+        let rows = sources
+        // Con una sola fuente nula no hay nada que repartir.
+        if rows.count > 1 || rows.first?.presentationId != nil {
+            VStack(alignment: .leading, spacing: Spacing.sm) {
+                Text("Por fuente")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.inkPrimary)
+                    .accessibilityAddTraits(.isHeader)
+
+                ForEach(rows) { row in
+                    sourceRow(row, baseUnit: stock.baseUnit)
+                }
+
+                if rows.contains(where: { $0.expected < 0 }) {
+                    Text("Tus movimientos restan más de lo que registraste. Cuenta lo que tienes para cuadrarlo.")
+                        .font(.subheadline)
+                        .foregroundStyle(.inkMuted)
+                }
+
+                Text("Lo que debería haber de cada marca según tus compras, pedidos y conteos.")
+                    .font(.footnote)
+                    .foregroundStyle(.inkMuted)
+            }
+            .padding(.vertical, Spacing.xs)
+        }
+    }
+
+    private func sourceRow(_ row: SourceStock, baseUnit: BaseUnit) -> some View {
+        let name = UsageText.brandName(row.presentationId, data: store.data)
+        let amount = UsageText.amount(row.expected, baseUnit: baseUnit)
+
+        let amountView = HStack(spacing: Spacing.xs) {
+            Text(amount)
+                .font(.body.weight(.semibold))
+                .monospacedDigit()
+                .foregroundStyle(.inkPrimary)
+            if row.isApproximate {
+                Text("aprox.")
+                    .font(.footnote)
+                    .foregroundStyle(.inkMuted)
+            }
+        }
+
+        return Group {
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: Spacing.xs) {
+                    Text(name).font(.body).foregroundStyle(.inkPrimary)
+                    amountView
+                }
+            } else {
+                HStack(alignment: .firstTextBaseline, spacing: Spacing.sm) {
+                    Text(name).font(.body).foregroundStyle(.inkPrimary)
+                    Spacer(minLength: Spacing.sm)
+                    amountView
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(
+            "\(name), \(UsageText.spokenAmount(row.expected, baseUnit: baseUnit))" + (row.isApproximate ? ", aproximado" : "")
+        )
     }
 
     // MARK: - Encabezado sin inventario
