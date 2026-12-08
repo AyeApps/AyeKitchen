@@ -1,0 +1,36 @@
+# I63 — Pedidos: el estado del pedido más visible y con todos sus estados
+
+Bloque I63, rama main. Un solo bloque, sin paralelos. Lo ejecuta un subagente Sonnet. Pedido del usuario (2026-12-08): darle más vista al estado del pedido y a los estados que puede tener, para que no esté solo en la esquina. Solo interfaz: no cambia datos ni reglas.
+
+### PROMPT PARA GEMINI — copiar desde aquí
+
+Objetivo: que el estado de un pedido sea lo primero que se ve y que se vean todos los estados posibles. Hoy es una pequeña etiqueta (Chip) a la derecha: en la lista de pedidos (OrderRow) y en el encabezado del detalle (statusMenu con un menú desplegable). Dos cambios: en el detalle, una tarjeta de estado grande con el recorrido completo; en la lista, un indicador de estado más grande y claro en cada fila.
+
+Archivos permitidos (rutas completas):
+- /Volumes/External Disk Sn-001/01-Tech/Code/aye/aye-kitchen/ios/aye-kitchen/aye-kitchen/Features/Orders/OrdersView.swift
+- /Volumes/External Disk Sn-001/01-Tech/Code/aye/aye-kitchen/ios/aye-kitchen/aye-kitchen/Features/Orders/OrderDetailView.swift
+- Archivo nuevo: /Volumes/External Disk Sn-001/01-Tech/Code/aye/aye-kitchen/ios/aye-kitchen/aye-kitchen/Features/Orders/OrderStatusViews.swift
+Nada más. No toques OrderDetailModel, KitchenKit, Design/Chip.swift ni la hoja de descuento.
+
+Puntos de integración ya verificados:
+- OrderStatus (KitchenKit) tiene cuatro casos: pendiente, enProceso, entregado y cancelado. En OrdersView.swift hay una extensión con label ("Pendiente", "En proceso", "Entregado", "Cancelado") y chipTone (pendiente y cancelado neutral, en proceso inProgress, entregado success), y el struct OrderStatusChip (un Chip con la etiqueta de accesibilidad "Estado: ...").
+- OrderRow (OrdersView.swift) dibuja la fila con la columna de fecha, el nombre del cliente, el subtítulo y, a la derecha, OrderStatusChip; en tamaños de accesibilidad pasa a vertical (accessibilityLayout). OrdersView tiene un selector segmentado de filtro (model.filter) que no debe cambiar.
+- OrderDetailView.swift tiene headerSection (fecha de entrega grande, teléfono y, a la derecha, statusMenu) y statusMenu(order:), que es un Menu con un botón por cada OrderStatus.allCases; cada botón llama a model.requestStatus(status) dentro de withAnimation con Motion.animation(Motion.content, reduceMotion:) y después, si model.pendingStockPrompt es nulo, llama a onOrderUpdated con el pedido refrescado. Ese flujo (incluidos los diálogos de descuento e inventario) debe conservarse tal cual.
+- Colores del diseño: los tonos de Chip ya usan neutralSoft con inkSecondary, accentSoftStrong con accentTextDeep, successSoft con successText y warningSoft con warningText. Reutiliza esos mismos colores; no inventes ninguno. Sobre fondos accentSoft el texto va en accentTextDeep, nunca accentInk (que es solo para texto sobre el naranja sólido accentFill).
+
+Requisitos:
+1. OrderStatusViews.swift: un icono y un color por estado, definidos una sola vez (por ejemplo una extensión de OrderStatus): pendiente con "clock", en proceso con "flame", entregado con "checkmark.circle.fill", cancelado con "xmark.circle"; el color de fondo y de texto salen del mismo tono que ya usa chipTone.
+2. Tarjeta de estado del detalle (vista nueva en OrderStatusViews.swift, usada en OrderDetailView): ocupa todo el ancho, justo debajo de la fecha de entrega en headerSection, antes del teléfono o junto a él en una fila propia. Título pequeño "Estado del pedido". Muestra el recorrido como tres pasos conectados por una línea: Pendiente, En proceso, Entregado, cada uno con su icono y su nombre debajo. El paso actual va resaltado (fondo con el tono del estado, nombre en negrita, icono lleno); los pasos anteriores se ven completados (marca de verificación discreta); los siguientes se ven apagados pero tocables. Debajo, separado, un botón de texto "Cancelar pedido" (o, si el pedido está cancelado, el estado Cancelado resaltado en lugar del recorrido, con el texto "Este pedido está cancelado" y un botón "Reabrir como pendiente"). Tocar cualquier paso o el botón cambia el estado con exactamente el mismo flujo de hoy (withAnimation, model.requestStatus y onOrderUpdated si no hay aviso pendiente). Tocar el paso actual no hace nada. Una línea de apoyo bajo el recorrido dice el significado del estado actual: Pendiente "Aún no empiezas este pedido.", En proceso "Lo estás preparando.", Entregado "Ya se entregó.".
+3. statusMenu(order:) y su chip de la esquina se quitan del encabezado (el teléfono queda solo en su fila). Conserva el tipo de accesibilidad: la tarjeta tiene etiqueta "Estado del pedido: <estado actual>" y cada paso es un botón con etiqueta "Cambiar estado a <estado>" y valor "actual" cuando corresponda.
+4. Fila de la lista (OrderRow en OrdersView.swift): reemplaza el Chip pequeño de la derecha por un indicador mayor. En el diseño estándar, una pastilla más grande con el icono del estado y su nombre (altura mínima de unos 32 puntos, texto de tamaño subheadline en negrita), con los mismos colores del tono. Debajo del nombre del cliente y del subtítulo no agregues más líneas. Además, a la izquierda de la fila, una franja vertical delgada (4 puntos de ancho, esquinas redondeadas) con el color del estado, para que se lea de un vistazo al recorrer la lista. En el diseño de accesibilidad la pastilla pasa debajo del subtítulo con el mismo aspecto. Los pedidos entregados y cancelados se ven un poco más tenues (opacidad de la franja y del título al 70 por ciento, sin perder contraste legible).
+5. OrderStatusChip se conserva para otros usos (por ejemplo vistas previas u otras pantallas) y no se borra.
+6. Accesibilidad y estilo: estilos kitchen existentes, textos en español de México, Dynamic Type grande sin recortes (en tamaños de accesibilidad el recorrido de la tarjeta pasa a vertical, un paso por línea), VoiceOver claro, reduceMotion respetado (la animación del paso resaltado es un cambio de opacidad, sin movimiento si reduceMotion está activo). No agregues colores nuevos.
+7. Vistas previas (DEBUG) de la tarjeta en sus cuatro estados y de una fila por estado, en claro y en oscuro y con letra AX3; no dejes de compilar las demás vistas previas.
+
+Ya existe y no debe cambiar: Entities.swift, KitchenData.swift, CodingKeys, schema_version, respaldos, todo KitchenKit, OrderDetailModel, los diálogos y la hoja de descuento de inventario, el filtro de la lista, el flujo de cambio de estado y el resto de la app.
+
+Criterios de aceptación: abrir un pedido muestra la tarjeta de estado con los tres pasos y el actual resaltado; tocar "En proceso" desde Pendiente abre el mismo aviso de descuento de ingredientes que hoy; "Cancelar pedido" y "Reabrir como pendiente" funcionan; la lista muestra una pastilla con icono y nombre y la franja de color en cada fila; en oscuro y con letra grande se lee bien. swift test en ios/KitchenKit sigue pasando. No corras xcodebuild ni el simulador: Claude compila al auditar.
+
+Cierre obligatorio: si algo choca con el alcance (prueba, linter, tipo), detente y pregunta en vez de cambiar código fuera de la lista. No dejes scripts auxiliares (bórralos). No reviertas cambios que veas en archivos fuera de tu alcance, otro agente puede estar trabajando.
+
+### FIN DEL PROMPT PARA GEMINI
