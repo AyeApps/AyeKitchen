@@ -78,6 +78,8 @@ Datos recolectados, todos "vinculados al usuario", propósito "Funcionalidad de 
 
 - Ubicación → Ubicación precisa (solo el punto que la persona marca con "Usar mi ubicación" para una tienda o puesto; viaja en el respaldo). Aplica desde la versión que agrega tiendas y puestos con mapa (2.2.0). Vinculada al usuario, propósito "Funcionalidad de la app", sin rastreo.
 
+- Identificadores → ID de dispositivo (el token de notificaciones push y el identificador aleatorio de la instalación). **Solo desde la versión que activa el push remoto (fase 2 del panel; no aplica a la 2.2.0 si el push remoto aún no está activo).** No vinculado a la identidad del usuario, propósito "Funcionalidad de la app" y, para promociones aceptadas, "Publicidad o marketing del desarrollador". Sin rastreo.
+
 No se recolectan: contactos de la agenda, datos financieros de tarjetas, salud, historial de navegación, diagnósticos.
 
 ## Información para la revisión (App Review Information)

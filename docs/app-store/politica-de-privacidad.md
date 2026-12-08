@@ -39,6 +39,14 @@ La app pide acceso a la cámara solo cuando decides agregar una foto de referenc
 ## Ubicación
 La app pide acceso a tu ubicación solo cuando tocas "Usar mi ubicación" para marcar dónde queda una tienda o un puesto. Usa tu ubicación una vez, en ese momento: no la sigue ni la usa en segundo plano. Solo se guarda el punto en el mapa de esa tienda o puesto (latitud y longitud), en tu teléfono y en tu respaldo. No la usamos para publicidad ni la compartimos. Puedes quitar el punto de cualquier tienda o puesto cuando quieras, o negar el permiso y seguir usando la app con normalidad.
 
+## Notificaciones
+AyeKitchen puede avisarte de cosas de tu negocio: las entregas del día, los ingredientes que te faltan para un pedido o los que están bajo el mínimo. Estos recordatorios se programan en tu teléfono con los datos que ya tienes ahí y no pasan por nuestros servidores. La app te pide permiso de notificaciones de iOS y en Ajustes eliges cuáles activar.
+
+Además puedes aceptar, de forma separada, avisos de AyeApps (actualizaciones y avisos importantes) y novedades o promociones. Si los aceptas, guardamos un token de notificaciones de Apple, un identificador aleatorio de tu instalación, la versión de la app y tu idioma, solo para enviártelos. No los ligamos a tu cuenta ni a los datos de tu negocio. Las promociones solo se envían si las aceptas, y puedes apagarlas en Ajustes o en los ajustes de iOS; al apagarlas borramos el token.
+
+## Avisos dentro de la app
+Al abrir, la app consulta un archivo público de AyeApps con la versión más reciente y los avisos vigentes. Para elegir qué mostrarte solo enviamos la versión de tu app y tu idioma. Nuestro servidor ve tu dirección IP como cualquier sitio de internet, y no la usamos para identificarte ni para rastrearte.
+
 ## Menores de edad
 AyeKitchen no está dirigida a menores de 13 años.
 
