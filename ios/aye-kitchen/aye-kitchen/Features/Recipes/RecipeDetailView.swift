@@ -161,10 +161,20 @@ struct RecipeDetailView: View {
             }
             .onAppear {
                 RecipeVersionsTip.recipeHasIngredientWithSeveralBrands = model.hasIngredientWithSeveralBrands
+                RecipeSalePriceTip.recipeHasNoSalePrice = recipeHasNoSalePrice
+            }
+            .onChange(of: recipeHasNoSalePrice) { _, newValue in
+                RecipeSalePriceTip.recipeHasNoSalePrice = newValue
             }
             .onChange(of: model.hasIngredientWithSeveralBrands) { _, newValue in
                 RecipeVersionsTip.recipeHasIngredientWithSeveralBrands = newValue
             }
+    }
+
+    /// La receta cargada todavía no tiene precio de venta (regla de RecipeSalePriceTip).
+    private var recipeHasNoSalePrice: Bool {
+        guard let recipe = model.recipe, let cost = model.cost else { return false }
+        return salePrice(of: recipe, cost: cost) == nil
     }
 
     /// Fotos de la receta que ya tienen imagen en el teléfono, en orden (Bloque I51).
@@ -261,8 +271,10 @@ struct RecipeDetailView: View {
         let hasVersions = model.comparisons.count > 1 || !model.versions.isEmpty
 
         VStack(alignment: .leading, spacing: Spacing.sm) {
-            TipView(RecipeVersionsTip())
-                .tipBackground(.surfaceCard)
+            if !recipeHasNoSalePrice {
+                TipView(RecipeVersionsTip())
+                    .tipBackground(.surfaceCard)
+            }
 
             if !hasVersions {
                 Button("Comparar con otras marcas") {
@@ -449,6 +461,9 @@ struct RecipeDetailView: View {
 
     private var customPriceEmptyView: some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
+            TipView(RecipeSalePriceTip())
+                .tipBackground(.surfaceCard)
+
             Button("Poner mi precio") {
                 showingSalePriceSheet = true
             }
@@ -650,8 +665,10 @@ struct RecipeDetailView: View {
 
     private func costBreakdownSection(recipe: Recipe, cost: RecipeCost) -> some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
-            TipView(RecipeChangeBrandTip())
-                .tipBackground(.surfaceCard)
+            if !recipeHasNoSalePrice {
+                TipView(RecipeChangeBrandTip())
+                    .tipBackground(.surfaceCard)
+            }
 
             Text("De dónde sale el costo")
                 .sectionTitleStyle()

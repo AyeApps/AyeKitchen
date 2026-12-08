@@ -1,5 +1,6 @@
 import SwiftUI
 import MapKit
+import TipKit
 import KitchenDomain
 
 // MARK: - Modelo del formulario
@@ -146,6 +147,9 @@ struct SupplierFormView: View {
 
                     notesField
 
+                    TipView(SupplierLocationTip())
+                        .tipBackground(.surfaceCard)
+
                     locationSection
 
                     if let errorMessage = model.errorMessage {
@@ -157,6 +161,7 @@ struct SupplierFormView: View {
 
                     Button("Guardar") {
                         if model.save() {
+                            KitchenTips.markSupplierSaved()
                             Haptics.success()
                             dismiss()
                         }

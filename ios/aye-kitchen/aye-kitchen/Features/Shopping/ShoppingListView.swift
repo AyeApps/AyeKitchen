@@ -1,4 +1,5 @@
 import SwiftUI
+import TipKit
 import KitchenDomain
 
 /// Lista de ingredientes faltantes agrupada por tienda sugerida, con palomeo de compras reales.
@@ -14,6 +15,15 @@ struct ShoppingListView: View {
     @State private var showingSummary = false
     @State private var showingResetConfirmation = false
     @State private var isCoveredExpanded = false
+    /// Un solo consejo a la vez: primero la lista, luego el precio real.
+    @State private var tips = TipGroup(.ordered) {
+        ShoppingListTip()
+        ShoppingPriceTip()
+    }
+
+    private var listHasItems: Bool {
+        model.list.groups.contains { !$0.items.isEmpty }
+    }
 
     private var orphanPurchases: [ShoppingPurchaseDraft] {
         let listedIds = Set(model.list.groups.flatMap(\.items).map(\.id))
@@ -92,6 +102,12 @@ struct ShoppingListView: View {
         } message: {
             Text("Se quitarán las \(model.purchases.count) compras del carrito.")
         }
+        .onAppear {
+            ShoppingPriceTip.shoppingHasItems = listHasItems
+        }
+        .onChange(of: listHasItems) { _, newValue in
+            ShoppingPriceTip.shoppingHasItems = newValue
+        }
         .onChange(of: scenePhase) { _, newPhase in
             if newPhase == .background {
                 model.saveDraftOnBackground()
@@ -106,6 +122,11 @@ struct ShoppingListView: View {
 
     private var estimatedHeaderSection: some View {
         Section {
+            TipView(tips.currentTip as? ShoppingListTip)
+                .tipBackground(.surfaceCard)
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
+
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 Text("Gasto estimado: \(Money.format(cents: model.list.estimatedTotalCents))")
                     .font(.title3.weight(.heavy))
@@ -118,6 +139,11 @@ struct ShoppingListView: View {
             }
             .padding(.vertical, Spacing.xs)
             .listRowBackground(Color.accentSoft)
+
+            TipView(tips.currentTip as? ShoppingPriceTip)
+                .tipBackground(.surfaceCard)
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
         }
     }
 

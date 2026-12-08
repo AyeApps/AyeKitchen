@@ -1,4 +1,5 @@
 import SwiftUI
+import TipKit
 import KitchenDomain
 
 /// Tablero de costos de recetas (Bloque I22 local-first).
@@ -10,6 +11,9 @@ struct RecipeCostDashboardView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.section) {
+                TipView(RecipeCostDashboardTip())
+                    .tipBackground(.surfaceCard)
+
                 headerStatsView
 
                 if model.recipeDashboard.items.isEmpty {

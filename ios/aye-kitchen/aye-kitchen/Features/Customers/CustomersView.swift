@@ -1,4 +1,5 @@
 import SwiftUI
+import TipKit
 import KitchenDomain
 
 /// Vista de Clientes (Bloque I18 local-first).
@@ -83,6 +84,11 @@ struct CustomersView: View {
                 if !searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                     ContentUnavailableView.search(text: searchText)
                 } else {
+                    TipView(CustomersTip())
+                        .tipBackground(.surfaceCard)
+                        .padding(.horizontal, Spacing.xl)
+                        .padding(.top, Spacing.sm)
+
                     ContentUnavailableView {
                         Label("Todavía no tienes clientes", systemImage: "person.2")
                     } description: {
@@ -101,6 +107,11 @@ struct CustomersView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
             List {
+                TipView(CustomersTip())
+                    .tipBackground(.surfaceCard)
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
+
                 ForEach(customers) { customer in
                     NavigationLink {
                         CustomerDetailView(
