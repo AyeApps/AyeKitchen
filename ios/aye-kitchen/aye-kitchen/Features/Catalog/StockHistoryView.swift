@@ -31,7 +31,7 @@ struct StockHistoryView: View {
                     ContentUnavailableView(
                         "Sin movimientos",
                         systemImage: "clock.arrow.circlepath",
-                        description: Text("Aquí aparecerán tus compras, salidas, pedidos y conteos.")
+                        description: Text("Aquí aparecerán tus compras, ajustes, pedidos y conteos.")
                     )
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else {
@@ -204,6 +204,7 @@ struct StockMovementRow: View {
         case .externalUse: "arrow.up.right"
         case .waste: "trash"
         case .count: "checklist"
+        case .adjustment: "slider.horizontal.3"
         default: "questionmark"
         }
     }
@@ -229,6 +230,8 @@ struct StockMovementRow: View {
             return "Lo usé para otra cosa"
         case .waste:
             return "Se echó a perder"
+        case .adjustment:
+            return "Ajuste"
         case .count:
             if let counted = movement.countedQuantity {
                 return "Conteo: \(Quantity.format(counted)) \(baseUnit.rawValue)"
@@ -240,10 +243,17 @@ struct StockMovementRow: View {
     }
 
     private func subtitleLine(dateText: String) -> String {
-        if movement.kind == .purchase, let totalCents = movement.totalCents {
-            return "\(dateText) · \(Money.format(cents: totalCents))"
+        var parts = [dateText]
+        if movement.kind == .purchase {
+            if let supplierId = movement.supplierId,
+               let supplier = data.suppliers.first(where: { $0.id == supplierId && $0.isActive }) {
+                parts.append(supplier.name)
+            }
+            if let totalCents = movement.totalCents {
+                parts.append(Money.format(cents: totalCents))
+            }
         }
-        return dateText
+        return parts.joined(separator: " · ")
     }
 
     private func formatDate(_ date: Date) -> String {

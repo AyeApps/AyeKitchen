@@ -116,16 +116,25 @@ struct CountLine: Identifiable, Equatable, Sendable {
 @Observable final class StockMovementModel {
     enum Mode: String, Identifiable, Sendable {
         case purchase
-        case out
         case count
+        case adjust
 
         var id: String { rawValue }
 
         var title: String {
             switch self {
             case .purchase: "Registrar compra"
-            case .out: "Registrar salida"
             case .count: "Contar lo que tienes"
+            case .adjust: "Ajustes"
+            }
+        }
+
+        /// Línea de ayuda bajo el título de la hoja.
+        var helpText: String {
+            switch self {
+            case .purchase: "Registra lo que surtiste: por paquetes de una marca guardada, o a granel por cantidad."
+            case .count: "Cuenta lo que tienes ahora, suelto o en paquetes. La app guarda la diferencia."
+            case .adjust: "Corrige lo que tienes sin contar: merma, algo que sobró o faltó, o lo que usaste fuera de la app."
             }
         }
     }
@@ -135,12 +144,22 @@ struct CountLine: Identifiable, Equatable, Sendable {
     private let store: LocalStore
 
     // Compra
+    /// Marca elegida en el modo por paquetes.
     var selectedPresentationId: String? = nil
     var packages: Int = 1
     var totalPriceText: String = ""
+    /// Verdadero = compra por paquetes de una marca guardada; falso = a granel.
+    var purchaseByPackages: Bool = true
+    /// Marca opcional de la compra a granel.
+    var bulkPresentationId: String? = nil
+    /// Tienda o puesto de la compra.
+    var supplier: SupplierSelection = .none
+    /// Si la persona eligió la tienda a mano, ya no se preselecciona la de la marca.
+    private(set) var supplierChosenByHand = false
 
-    // Salida
-    var outKind: StockMovementKind = .externalUse
+    // Ajustes
+    var adjustKind: StockMovementKind = .waste
+    var adjustDirection: KitchenData.AdjustmentDirection = .subtract
 
     // Comunes
     var quantityText: String = ""
@@ -165,11 +184,38 @@ struct CountLine: Identifiable, Equatable, Sendable {
 
         if mode == .purchase {
             self.selectedPresentationId = presentations.first?.id
+            self.purchaseByPackages = !presentations.isEmpty
+            applyBrandSupplier()
         }
 
         if mode == .count {
             self.countLines = [CountLine(kind: .loose, unitId: selectedUnitId)]
         }
+    }
+
+    // MARK: Tienda de la compra
+
+    /// Marca activa según el modo de compra (por paquetes o a granel).
+    var activePurchasePresentationId: String? {
+        purchaseByPackages ? selectedPresentationId : bulkPresentationId
+    }
+
+    /// Preselecciona la tienda de la marca mientras la persona no haya elegido otra a mano.
+    func applyBrandSupplier() {
+        guard !supplierChosenByHand else { return }
+        if let id = activePurchasePresentationId,
+           let pres = presentation(withId: id),
+           let sid = pres.supplierId,
+           let name = store.data.suppliers.first(where: { $0.id == sid && $0.isActive })?.name {
+            supplier = .existing(id: sid, name: name)
+        } else {
+            supplier = .none
+        }
+    }
+
+    func chooseSupplier(_ selection: SupplierSelection) {
+        supplier = selection
+        supplierChosenByHand = true
     }
 
     // MARK: Líneas de conteo
@@ -297,6 +343,32 @@ struct CountLine: Identifiable, Equatable, Sendable {
         return "\(Quantity.format(Qty.text(shown))) \(ingredient.baseUnit.rawValue)"
     }
 
+    /// Cantidad del ajuste en unidad base con el signo que se guardaría, o nulo si no es válida.
+    var adjustResultText: String? {
+        guard mode == .adjust, let ingredient, let parsedQty = Quantity.parse(quantityText) else { return nil }
+        var copy = store.data
+        guard (try? copy.recordAdjustment(
+            ingredientId: ingredientId,
+            kind: adjustKind,
+            direction: effectiveDirection,
+            quantity: parsedQty,
+            unitId: selectedUnitId.isEmpty ? nil : selectedUnitId
+        )) != nil else { return nil }
+        let after = max(copy.stockOnHand(ingredientId: ingredientId), 0)
+        return "\(Quantity.format(Qty.text(after))) \(ingredient.baseUnit.rawValue)"
+    }
+
+    /// Merma y uso fuera de la app siempre restan; solo el ajuste elige dirección.
+    var effectiveDirection: KitchenData.AdjustmentDirection {
+        adjustKind == .adjustment ? adjustDirection : .subtract
+    }
+
+    var commentPlaceholder: String {
+        if adjustKind == .waste { return "¿Qué pasó? Ej. se cayó, se humedeció" }
+        if adjustKind == .externalUse { return "¿Para qué lo usaste?" }
+        return "¿Por qué ajustas? Ej. conteo general, error al registrar"
+    }
+
     private var parsedTotalCents: Int? {
         let trimmed = totalPriceText.trimmingCharacters(in: .whitespaces)
         guard !trimmed.isEmpty else { return nil }
@@ -313,12 +385,12 @@ struct CountLine: Identifiable, Equatable, Sendable {
         switch mode {
         case .purchase:
             guard isTotalPriceValid else { return false }
-            if selectedPresentationId != nil {
-                return packages >= 1 && packages <= 99
+            if purchaseByPackages {
+                return selectedPresentationId != nil && packages >= 1 && packages <= 99
             } else {
                 return Quantity.parse(quantityText) != nil
             }
-        case .out:
+        case .adjust:
             return Quantity.parse(quantityText) != nil
         case .count:
             return countTotalInBase != nil
@@ -337,7 +409,7 @@ struct CountLine: Identifiable, Equatable, Sendable {
             try store.mutate { data, ctx in
                 switch mode {
                 case .purchase:
-                    if let presId = selectedPresentationId {
+                    if purchaseByPackages, let presId = selectedPresentationId {
                         try data.recordPurchase(
                             ingredientId: ingredientId,
                             presentationId: presId,
@@ -345,24 +417,28 @@ struct CountLine: Identifiable, Equatable, Sendable {
                             totalCents: parsedTotalCents,
                             occurredAt: occurredAt,
                             note: note,
+                            supplierId: supplier.supplierId,
                             ctx: ctx
                         )
                     } else if let parsedQty = Quantity.parse(quantityText) {
                         try data.recordPurchase(
                             ingredientId: ingredientId,
+                            presentationId: bulkPresentationId,
                             quantity: parsedQty,
                             unitId: unitId,
                             totalCents: parsedTotalCents,
                             occurredAt: occurredAt,
                             note: note,
+                            supplierId: supplier.supplierId,
                             ctx: ctx
                         )
                     }
-                case .out:
+                case .adjust:
                     if let parsedQty = Quantity.parse(quantityText) {
-                        try data.recordStockOut(
+                        try data.recordAdjustment(
                             ingredientId: ingredientId,
-                            kind: outKind,
+                            kind: adjustKind,
+                            direction: effectiveDirection,
                             quantity: parsedQty,
                             unitId: unitId,
                             occurredAt: occurredAt,

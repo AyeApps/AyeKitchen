@@ -65,8 +65,10 @@ struct StockMovementSheet: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var model: StockMovementModel
+    private let store: LocalStore
 
     init(ingredientId: String, mode: StockMovementModel.Mode, store: LocalStore = .shared) {
+        self.store = store
         self._model = State(initialValue: StockMovementModel(
             ingredientId: ingredientId,
             mode: mode,
@@ -78,13 +80,18 @@ struct StockMovementSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: Spacing.xl) {
+                    Text(model.mode.helpText)
+                        .font(.subheadline)
+                        .foregroundStyle(.inkMuted)
+                        .fixedSize(horizontal: false, vertical: true)
+
                     switch model.mode {
                     case .purchase:
                         purchaseFields
-                    case .out:
-                        outFields
                     case .count:
                         countFields
+                    case .adjust:
+                        adjustFields
                     }
 
                     dateField
@@ -113,6 +120,10 @@ struct StockMovementSheet: View {
                 .padding(.top, Spacing.lg)
                 .padding(.bottom, Spacing.xxl)
                 .animation(Motion.animation(Motion.content, reduceMotion: reduceMotion), value: model.selectedPresentationId)
+                .animation(Motion.animation(Motion.content, reduceMotion: reduceMotion), value: model.purchaseByPackages)
+                .onChange(of: model.selectedPresentationId) { model.applyBrandSupplier() }
+                .onChange(of: model.bulkPresentationId) { model.applyBrandSupplier() }
+                .onChange(of: model.purchaseByPackages) { model.applyBrandSupplier() }
             }
             .keyboardDismissable()
             .background(.canvasBackground)
@@ -130,34 +141,46 @@ struct StockMovementSheet: View {
 
     // MARK: - Compra
 
+    private func brandMenu(selection: Binding<String?>, includeNone: Bool) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.sm) {
+            Text(includeNone ? "Marca (opcional)" : "Marca")
+                .font(.subheadline.weight(.bold))
+                .foregroundStyle(.inkPrimary)
+
+            Picker("Marca", selection: selection) {
+                ForEach(model.presentations) { presentation in
+                    Text(model.presentationOptionLabel(presentation))
+                        .tag(Optional(presentation.id))
+                }
+                if includeNone {
+                    Text("Sin marca").tag(Optional<String>.none)
+                }
+            }
+            .pickerStyle(.menu)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 18)
+            .frame(minHeight: 56)
+            .background(.surfaceInput, in: .rect(cornerRadius: Radius.card))
+            .overlay {
+                RoundedRectangle(cornerRadius: Radius.card)
+                    .strokeBorder(.borderInput, lineWidth: 1.5)
+            }
+        }
+    }
+
     @ViewBuilder
     private var purchaseFields: some View {
         if !model.presentations.isEmpty {
-            VStack(alignment: .leading, spacing: Spacing.sm) {
-                Text("Marca")
-                    .font(.subheadline.weight(.bold))
-                    .foregroundStyle(.inkPrimary)
-
-                Picker("Marca", selection: $model.selectedPresentationId) {
-                    ForEach(model.presentations) { presentation in
-                        Text(model.presentationOptionLabel(presentation))
-                            .tag(Optional(presentation.id))
-                    }
-                    Text("Sin marca").tag(Optional<String>.none)
-                }
-                .pickerStyle(.menu)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 18)
-                .frame(minHeight: 56)
-                .background(.surfaceInput, in: .rect(cornerRadius: Radius.card))
-                .overlay {
-                    RoundedRectangle(cornerRadius: Radius.card)
-                        .strokeBorder(.borderInput, lineWidth: 1.5)
-                }
+            Picker("Cómo compraste", selection: $model.purchaseByPackages) {
+                Text("Por paquetes").tag(true)
+                Text("A granel").tag(false)
             }
+            .pickerStyle(.segmented)
         }
 
-        if model.selectedPresentationId != nil {
+        if model.purchaseByPackages && !model.presentations.isEmpty {
+            brandMenu(selection: $model.selectedPresentationId, includeNone: false)
+
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 Stepper("Paquetes: \(model.packages)", value: $model.packages, in: 1...99)
                     .font(.body.weight(.semibold))
@@ -191,7 +214,19 @@ struct StockMovementSheet: View {
                     selectedUnitId: $model.selectedUnitId
                 )
             }
+
+            if !model.presentations.isEmpty {
+                brandMenu(selection: $model.bulkPresentationId, includeNone: true)
+            }
         }
+
+        StorePickerField(
+            selection: Binding(
+                get: { model.supplier },
+                set: { model.chooseSupplier($0) }
+            ),
+            store: store
+        )
 
         KitchenTextField(
             label: "¿Cuánto pagaste en total?",
@@ -210,29 +245,39 @@ struct StockMovementSheet: View {
             .padding(.horizontal, Spacing.xs)
     }
 
-    // MARK: - Salida
+    // MARK: - Ajustes
 
     @ViewBuilder
-    private var outFields: some View {
+    private var adjustFields: some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
             Text("Motivo")
                 .font(.subheadline.weight(.bold))
                 .foregroundStyle(.inkPrimary)
 
             if dynamicTypeSize.isAccessibilitySize {
-                Picker("Motivo", selection: $model.outKind) {
-                    Text("Lo usé para otra cosa").tag(StockMovementKind.externalUse)
-                    Text("Se echó a perder").tag(StockMovementKind.waste)
+                Picker("Motivo", selection: $model.adjustKind) {
+                    Text("Merma").tag(StockMovementKind.waste)
+                    Text("Lo usé fuera de la app").tag(StockMovementKind.externalUse)
+                    Text("Ajuste").tag(StockMovementKind.adjustment)
                 }
                 .pickerStyle(.menu)
                 .tint(Color.accentColor)
             } else {
-                Picker("Motivo", selection: $model.outKind) {
-                    Text("Lo usé para otra cosa").tag(StockMovementKind.externalUse)
-                    Text("Se echó a perder").tag(StockMovementKind.waste)
+                Picker("Motivo", selection: $model.adjustKind) {
+                    Text("Merma").tag(StockMovementKind.waste)
+                    Text("Lo usé fuera de la app").tag(StockMovementKind.externalUse)
+                    Text("Ajuste").tag(StockMovementKind.adjustment)
                 }
                 .pickerStyle(.segmented)
             }
+        }
+
+        if model.adjustKind == .adjustment {
+            Picker("Qué pasó", selection: $model.adjustDirection) {
+                Text("Faltó").tag(KitchenData.AdjustmentDirection.subtract)
+                Text("Sobró").tag(KitchenData.AdjustmentDirection.add)
+            }
+            .pickerStyle(.segmented)
         }
 
         VStack(alignment: .leading, spacing: Spacing.md) {
@@ -248,10 +293,23 @@ struct StockMovementSheet: View {
             )
         }
 
+        if let result = model.adjustResultText {
+            Text("Después tendrías \(result)")
+                .font(.subheadline)
+                .monospacedDigit()
+                .foregroundStyle(.inkMuted)
+                .padding(.horizontal, Spacing.xs)
+        }
+
         KitchenTextField(
-            label: "¿Para qué?",
+            label: "Comentario",
             text: $model.noteText
         )
+
+        Text(model.commentPlaceholder)
+            .font(.footnote)
+            .foregroundStyle(.inkMuted)
+            .padding(.horizontal, Spacing.xs)
     }
 
     // MARK: - Conteo
@@ -438,8 +496,8 @@ struct StockMovementSheet: View {
     StockMovementSheet(ingredientId: "ing-harina", mode: .purchase, store: .preview())
 }
 
-#Preview("Salida - Claro") {
-    StockMovementSheet(ingredientId: "ing-harina", mode: .out, store: .preview())
+#Preview("Ajustes - Claro") {
+    StockMovementSheet(ingredientId: "ing-harina", mode: .adjust, store: .preview())
 }
 
 #Preview("Contar - AX3") {

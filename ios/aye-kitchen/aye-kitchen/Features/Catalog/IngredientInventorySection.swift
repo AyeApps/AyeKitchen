@@ -66,7 +66,7 @@ struct IngredientInventorySection: View {
                         InventorySettingsSheet(ingredientId: ingredientId, store: store)
                     }
             } footer: {
-                Text("Lo que tienes se calcula con tus compras, salidas, pedidos y conteos.")
+                Text("Lo que tienes se calcula con tus compras, ajustes, pedidos y conteos.")
             }
             .animation(Motion.animation(Motion.content, reduceMotion: reduceMotion), value: stock)
         }
@@ -84,7 +84,7 @@ struct IngredientInventorySection: View {
                 .foregroundStyle(.inkPrimary)
 
             if onHand.isNegative {
-                Text("Registraste más salidas que compras. Cuenta lo que tienes para cuadrarlo.")
+                Text("Tus movimientos restan más de lo que registraste. Cuenta lo que tienes para cuadrarlo.")
                     .font(.subheadline)
                     .foregroundStyle(.inkMuted)
             }
@@ -219,13 +219,13 @@ struct IngredientInventorySection: View {
         }
         .buttonStyle(.kitchenSecondary)
 
-        Button("Salió") {
-            movementSheetMode = .out
+        Button("Contar") {
+            movementSheetMode = .count
         }
         .buttonStyle(.kitchenSecondary)
 
-        Button("Contar") {
-            movementSheetMode = .count
+        Button("Ajustes") {
+            movementSheetMode = .adjust
         }
         .buttonStyle(.kitchenSecondary)
     }
