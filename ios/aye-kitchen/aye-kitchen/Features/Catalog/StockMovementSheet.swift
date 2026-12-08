@@ -285,7 +285,7 @@ struct StockMovementSheet: View {
             Text(model.countTotalText)
                 .font(.headline.weight(.bold))
                 .monospacedDigit()
-                .foregroundStyle(.accentInk)
+                .foregroundStyle(.accentTextDeep)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 18)
                 .padding(.vertical, Spacing.md)
