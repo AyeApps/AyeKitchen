@@ -1,6 +1,6 @@
 # Aviso de privacidad de AyeKitchen
 
-Última actualización: 7 de diciembre de 2026
+Última actualización: 8 de diciembre de 2026
 
 Borrador para publicar en ayeapps.com. Revisar con un abogado si el negocio crece; está escrito para cumplir lo que pide Apple y la Ley Federal de Protección de Datos Personales en Posesión de los Particulares (México).
 
@@ -9,7 +9,7 @@ AyeApps, con domicilio en Querétaro, México, es responsable del tratamiento de
 
 ## Qué datos usamos
 - **Datos de tu cuenta Aye:** correo electrónico, nombre (si lo das) y un identificador de cuenta. Si entras con Apple, recibimos solo lo que Apple comparte (puede ser un correo privado de reenvío).
-- **Lo que tú capturas en la app:** ingredientes, marcas, tiendas y precios, recetas, pedidos, pagos, gastos, inventario, tus clientes (nombre y, si quieres, teléfono y notas) y fotos de referencia opcionales.
+- **Lo que tú capturas en la app:** ingredientes, marcas, tiendas y puestos (con su zona y, si tú lo pides, su ubicación en el mapa) y precios, recetas, pedidos, pagos, gastos, inventario, tus clientes (nombre y, si quieres, teléfono y notas) y fotos de referencia opcionales.
 - **Verificación del dispositivo:** al entrar o crear una cuenta con correo, la app usa App Attest de Apple para confirmar que la solicitud viene de la app original. No identifica tu teléfono ni a ti.
 
 No usamos publicidad, no rastreamos tu actividad en otras apps o sitios y no usamos herramientas de analítica de terceros.
@@ -35,6 +35,9 @@ Para cualquier otra solicitud de acceso, rectificación, cancelación u oposici�
 
 ## Cámara y fotos
 La app pide acceso a la cámara solo cuando decides agregar una foto de referencia. Las fotos se guardan en tu teléfono y en tu respaldo.
+
+## Ubicación
+La app pide acceso a tu ubicación solo cuando tocas "Usar mi ubicación" para marcar dónde queda una tienda o un puesto. Usa tu ubicación una vez, en ese momento: no la sigue ni la usa en segundo plano. Solo se guarda el punto en el mapa de esa tienda o puesto (latitud y longitud), en tu teléfono y en tu respaldo. No la usamos para publicidad ni la compartimos. Puedes quitar el punto de cualquier tienda o puesto cuando quieras, o negar el permiso y seguir usando la app con normalidad.
 
 ## Menores de edad
 AyeKitchen no está dirigida a menores de 13 años.

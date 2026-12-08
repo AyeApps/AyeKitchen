@@ -76,7 +76,9 @@ Datos recolectados, todos "vinculados al usuario", propósito "Funcionalidad de 
 - Identificadores → ID de usuario (cuenta Aye).
 - Contenido del usuario → Fotos (fotos de referencia en el respaldo); Otro contenido del usuario (recetas, ingredientes, pedidos, clientes con nombre y teléfono opcional, gastos, inventario: viajan en el respaldo).
 
-No se recolectan: ubicación, contactos de la agenda, datos financieros de tarjetas, salud, historial de navegación, diagnósticos.
+- Ubicación → Ubicación precisa (solo el punto que la persona marca con "Usar mi ubicación" para una tienda o puesto; viaja en el respaldo). Aplica desde la versión que agrega tiendas y puestos con mapa (2.2.0). Vinculada al usuario, propósito "Funcionalidad de la app", sin rastreo.
+
+No se recolectan: contactos de la agenda, datos financieros de tarjetas, salud, historial de navegación, diagnósticos.
 
 ## Información para la revisión (App Review Information)
 Contacto: nombre, teléfono y correo del usuario (contact@ayeapps.com).
