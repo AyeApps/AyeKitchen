@@ -83,18 +83,43 @@ public struct Ingredient: Codable, Sendable, Hashable, Identifiable {
     }
 }
 
+/// Tipo de tienda o puesto (K11, opcional). Es un `struct` abierto para leer valores futuros.
+public struct SupplierKind: RawRepresentable, Codable, Sendable, Hashable {
+    public let rawValue: String
+
+    public init(rawValue: String) {
+        self.rawValue = rawValue
+    }
+
+    public static let store = SupplierKind(rawValue: "store")
+    public static let stall = SupplierKind(rawValue: "stall")
+}
+
 public struct Supplier: Codable, Sendable, Hashable, Identifiable {
     public var id: String
     public var name: String
     public var notes: String?
+    /// K11, opcional: tienda o puesto. Nulo = sin especificar.
+    public var type: SupplierKind?
+    /// K11, opcional: zona o mercado en texto libre.
+    public var area: String?
+    /// K11, opcional: punto en el mapa (van juntas con `longitude`).
+    public var latitude: Double?
+    public var longitude: Double?
     public var createdAt: Date
     public var updatedAt: Date
     public var deletedAt: Date?
 
-    public init(id: String, name: String, notes: String? = nil, createdAt: Date, updatedAt: Date, deletedAt: Date? = nil) {
+    public init(id: String, name: String, notes: String? = nil,
+                type: SupplierKind? = nil, area: String? = nil, latitude: Double? = nil, longitude: Double? = nil,
+                createdAt: Date, updatedAt: Date, deletedAt: Date? = nil) {
         self.id = id
         self.name = name
         self.notes = notes
+        self.type = type
+        self.area = area
+        self.latitude = latitude
+        self.longitude = longitude
         self.createdAt = createdAt
         self.updatedAt = updatedAt
         self.deletedAt = deletedAt
@@ -476,6 +501,8 @@ public struct StockMovementKind: RawRepresentable, Codable, Sendable, Hashable {
     public static let externalUse = StockMovementKind(rawValue: "external_use")
     public static let waste = StockMovementKind(rawValue: "waste")
     public static let count = StockMovementKind(rawValue: "count")
+    /// K11: ajuste que suma o resta (cantidad con signo).
+    public static let adjustment = StockMovementKind(rawValue: "adjustment")
 }
 
 /// Movimiento de inventario de un ingrediente. Lo que tienes = suma de `quantity` de los activos.
@@ -502,11 +529,14 @@ public struct StockMovement: Codable, Sendable, Hashable, Identifiable {
     public var createdAt: Date
     public var updatedAt: Date
     public var deletedAt: Date?
+    /// K11, opcional: la tienda o puesto donde se compró (solo compras).
+    public var supplierId: String?
 
     public init(id: String, ingredientId: String, kind: StockMovementKind, quantity: String,
                 countedQuantity: String? = nil, presentationId: String? = nil, packages: Int? = nil,
                 totalCents: Int? = nil, orderId: String? = nil, expenseId: String? = nil,
-                note: String? = nil, occurredAt: Date, createdAt: Date, updatedAt: Date, deletedAt: Date? = nil) {
+                note: String? = nil, occurredAt: Date, createdAt: Date, updatedAt: Date, deletedAt: Date? = nil,
+                supplierId: String? = nil) {
         self.id = id
         self.ingredientId = ingredientId
         self.kind = kind
@@ -522,5 +552,6 @@ public struct StockMovement: Codable, Sendable, Hashable, Identifiable {
         self.createdAt = createdAt
         self.updatedAt = updatedAt
         self.deletedAt = deletedAt
+        self.supplierId = supplierId
     }
 }

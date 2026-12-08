@@ -1079,3 +1079,71 @@ struct AtomicityAndIntegrityTests {
         #expect(reloadedVer?.choices[0].ingredientId == ing2.id)
     }
 }
+
+@Suite("Tiendas y puestos con zona y ubicación (K11)")
+struct SupplierLocationTests {
+    private let now = KitchenCoding.parseDate("2026-12-08T10:00:00.000Z")!
+
+    private func makeCtx() -> MutationContext {
+        let gen = FixedIdGenerator(prefix: "k11")
+        return MutationContext(now: now, newId: { gen.next() })
+    }
+
+    @Test("Crear, editar y limpiar los campos nuevos")
+    func createEditClear() throws {
+        let ctx = makeCtx()
+        var data = KitchenData.empty(deviceId: "dev-test")
+        let s = try data.createSupplier(name: "Puesto Lupe", type: .stall, area: "  Mercado Norte ", latitude: 19.4, longitude: -99.1, ctx: ctx)
+        #expect(s.type == .stall)
+        #expect(s.area == "Mercado Norte")
+        #expect(s.latitude == 19.4)
+        #expect(s.longitude == -99.1)
+
+        let e = try data.updateSupplier(id: s.id, type: .some(.store), area: .some("Centro"), ctx: ctx)
+        #expect(e.type == .store)
+        #expect(e.area == "Centro")
+        #expect(e.latitude == 19.4)
+
+        let c = try data.updateSupplier(id: s.id, type: .some(nil), area: .some("  "), latitude: .some(nil), longitude: .some(nil), ctx: ctx)
+        #expect(c.type == nil)
+        #expect(c.area == nil)
+        #expect(c.latitude == nil)
+        #expect(c.longitude == nil)
+        #expect(data.catalogSuppliers().first?.area == nil)
+    }
+
+    @Test("Latitud sin longitud y coordenadas fuera de rango se rechazan")
+    func invalidCoordinates() throws {
+        let ctx = makeCtx()
+        var data = KitchenData.empty(deviceId: "dev-test")
+        #expect(throws: DomainError.self) {
+            try data.createSupplier(name: "A", latitude: 10, ctx: ctx)
+        }
+        #expect(throws: DomainError.self) {
+            try data.createSupplier(name: "B", latitude: 91, longitude: 0, ctx: ctx)
+        }
+        #expect(throws: DomainError.self) {
+            try data.createSupplier(name: "C", latitude: 0, longitude: 181, ctx: ctx)
+        }
+        let ok = try data.createSupplier(name: "D", ctx: ctx)
+        #expect(throws: DomainError.self) {
+            try data.updateSupplier(id: ok.id, latitude: .some(10), ctx: ctx)
+        }
+        #expect(data.suppliers.count == 1)
+    }
+
+    @Test("Un respaldo viejo sin campos nuevos da nulos")
+    func oldBackupDecodesNil() throws {
+        let json = """
+        {"id": "s1", "name": "La Central", "created_at": "2026-11-01T10:00:00.000Z", "updated_at": "2026-11-01T10:00:00.000Z"}
+        """
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        decoder.dateDecodingStrategy = .custom { d in
+            let text = try d.singleValueContainer().decode(String.self)
+            return KitchenCoding.parseDate(text)!
+        }
+        let s = try decoder.decode(Supplier.self, from: Data(json.utf8))
+        #expect(s.type == nil && s.area == nil && s.latitude == nil && s.longitude == nil)
+    }
+}

@@ -162,6 +162,10 @@ public struct CatalogSupplier: Sendable, Hashable, Identifiable {
     public var supplier: Supplier
     public var name: String { supplier.name }
     public var notes: String? { supplier.notes }
+    public var type: SupplierKind? { supplier.type }
+    public var area: String? { supplier.area }
+    public var latitude: Double? { supplier.latitude }
+    public var longitude: Double? { supplier.longitude }
     public var createdAt: Date { supplier.createdAt }
     public var updatedAt: Date { supplier.updatedAt }
 

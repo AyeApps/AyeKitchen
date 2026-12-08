@@ -73,6 +73,28 @@ struct FrozenBackupTests {
         #expect(data.stockMovements.first { $0.id == "mov-7" }?.kind.rawValue == "future_kind")
     }
 
+    @Test("El respaldo del 2026-12-08 conserva sus datos clave")
+    func knownValues20261208() throws {
+        let url = try #require(try Self.fixtureURLs().first { $0.lastPathComponent == "backup_v1_2026-12-08.json" })
+        let data = try KitchenCoding.decode(Data(contentsOf: url))
+        #expect(data.schemaVersion == 1)
+        let puesto = try #require(data.suppliers.first { $0.id == "sup-puesto" })
+        #expect(puesto.type == .stall)
+        #expect(puesto.area == "Mercado de Abastos")
+        #expect(puesto.latitude == 19.4326)
+        #expect(puesto.longitude == -99.1332)
+        #expect(puesto.notes == "Fruta y verdura")
+        let tienda = try #require(data.suppliers.first { $0.id == "sup-tienda" })
+        #expect(tienda.type == nil && tienda.area == nil && tienda.latitude == nil && tienda.longitude == nil)
+        #expect(data.stockMovements.first { $0.id == "mov-8" }?.supplierId == "sup-puesto")
+        let granel = try #require(data.stockMovements.first { $0.id == "mov-9" })
+        #expect(granel.presentationId == "pres-harina")
+        #expect(granel.packages == nil)
+        #expect(data.stockMovements.first { $0.id == "mov-10" }?.kind == .adjustment)
+        #expect(data.stockMovements.first { $0.id == "mov-10" }?.quantity == "100")
+        #expect(data.stockMovements.first { $0.id == "mov-11" }?.quantity == "-80")
+    }
+
     /// Todo lo que hay en `before` debe estar igual en `after` (un `null` en `before` equivale a no estar).
     /// `after` puede traer llaves de más (campos nuevos con valor por defecto).
     private static func compare(_ before: Any, _ after: Any?, path: String, problems: inout [String]) {

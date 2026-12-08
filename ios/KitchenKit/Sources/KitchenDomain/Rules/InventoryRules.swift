@@ -88,12 +88,17 @@ extension KitchenData {
         totalCents: Int? = nil,
         occurredAt: Date? = nil,
         note: String? = nil,
+        supplierId: String? = nil,
         ctx: MutationContext = MutationContext()
     ) throws -> StockMovement {
         var copy = self
 
         guard let ingredient = copy.ingredients.active(ingredientId) else {
             throw DomainError.notFound(detail: "Ingrediente no encontrado")
+        }
+
+        if let sid = supplierId, !copy.suppliers.contains(where: { $0.id == sid && $0.isActive }) {
+            throw DomainError.invalidReference(detail: "Esa tienda o puesto no existe")
         }
 
         if let total = totalCents, total < 0 {
@@ -110,13 +115,24 @@ extension KitchenData {
             guard let pres = copy.presentations.active(presId), pres.ingredientId == ingredientId else {
                 throw DomainError.invalidReference(detail: "Esa marca no es de este ingrediente")
             }
-            guard let pkgs = packages, pkgs >= 1 && pkgs <= 10_000 else {
-                throw DomainError.invalidValue(detail: "Los paquetes deben ser entre 1 y 10,000")
+            if packages == nil, let qtyStr = quantity {
+                // K11: compra a granel con marca opcional.
+                let qtyInBase = try copy.parseAndConvertToBase(quantity: qtyStr, unitId: unitId, ingredient: ingredient)
+                guard qtyInBase > 0 else {
+                    throw DomainError.invalidValue(detail: "La cantidad debe ser mayor que cero")
+                }
+                finalQtyInBase = qtyInBase
+                finalPresId = presId
+                finalPackages = nil
+            } else {
+                guard let pkgs = packages, pkgs >= 1 && pkgs <= 10_000 else {
+                    throw DomainError.invalidValue(detail: "Los paquetes deben ser entre 1 y 10,000")
+                }
+                let pkgQty = Qty.decimal(pres.packageQuantity) ?? 0
+                finalQtyInBase = Decimal(pkgs) * pkgQty
+                finalPresId = presId
+                finalPackages = pkgs
             }
-            let pkgQty = Qty.decimal(pres.packageQuantity) ?? 0
-            finalQtyInBase = Decimal(pkgs) * pkgQty
-            finalPresId = presId
-            finalPackages = pkgs
         } else {
             guard let qtyStr = quantity else {
                 throw DomainError.invalidValue(detail: "Escribe una cantidad válida")
@@ -144,7 +160,8 @@ extension KitchenData {
             note: cleanNote,
             occurredAt: occurredAt ?? ctx.now,
             createdAt: ctx.now,
-            updatedAt: ctx.now
+            updatedAt: ctx.now,
+            supplierId: supplierId
         )
 
         copy.stockMovements.append(movement)
@@ -184,6 +201,59 @@ extension KitchenData {
             ingredientId: ingredientId,
             kind: kind,
             quantity: Qty.text(-qtyInBase),
+            note: cleanNote,
+            occurredAt: occurredAt ?? ctx.now,
+            createdAt: ctx.now,
+            updatedAt: ctx.now
+        )
+
+        copy.stockMovements.append(movement)
+        self = copy
+        return movement
+    }
+
+    /// Dirección de un ajuste de inventario (K11).
+    public enum AdjustmentDirection: Sendable, Hashable {
+        case subtract
+        case add
+    }
+
+    /// Registra una merma, un uso fuera de la app (solo restan) o un ajuste (suma o resta).
+    @discardableResult
+    public mutating func recordAdjustment(
+        ingredientId: String,
+        kind: StockMovementKind,
+        direction: AdjustmentDirection,
+        quantity: String,
+        unitId: String? = nil,
+        occurredAt: Date? = nil,
+        note: String? = nil,
+        ctx: MutationContext = MutationContext()
+    ) throws -> StockMovement {
+        var copy = self
+
+        guard let ingredient = copy.ingredients.active(ingredientId) else {
+            throw DomainError.notFound(detail: "Ingrediente no encontrado")
+        }
+
+        guard kind == .externalUse || kind == .waste || kind == .adjustment else {
+            throw DomainError.invalidValue(detail: "Tipo de movimiento no válido")
+        }
+        if kind != .adjustment && direction == .add {
+            throw DomainError.invalidValue(detail: "La merma y el uso fuera de la app solo restan")
+        }
+
+        let cleanNote = try Self.validateInventoryNote(note)
+        let qtyInBase = try copy.parseAndConvertToBase(quantity: quantity, unitId: unitId, ingredient: ingredient)
+        guard qtyInBase > 0 else {
+            throw DomainError.invalidValue(detail: "La cantidad debe ser mayor que cero")
+        }
+
+        let movement = StockMovement(
+            id: ctx.newId(),
+            ingredientId: ingredientId,
+            kind: kind,
+            quantity: Qty.text(direction == .add ? qtyInBase : -qtyInBase),
             note: cleanNote,
             occurredAt: occurredAt ?? ctx.now,
             createdAt: ctx.now,

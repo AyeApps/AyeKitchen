@@ -375,11 +375,35 @@ extension KitchenData {
 
     // MARK: - Proveedores
 
-    /// Crea un proveedor.
+    private static func cleanSupplierArea(_ area: String?) throws -> String? {
+        guard let a = area?.trimmingCharacters(in: .whitespacesAndNewlines), !a.isEmpty else { return nil }
+        guard a.count <= 100 else {
+            throw DomainError.invalidValue(detail: "La zona o mercado no puede tener más de 100 caracteres")
+        }
+        return a
+    }
+
+    private static func validateSupplierCoordinates(latitude: Double?, longitude: Double?) throws {
+        if (latitude == nil) != (longitude == nil) {
+            throw DomainError.invalidValue(detail: "La latitud y la longitud van juntas: escribe las dos o ninguna")
+        }
+        if let lat = latitude, !(lat >= -90 && lat <= 90) {
+            throw DomainError.invalidValue(detail: "La latitud debe estar entre -90 y 90")
+        }
+        if let lon = longitude, !(lon >= -180 && lon <= 180) {
+            throw DomainError.invalidValue(detail: "La longitud debe estar entre -180 y 180")
+        }
+    }
+
+    /// Crea un proveedor (tienda o puesto).
     @discardableResult
     public mutating func createSupplier(
         name: String,
         notes: String? = nil,
+        type: SupplierKind? = nil,
+        area: String? = nil,
+        latitude: Double? = nil,
+        longitude: Double? = nil,
         ctx: MutationContext = MutationContext()
     ) throws -> Supplier {
         var copy = self
@@ -397,6 +421,9 @@ extension KitchenData {
             throw DomainError.invalidValue(detail: "Las notas no pueden tener más de 500 caracteres")
         }
 
+        let cleanArea = try Self.cleanSupplierArea(area)
+        try Self.validateSupplierCoordinates(latitude: latitude, longitude: longitude)
+
         let clean = trimmedName.normalizedName
         if copy.suppliers.contains(where: { $0.isActive && $0.name.normalizedName == clean }) {
             throw DomainError.duplicateName(detail: "Ya existe un proveedor con ese nombre")
@@ -406,6 +433,10 @@ extension KitchenData {
             id: ctx.newId(),
             name: trimmedName,
             notes: (trimmedNotes?.isEmpty == true) ? nil : trimmedNotes,
+            type: type,
+            area: cleanArea,
+            latitude: latitude,
+            longitude: longitude,
             createdAt: ctx.now,
             updatedAt: ctx.now
         )
@@ -414,12 +445,17 @@ extension KitchenData {
         return supplier
     }
 
-    /// Edita un proveedor. Pasar `.some(nil)` en `notes` limpia las notas.
+    /// Edita un proveedor. Pasar `.some(nil)` en `notes`, `type`, `area` o en las coordenadas lo limpia.
+    /// Latitud y longitud se pasan juntas (las dos con valor, o las dos `.some(nil)`).
     @discardableResult
     public mutating func updateSupplier(
         id: String,
         name: String? = nil,
         notes: String?? = nil,
+        type: SupplierKind?? = nil,
+        area: String?? = nil,
+        latitude: Double?? = nil,
+        longitude: Double?? = nil,
         ctx: MutationContext = MutationContext()
     ) throws -> Supplier {
         var copy = self
@@ -452,6 +488,16 @@ extension KitchenData {
             } else {
                 supplier.notes = nil
             }
+        }
+
+        if let type { supplier.type = type }
+        if let area { supplier.area = try Self.cleanSupplierArea(area) }
+        if latitude != nil || longitude != nil {
+            let newLat: Double? = latitude ?? supplier.latitude
+            let newLon: Double? = longitude ?? supplier.longitude
+            try Self.validateSupplierCoordinates(latitude: newLat, longitude: newLon)
+            supplier.latitude = newLat
+            supplier.longitude = newLon
         }
 
         supplier.updatedAt = ctx.now

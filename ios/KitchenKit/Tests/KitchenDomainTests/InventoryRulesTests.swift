@@ -277,3 +277,92 @@ struct InventoryRulesTests {
         #expect(total == 3300)
     }
 }
+
+@Suite("Compras con tienda, a granel con marca y ajustes (K11)")
+struct InventoryK11Tests {
+    private let now = KitchenCoding.parseDate("2026-12-08T10:00:00.000Z")!
+
+    @Test("Compra con tienda, tienda borrada o inexistente rechazada")
+    func purchaseWithSupplier() throws {
+        let gen = FixedIdGenerator(prefix: "k11")
+        let ctx = MutationContext(now: now, newId: { gen.next() })
+        var data = KitchenData.empty(deviceId: "dev-test")
+        let harina = try data.createIngredient(name: "Harina", baseUnit: .g, ctx: ctx)
+        let tienda = try data.createSupplier(name: "La Central", ctx: ctx)
+
+        let m = try data.recordPurchase(ingredientId: harina.id, quantity: "500", supplierId: tienda.id, ctx: ctx)
+        #expect(m.supplierId == tienda.id)
+        let sinTienda = try data.recordPurchase(ingredientId: harina.id, quantity: "500", ctx: ctx)
+        #expect(sinTienda.supplierId == nil)
+
+        #expect(throws: DomainError.self) {
+            try data.recordPurchase(ingredientId: harina.id, quantity: "500", supplierId: "no-existe", ctx: ctx)
+        }
+        try data.deleteSupplier(id: tienda.id, ctx: ctx)
+        #expect(throws: DomainError.self) {
+            try data.recordPurchase(ingredientId: harina.id, quantity: "500", supplierId: tienda.id, ctx: ctx)
+        }
+        // Borrar la tienda no reescribe el movimiento que la menciona.
+        #expect(data.stockMovements.first { $0.id == m.id }?.supplierId == tienda.id)
+    }
+
+    @Test("Compra a granel con marca y compra por paquetes sin cambios")
+    func bulkWithBrand() throws {
+        let gen = FixedIdGenerator(prefix: "k11")
+        let ctx = MutationContext(now: now, newId: { gen.next() })
+        var data = KitchenData.empty(deviceId: "dev-test")
+        let harina = try data.createIngredient(name: "Harina", baseUnit: .g, ctx: ctx)
+        let otro = try data.createIngredient(name: "Azúcar", baseUnit: .g, ctx: ctx)
+        let marca = try data.createPresentation(ingredientId: harina.id, brand: "Selecta", packageQuantity: "1000", ctx: ctx)
+        let marcaOtro = try data.createPresentation(ingredientId: otro.id, brand: "Zulka", packageQuantity: "1000", ctx: ctx)
+
+        let granel = try data.recordPurchase(ingredientId: harina.id, presentationId: marca.id, quantity: "1.5", unitId: "sys.kg", ctx: ctx)
+        #expect(granel.quantity == "1500")
+        #expect(granel.presentationId == marca.id)
+        #expect(granel.packages == nil)
+
+        let paquetes = try data.recordPurchase(ingredientId: harina.id, presentationId: marca.id, packages: 2, ctx: ctx)
+        #expect(paquetes.quantity == "2000")
+        #expect(paquetes.packages == 2)
+
+        #expect(throws: DomainError.self) {
+            try data.recordPurchase(ingredientId: harina.id, presentationId: marca.id, ctx: ctx)
+        }
+        #expect(throws: DomainError.self) {
+            try data.recordPurchase(ingredientId: harina.id, presentationId: marcaOtro.id, quantity: "100", ctx: ctx)
+        }
+    }
+
+    @Test("Ajustes suman o restan; merma solo resta; cantidad cero rechazada")
+    func adjustments() throws {
+        let gen = FixedIdGenerator(prefix: "k11")
+        let ctx = MutationContext(now: now, newId: { gen.next() })
+        var data = KitchenData.empty(deviceId: "dev-test")
+        let harina = try data.createIngredient(name: "Harina", baseUnit: .g, ctx: ctx)
+        try data.recordPurchase(ingredientId: harina.id, quantity: "1000", ctx: ctx)
+
+        let suma = try data.recordAdjustment(ingredientId: harina.id, kind: .adjustment, direction: .add, quantity: "100", ctx: ctx)
+        #expect(suma.quantity == "100")
+        #expect(suma.kind == .adjustment)
+        #expect(data.stockOnHand(ingredientId: harina.id) == 1100)
+
+        let resta = try data.recordAdjustment(ingredientId: harina.id, kind: .adjustment, direction: .subtract, quantity: "0.08", unitId: "sys.kg", ctx: ctx)
+        #expect(resta.quantity == "-80")
+        #expect(data.stockOnHand(ingredientId: harina.id) == 1020)
+
+        let merma = try data.recordAdjustment(ingredientId: harina.id, kind: .waste, direction: .subtract, quantity: "20", ctx: ctx)
+        #expect(merma.quantity == "-20")
+        #expect(data.stockOnHand(ingredientId: harina.id) == 1000)
+
+        #expect(throws: DomainError.self) {
+            try data.recordAdjustment(ingredientId: harina.id, kind: .waste, direction: .add, quantity: "10", ctx: ctx)
+        }
+        #expect(throws: DomainError.self) {
+            try data.recordAdjustment(ingredientId: harina.id, kind: .externalUse, direction: .add, quantity: "10", ctx: ctx)
+        }
+        #expect(throws: DomainError.self) {
+            try data.recordAdjustment(ingredientId: harina.id, kind: .adjustment, direction: .add, quantity: "0", ctx: ctx)
+        }
+        #expect(data.stockOnHand(ingredientId: harina.id) == 1000)
+    }
+}
