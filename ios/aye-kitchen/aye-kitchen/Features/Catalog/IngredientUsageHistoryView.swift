@@ -42,7 +42,7 @@ enum UsageText {
     }
 }
 
-/// Cómo se ha usado un ingrediente en pedidos: por receta y, dentro de cada una, por marca.
+/// "Uso y niveles": gráfica de uso y niveles y, debajo, cómo se ha usado un ingrediente en pedidos (por receta y marca).
 struct IngredientUsageHistoryView: View {
     let ingredientId: String
     private let store: LocalStore
@@ -63,68 +63,75 @@ struct IngredientUsageHistoryView: View {
     }
 
     var body: some View {
-        Group {
-            if usage.isEmpty {
-                ContentUnavailableView(
-                    "Todavía no se ha usado en pedidos",
-                    systemImage: "clock.arrow.circlepath",
-                    description: Text("Cuando descuentes los ingredientes de un pedido, aquí verás con qué receta y de qué marca.")
-                )
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-            } else {
-                List {
-                    Section {
-                        Text("Cómo se ha usado este ingrediente en tus pedidos: por receta y, dentro de cada una, por marca.")
-                            .font(.subheadline)
-                            .foregroundStyle(.inkMuted)
-                    }
+        List {
+            Section {
+                UsageLevelsChart(ingredientId: ingredientId, store: store)
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
+            }
 
-                    ForEach(usage) { recipe in
-                        Section {
-                            if recipe.recipeId == nil {
-                                Text("Descuentos anteriores a esta versión: no sabemos de qué receta salieron.")
-                                    .font(.subheadline)
-                                    .foregroundStyle(.inkMuted)
-                            }
-                            ForEach(recipe.brands) { brand in
-                                NavigationLink {
-                                    IngredientBrandUsageDetailView(
-                                        recipeName: recipe.recipeName,
-                                        brandName: UsageText.brandName(brand.presentationId, data: store.data),
-                                        brand: brand,
-                                        baseUnit: baseUnit,
-                                        store: store
-                                    )
-                                } label: {
-                                    UsageSummaryRow(
-                                        title: UsageText.brandName(brand.presentationId, data: store.data),
-                                        total: brand.total,
-                                        orderCount: brand.orderCount,
-                                        lastUsedAt: brand.lastUsedAt,
-                                        baseUnit: baseUnit,
-                                        font: .body
-                                    )
-                                }
-                            }
-                        } header: {
-                            UsageSummaryRow(
-                                title: recipe.recipeName,
-                                total: recipe.total,
-                                orderCount: recipe.orderCount,
-                                lastUsedAt: recipe.lastUsedAt,
-                                baseUnit: baseUnit,
-                                font: .headline
-                            )
-                            .textCase(nil)
+            if usage.isEmpty {
+                Section {
+                    ContentUnavailableView(
+                        "Todavía no se ha usado en pedidos",
+                        systemImage: "clock.arrow.circlepath",
+                        description: Text("Cuando descuentes los ingredientes de un pedido, aquí verás con qué receta y de qué marca.")
+                    )
+                    .frame(maxWidth: .infinity)
+                    .listRowBackground(Color.clear)
+                }
+            } else {
+                Section {
+                    Text("Cómo se ha usado este ingrediente en tus pedidos: por receta y, dentro de cada una, por marca.")
+                        .font(.subheadline)
+                        .foregroundStyle(.inkMuted)
+                }
+
+                ForEach(usage) { recipe in
+                    Section {
+                        if recipe.recipeId == nil {
+                            Text("Descuentos anteriores a esta versión: no sabemos de qué receta salieron.")
+                                .font(.subheadline)
+                                .foregroundStyle(.inkMuted)
                         }
+                        ForEach(recipe.brands) { brand in
+                            NavigationLink {
+                                IngredientBrandUsageDetailView(
+                                    recipeName: recipe.recipeName,
+                                    brandName: UsageText.brandName(brand.presentationId, data: store.data),
+                                    brand: brand,
+                                    baseUnit: baseUnit,
+                                    store: store
+                                )
+                            } label: {
+                                UsageSummaryRow(
+                                    title: UsageText.brandName(brand.presentationId, data: store.data),
+                                    total: brand.total,
+                                    orderCount: brand.orderCount,
+                                    lastUsedAt: brand.lastUsedAt,
+                                    baseUnit: baseUnit,
+                                    font: .body
+                                )
+                            }
+                        }
+                    } header: {
+                        UsageSummaryRow(
+                            title: recipe.recipeName,
+                            total: recipe.total,
+                            orderCount: recipe.orderCount,
+                            lastUsedAt: recipe.lastUsedAt,
+                            baseUnit: baseUnit,
+                            font: .headline
+                        )
+                        .textCase(nil)
                     }
                 }
-                .listStyle(.insetGrouped)
-                .scrollContentBackground(.hidden)
             }
         }
+        .listStyle(.insetGrouped)
+        .scrollContentBackground(.hidden)
         .background(.canvasBackground)
-        .navigationTitle("Historial de uso")
+        .navigationTitle("Uso y niveles")
         .navigationBarTitleDisplayMode(.inline)
     }
 }

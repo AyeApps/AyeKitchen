@@ -66,7 +66,7 @@ struct IngredientInventorySection: View {
                 }
 
                 if stock.isTracked || hasOrderUse {
-                    NavigationLink("Historial de uso") {
+                    NavigationLink("Uso y niveles") {
                         IngredientUsageHistoryView(ingredientId: ingredientId, store: store)
                     }
                 }
