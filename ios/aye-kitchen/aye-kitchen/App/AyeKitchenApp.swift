@@ -3,6 +3,7 @@ import SwiftUI
 @main
 struct AyeKitchenApp: App {
     @State private var session = SessionStore()
+    @AppStorage(AppTheme.storageKey) private var themeRaw = AppTheme.system.rawValue
 
     init() {
         KitchenTips.configure()
@@ -14,6 +15,7 @@ struct AyeKitchenApp: App {
                 .environment(session)
                 .fontDesign(.rounded)
                 .foregroundStyle(.inkPrimary)
+                .preferredColorScheme(AppTheme(storedValue: themeRaw).colorScheme)
         }
     }
 }

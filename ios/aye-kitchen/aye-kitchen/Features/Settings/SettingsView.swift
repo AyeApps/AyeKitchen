@@ -12,6 +12,10 @@ struct SettingsView: View {
     @State private var showingSuppliers = false
     @State private var showingSignOutConfirmation = false
     @State private var showingTipsResetAlert = false
+    @State private var showingNoMailAlert = false
+    @AppStorage(AppTheme.storageKey) private var themeRaw = AppTheme.system.rawValue
+    @Environment(\.openURL) private var openURL
+    @Environment(\.colorScheme) private var colorScheme
     @State private var deletionModel = DataDeletionModel()
     @State private var showingEraseConfirmation = false
     @State private var showingEraseErrorAlert = false
@@ -32,6 +36,7 @@ struct SettingsView: View {
             List {
                 accountSection
                 generalSection
+                appearanceSection
                 helpSection
                 signOutSection
                 deleteAccountSection
@@ -207,6 +212,28 @@ struct SettingsView: View {
     }
 
     // 3. Ayuda
+    private var appearanceSection: some View {
+        Section("Apariencia") {
+            if dynamicTypeSize.isAccessibilitySize {
+                Picker("Tema", selection: $themeRaw) {
+                    ForEach(AppTheme.allCases) { theme in
+                        Text(theme.title).tag(theme.rawValue)
+                    }
+                }
+                .pickerStyle(.menu)
+                .accessibilityLabel("Tema de la app")
+            } else {
+                Picker("Tema", selection: $themeRaw) {
+                    ForEach(AppTheme.allCases) { theme in
+                        Text(theme.title).tag(theme.rawValue)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .accessibilityLabel("Tema de la app")
+            }
+        }
+    }
+
     private var helpSection: some View {
         Section {
             Button {
@@ -221,10 +248,61 @@ struct SettingsView: View {
             } message: {
                 Text("Los verás otra vez la próxima vez que abras la app.")
             }
+
+            Button {
+                contactSupport()
+            } label: {
+                Text("Contactar soporte")
+                    .foregroundStyle(.inkPrimary)
+            }
+            .accessibilityLabel("Contactar soporte")
+            .accessibilityHint("Abre un correo con datos de diagnóstico")
+            .alert("No hay correo configurado", isPresented: $showingNoMailAlert) {
+                Button("Copiar dirección") {
+                    UIPasteboard.general.string = SupportMail.address
+                }
+                Button("Cerrar", role: .cancel) {}
+            } message: {
+                Text("Escríbenos a \(SupportMail.address)")
+            }
+
+            if let privacyURL = URL(string: "https://ayeapps.com/es/kitchen/privacy") {
+                Link(destination: privacyURL) {
+                    HStack {
+                        Text("Política de privacidad")
+                            .foregroundStyle(.inkPrimary)
+                        Spacer()
+                        Image(systemName: "arrow.up.right")
+                            .font(.footnote)
+                            .foregroundStyle(.inkMuted)
+                            .accessibilityHidden(true)
+                    }
+                }
+                .accessibilityLabel("Política de privacidad")
+                .accessibilityHint("Abre la página en Safari")
+            }
         } header: {
             Text("Ayuda")
         } footer: {
-            Text("Los verás otra vez la próxima vez que abras la app.")
+            Text("Si algo no funciona, escríbenos y te ayudamos.")
+        }
+    }
+
+    private func contactSupport() {
+        let chosen = AppTheme(storedValue: themeRaw)
+        let environment = SupportMail.Environment(
+            themeChosen: chosen.title,
+            themeEffective: colorScheme == .dark ? "Oscuro" : "Claro",
+            textSize: String(describing: dynamicTypeSize),
+            signedIn: session.me != nil,
+            accountId: session.me?.id
+        )
+        guard let url = SupportMail.url(data: model.store.data, environment: environment) else {
+            showingNoMailAlert = true
+            return
+        }
+        openURL(url) { accepted in
+            if !accepted { showingNoMailAlert = true }
         }
     }
 
