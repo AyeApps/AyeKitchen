@@ -154,6 +154,8 @@ struct StockMovementRow: View {
                             .font(.footnote)
                             .foregroundStyle(.inkSecondary)
                     }
+
+                    sourcesList
                 }
                 .padding(.vertical, Spacing.xs)
             } else {
@@ -188,6 +190,8 @@ struct StockMovementRow: View {
                                 .font(.footnote)
                                 .foregroundStyle(.inkSecondary)
                         }
+
+                        sourcesList
                     }
                 }
                 .padding(.vertical, Spacing.xs)
@@ -195,6 +199,34 @@ struct StockMovementRow: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(accessibilityLabelText(title: title, change: change, dateText: dateText, note: note))
+    }
+
+    /// Orígenes de la diferencia de un conteo, una línea cada uno.
+    private var sourceLineTexts: [String] {
+        guard movement.kind == .count, let sources = movement.sources else { return [] }
+        return sources.map { source in
+            let brand: String
+            if let presId = source.presentationId {
+                if let pres = data.presentations.first(where: { $0.id == presId && $0.isActive }) {
+                    brand = pres.brand
+                } else {
+                    brand = "Marca borrada"
+                }
+            } else {
+                brand = "A granel"
+            }
+            return "\(source.reason.displayName) · \(brand) · \(Quantity.format(source.quantity)) \(baseUnit.rawValue)"
+        }
+    }
+
+    @ViewBuilder
+    private var sourcesList: some View {
+        ForEach(sourceLineTexts, id: \.self) { text in
+            Text(text)
+                .font(.footnote)
+                .foregroundStyle(.inkSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
     }
 
     private var iconName: String {
@@ -265,6 +297,7 @@ struct StockMovementRow: View {
         if let note, !note.isEmpty {
             parts.append(note)
         }
+        parts.append(contentsOf: sourceLineTexts)
         return parts.joined(separator: ", ")
     }
 }
@@ -281,6 +314,17 @@ private func makeHistoryPreviewStore() -> LocalStore {
     _ = try? data.recordStockOut(ingredientId: "ing-harina", kind: .waste, quantity: "50", ctx: ctx)
     _ = try? data.consumeOrderStock(orderId: "ord-1", ctx: ctx)
     _ = try? data.recordCount(ingredientId: "ing-harina", counted: "1500", ctx: ctx)
+    let onHand = data.stockOnHand(ingredientId: "ing-harina")
+    _ = try? data.recordCount(
+        ingredientId: "ing-harina",
+        counted: Qty.text(onHand + 20),
+        note: "Conteo de la semana",
+        sources: [
+            CountSourceInput(reason: .givenExtra, quantity: "10"),
+            CountSourceInput(reason: .leftover, presentationId: "pres-selecta", quantity: "10")
+        ],
+        ctx: ctx
+    )
     return LocalStore.preview(data)
 }
 

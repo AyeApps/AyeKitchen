@@ -77,6 +77,14 @@ struct StockMovementSheet: View {
         ))
     }
 
+    #if DEBUG
+    /// Solo vistas previas: hoja con un modelo ya preparado.
+    init(model: StockMovementModel, store: LocalStore) {
+        self.store = store
+        self._model = State(initialValue: model)
+    }
+    #endif
+
     var body: some View {
         NavigationStack {
             ScrollView {
@@ -398,13 +406,135 @@ struct StockMovementSheet: View {
                 .monospacedDigit()
                 .foregroundStyle(.inkMuted)
                 .padding(.horizontal, Spacing.xs)
+
+            if let summary = model.differenceSummaryText {
+                sourcesSection(summary: summary)
+            }
         }
         .animation(Motion.animation(Motion.content, reduceMotion: reduceMotion), value: model.countLines.count)
+        .animation(Motion.animation(Motion.content, reduceMotion: reduceMotion), value: model.sourceLines.count)
+        .animation(Motion.animation(Motion.content, reduceMotion: reduceMotion), value: model.differenceSign)
+        .onChange(of: model.differenceSign) { model.syncSourcesToDifference() }
 
         KitchenTextField(
             label: "Nota",
             text: $model.noteText
         )
+    }
+
+    @ViewBuilder
+    private func sourcesSection(summary: String) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.md) {
+            Text("¿De dónde sale la diferencia?")
+                .font(.subheadline.weight(.bold))
+                .foregroundStyle(.inkPrimary)
+                .accessibilityAddTraits(.isHeader)
+
+            Text(summary)
+                .font(.headline.weight(.bold))
+                .monospacedDigit()
+                .foregroundStyle(.inkPrimary)
+
+            Text("Opcional. Explica de dónde sale; lo que no expliques queda como diferencia sin explicar.")
+                .font(.footnote)
+                .foregroundStyle(.inkMuted)
+                .fixedSize(horizontal: false, vertical: true)
+
+            ForEach($model.sourceLines) { $line in
+                sourceLineRow($line)
+            }
+
+            Button("Agregar origen") {
+                model.addSourceLine()
+            }
+            .font(.subheadline.weight(.semibold))
+            .tint(Color.accentColor)
+
+            Text(model.unexplainedText)
+                .font(.headline.weight(.bold))
+                .monospacedDigit()
+                .foregroundStyle(.accentTextDeep)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 18)
+                .padding(.vertical, Spacing.md)
+                .background(.accentSoft, in: .rect(cornerRadius: Radius.card))
+                .accessibilityLabel(model.unexplainedText)
+
+            if let warning = model.sourcesWarningText {
+                Text(warning)
+                    .font(.subheadline)
+                    .foregroundStyle(.warningText)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, Spacing.xs)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func sourceLineRow(_ line: Binding<SourceLine>) -> some View {
+        let current = line.wrappedValue
+        let brandLabel = model.brandName(forId: current.presentationId) ?? "A granel o sin marca"
+
+        VStack(alignment: .leading, spacing: Spacing.sm) {
+            Picker("Motivo", selection: line.reason) {
+                ForEach(model.availableSourceReasons, id: \.self) { reason in
+                    Text(reason.displayName).tag(reason)
+                }
+            }
+            .pickerStyle(.menu)
+            .accessibilityLabel("Motivo: \(current.reason.displayName)")
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 18)
+            .frame(minHeight: 56)
+            .background(.surfaceInput, in: .rect(cornerRadius: Radius.card))
+            .overlay {
+                RoundedRectangle(cornerRadius: Radius.card)
+                    .strokeBorder(.borderInput, lineWidth: 1.5)
+            }
+
+            Picker("Origen", selection: line.presentationId) {
+                Text("A granel o sin marca").tag(String?.none)
+                ForEach(model.presentations) { presentation in
+                    Text(presentation.brand).tag(Optional(presentation.id))
+                }
+            }
+            .pickerStyle(.menu)
+            .accessibilityLabel("Origen: \(brandLabel)")
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 18)
+            .frame(minHeight: 56)
+            .background(.surfaceInput, in: .rect(cornerRadius: Radius.card))
+            .overlay {
+                RoundedRectangle(cornerRadius: Radius.card)
+                    .strokeBorder(.borderInput, lineWidth: 1.5)
+            }
+
+            let amountControls = VStack(alignment: .leading, spacing: Spacing.sm) {
+                KitchenTextField(
+                    label: "Cantidad",
+                    text: line.quantityText,
+                    keyboard: .decimalPad
+                )
+                InventoryUnitPicker(
+                    options: model.unitOptions,
+                    selectedUnitId: line.unitId
+                )
+            }
+            amountControls
+
+            Button(role: .destructive) {
+                model.removeSourceLine(id: current.id)
+            } label: {
+                Text("Quitar")
+                    .font(.footnote.weight(.semibold))
+            }
+            .accessibilityLabel("Quitar este origen")
+        }
+        .padding(Spacing.md)
+        .overlay {
+            RoundedRectangle(cornerRadius: Radius.card)
+                .strokeBorder(.borderInput, lineWidth: 1)
+        }
     }
 
     @ViewBuilder
@@ -541,6 +671,24 @@ struct StockMovementSheet: View {
 
 #Preview("Ajustes - Claro") {
     StockMovementSheet(ingredientId: "ing-harina", mode: .adjust, store: .preview())
+}
+
+private func makeCountSourcesPreview() -> (StockMovementModel, LocalStore) {
+    var data = KitchenData.previewSample
+    _ = try? data.recordCount(ingredientId: "ing-harina", counted: "500")
+    let store = LocalStore.preview(data)
+    let model = StockMovementModel(ingredientId: "ing-harina", mode: .count, store: store)
+    model.countLines[0].quantityText = "520"
+    model.sourceLines = [
+        SourceLine(reason: .givenExtra, presentationId: nil, quantityText: "10", unitId: model.unitOptions.defaultUnitId),
+        SourceLine(reason: .leftover, presentationId: "pres-selecta", quantityText: "10", unitId: model.unitOptions.defaultUnitId)
+    ]
+    return (model, store)
+}
+
+#Preview("Contar con orígenes - Claro") {
+    let (model, store) = makeCountSourcesPreview()
+    StockMovementSheet(model: model, store: store)
 }
 
 #Preview("Contar - AX3") {

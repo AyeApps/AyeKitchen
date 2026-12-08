@@ -111,6 +111,35 @@ struct CountLine: Identifiable, Equatable, Sendable {
     var packagesText: String = "1"
 }
 
+// MARK: - Origen de la diferencia de un conteo (I58)
+
+struct SourceLine: Identifiable, Equatable, Sendable {
+    let id = UUID()
+    var reason: StockSourceReason
+    /// Nulo = a granel o sin marca.
+    var presentationId: String?
+    var quantityText: String = ""
+    var unitId: String = ""
+}
+
+extension StockSourceReason {
+    /// Nombre en español; un motivo desconocido se muestra como "Otro".
+    var displayName: String {
+        switch self {
+        case .givenExtra: "Me dieron de más"
+        case .leftover: "Me sobró"
+        case .waste: "Merma"
+        case .used: "Lo usé"
+        default: "Otro"
+        }
+    }
+
+    /// Motivos que aplican según el signo de la diferencia (positivo = sobra).
+    static func available(forPositiveDifference positive: Bool) -> [StockSourceReason] {
+        positive ? [.givenExtra, .leftover, .other] : [.waste, .used, .other]
+    }
+}
+
 // MARK: - Modelo de registro de movimiento de inventario
 
 @Observable final class StockMovementModel {
@@ -167,6 +196,8 @@ struct CountLine: Identifiable, Equatable, Sendable {
     var noteText: String = ""
     /// Líneas del conteo (solo modo conteo): siempre hay al menos una.
     var countLines: [CountLine] = []
+    /// Orígenes de la diferencia del conteo (opcionales).
+    var sourceLines: [SourceLine] = []
     var occurredAt: Date = Date()
     var errorMessage: String?
     /// Verdadero en cuanto se guardó: un doble toque en "Guardar" no registra el movimiento dos veces.
@@ -309,6 +340,141 @@ struct CountLine: Identifiable, Equatable, Sendable {
         return "Total: \(Quantity.format(Qty.text(total))) \(ingredient.baseUnit.rawValue)"
     }
 
+    // MARK: Origen de la diferencia (I58)
+
+    /// Total contado menos lo que la app cree que tienes (misma fuente que usa recordCount).
+    var countDifference: Decimal? {
+        guard let total = countTotalInBase else { return nil }
+        return total - store.data.stockOnHand(ingredientId: ingredientId)
+    }
+
+    /// 1 si sobra, -1 si falta, 0 si no hay diferencia o no hay total válido.
+    var differenceSign: Int {
+        guard let diff = countDifference else { return 0 }
+        return diff > 0 ? 1 : (diff < 0 ? -1 : 0)
+    }
+
+    var availableSourceReasons: [StockSourceReason] {
+        StockSourceReason.available(forPositiveDifference: differenceSign >= 0)
+    }
+
+    /// Ajusta las líneas de origen cuando cambia el signo de la diferencia.
+    func syncSourcesToDifference() {
+        let sign = differenceSign
+        if sign == 0 {
+            if !sourceLines.isEmpty { sourceLines = [] }
+            return
+        }
+        let allowed = availableSourceReasons
+        for idx in sourceLines.indices where !allowed.contains(sourceLines[idx].reason) {
+            sourceLines[idx].reason = .other
+        }
+    }
+
+    /// Valor de una línea de origen en unidad base: nulo si está vacía, `.invalid` si no sirve.
+    private enum SourceValue {
+        case empty
+        case invalid
+        case value(Decimal)
+    }
+
+    private func sourceValue(_ line: SourceLine) -> SourceValue {
+        let trimmed = line.quantityText.trimmingCharacters(in: .whitespaces)
+        if trimmed.isEmpty { return .empty }
+        guard let ingredient,
+              let parsed = Qty.decimal(trimmed.replacingOccurrences(of: ",", with: ".")), parsed > 0,
+              let inBase = try? store.data.costingIndex().convertToBase(
+                quantity: parsed,
+                unitId: line.unitId.isEmpty ? nil : line.unitId,
+                ingredient: ingredient
+              ), inBase > 0 else { return .invalid }
+        return .value(inBase)
+    }
+
+    /// Verdadero si alguna línea con texto es inválida (o su motivo no aplica al signo).
+    var sourcesHaveInvalid: Bool {
+        let allowed = availableSourceReasons
+        return sourceLines.contains { line in
+            if case .invalid = sourceValue(line) { return true }
+            if case .value = sourceValue(line), !allowed.contains(line.reason) { return true }
+            return false
+        }
+    }
+
+    /// Suma de lo explicado en unidad base (líneas con cantidad válida).
+    var explainedMagnitude: Decimal {
+        sourceLines.reduce(Decimal(0)) { acc, line in
+            if case .value(let v) = sourceValue(line) { return acc + v }
+            return acc
+        }
+    }
+
+    var differenceMagnitude: Decimal {
+        guard let diff = countDifference else { return 0 }
+        return diff < 0 ? -diff : diff
+    }
+
+    var unexplainedMagnitude: Decimal {
+        max(differenceMagnitude - explainedMagnitude, 0)
+    }
+
+    var sourcesExceedDifference: Bool {
+        explainedMagnitude > differenceMagnitude
+    }
+
+    /// "Te sobran 20 g" / "Te faltan 20 g"; nulo si no hay diferencia.
+    var differenceSummaryText: String? {
+        guard let ingredient, differenceSign != 0 else { return nil }
+        let amount = "\(Quantity.format(Qty.text(differenceMagnitude))) \(ingredient.baseUnit.rawValue)"
+        return differenceSign > 0 ? "Te sobran \(amount)" : "Te faltan \(amount)"
+    }
+
+    /// "Sin explicar: 5 g" o "Todo explicado".
+    var unexplainedText: String {
+        guard let ingredient else { return "" }
+        if unexplainedMagnitude == 0 { return "Todo explicado" }
+        return "Sin explicar: \(Quantity.format(Qty.text(unexplainedMagnitude))) \(ingredient.baseUnit.rawValue)"
+    }
+
+    var sourcesWarningText: String? {
+        if sourcesExceedDifference {
+            return "Lo que explicas pasa de la diferencia. Baja alguna cantidad."
+        }
+        if sourcesHaveInvalid {
+            return "Revisa las cantidades de los orígenes: deben ser mayores que cero."
+        }
+        return nil
+    }
+
+    func addSourceLine() {
+        let reason = availableSourceReasons[0]
+        var line = SourceLine(reason: reason, unitId: unitOptions.defaultUnitId)
+        let remaining = unexplainedMagnitude
+        if remaining > 0, unitOptions.unit(for: line.unitId)?.factorToBase == "1" {
+            line.quantityText = Qty.text(remaining)
+        }
+        sourceLines.append(line)
+    }
+
+    func removeSourceLine(id: UUID) {
+        sourceLines.removeAll { $0.id == id }
+    }
+
+    /// Orígenes válidos para recordCount; nulo si no hay o no hay diferencia.
+    private func sourceInputs() -> [CountSourceInput]? {
+        guard differenceSign != 0 else { return nil }
+        let inputs: [CountSourceInput] = sourceLines.compactMap { line in
+            guard case .value = sourceValue(line) else { return nil }
+            return CountSourceInput(
+                reason: line.reason,
+                presentationId: line.presentationId,
+                quantity: line.quantityText.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: ",", with: "."),
+                unitId: line.unitId.isEmpty ? nil : line.unitId
+            )
+        }
+        return inputs.isEmpty ? nil : inputs
+    }
+
     var ingredient: Ingredient? {
         store.data.ingredients.first(where: { $0.id == ingredientId && $0.isActive })
     }
@@ -413,7 +579,8 @@ struct CountLine: Identifiable, Equatable, Sendable {
         case .adjust:
             return Quantity.parse(quantityText) != nil
         case .count:
-            return countTotalInBase != nil
+            guard countTotalInBase != nil else { return false }
+            return !sourcesHaveInvalid && !sourcesExceedDifference
         }
     }
 
@@ -480,6 +647,7 @@ struct CountLine: Identifiable, Equatable, Sendable {
                             unitId: nil,
                             occurredAt: occurredAt,
                             note: note,
+                            sources: sourceInputs(),
                             ctx: ctx
                         )
                     }
