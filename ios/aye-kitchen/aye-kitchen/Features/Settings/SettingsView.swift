@@ -19,20 +19,26 @@ struct SettingsView: View {
     @State private var deletionModel = DataDeletionModel()
     @State private var showingEraseConfirmation = false
     @State private var showingEraseErrorAlert = false
+    @State private var showingNotifications = false
+    /// Ruta pendiente de un aviso ("notifications-settings" o "about"); se usa una sola vez al abrir.
+    @State private var initialRoute: String?
     #if DEBUG
     @State private var showingCopiedToast = false
     #endif
 
-    init(store: LocalStore = .shared) {
+    init(store: LocalStore = .shared, initialRoute: String? = nil) {
         self._model = State(initialValue: SettingsModel(store: store))
+        self._initialRoute = State(initialValue: initialRoute)
     }
 
-    init(model: SettingsModel) {
+    init(model: SettingsModel, initialRoute: String? = nil) {
         self._model = State(initialValue: model)
+        self._initialRoute = State(initialValue: initialRoute)
     }
 
     var body: some View {
         NavigationStack {
+            ScrollViewReader { proxy in
             List {
                 accountSection
                 generalSection
@@ -41,11 +47,29 @@ struct SettingsView: View {
                 signOutSection
                 deleteAccountSection
                 eraseDataSection
+                AboutSection()
                 #if DEBUG
                 debugSection
                 #endif
             }
             .listStyle(.insetGrouped)
+            .task {
+                guard let route = initialRoute else { return }
+                initialRoute = nil
+                switch route {
+                case "notifications-settings":
+                    showingNotifications = true
+                case "about":
+                    try? await Task.sleep(for: .milliseconds(300))
+                    proxy.scrollTo(AboutSection.anchor, anchor: .top)
+                default:
+                    break
+                }
+            }
+            }
+            .navigationDestination(isPresented: $showingNotifications) {
+                NotificationsSettingsView()
+            }
             .navigationTitle("Ajustes")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

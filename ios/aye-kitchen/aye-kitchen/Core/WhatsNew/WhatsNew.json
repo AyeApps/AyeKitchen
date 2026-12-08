@@ -1,0 +1,19 @@
+[
+  {
+    "version": "2.2.0",
+    "date": "2026-12-08",
+    "title": "Novedades de AyeKitchen 2.2",
+    "showOnUpdate": true,
+    "items": [
+      { "icon": "shippingbox", "title": "Inventario por marca y a granel", "body": "Ahora ves cuánto tienes de cada marca y de lo que compras a granel." },
+      { "icon": "list.bullet.clipboard", "title": "Contar, marca por marca", "body": "Cuenta con paquetes más suelto, ve lo que deberías tener y explica de dónde sale la diferencia." },
+      { "icon": "cart", "title": "Compré, Contar y Ajustes", "body": "Registra compras por paquetes o a granel, con tienda o puesto, y corrige mermas sin contar." },
+      { "icon": "arrow.triangle.branch", "title": "Pedidos que descuentan por receta", "body": "Cada receta descuenta de la marca que le fijaste. Puedes cambiarla al descontar." },
+      { "icon": "flame", "title": "El estado de tu pedido, a la vista", "body": "Un recorrido de Pendiente a Entregado en cada pedido." },
+      { "icon": "chart.bar.xaxis", "title": "Uso y niveles", "body": "Una gráfica por día, semana o mes de cuánto usas y cuánto tienes de cada marca." },
+      { "icon": "mappin.and.ellipse", "title": "Tiendas y puestos con mapa", "body": "Guarda la zona, notas y el punto en el mapa de dónde compras." },
+      { "icon": "bell", "title": "Recordatorios de entregas", "body": "Te avisamos el día de la entrega y si te faltan ingredientes para un pedido. Actívalos en Ajustes." },
+      { "icon": "lightbulb", "title": "Consejos en cada pantalla", "body": "Pequeños mensajes que te explican cada función la primera vez." }
+    ]
+  }
+]

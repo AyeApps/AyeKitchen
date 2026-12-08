@@ -553,9 +553,11 @@ private struct FirstStepsProgressBar: View {
 private struct AccountMenu: View {
     var store: LocalStore = .shared
     @State private var showingSettings = false
+    @State private var settingsRoute: String?
 
     var body: some View {
         Button {
+            settingsRoute = nil
             showingSettings = true
         } label: {
             Image(systemName: "person.crop.circle")
@@ -563,8 +565,19 @@ private struct AccountMenu: View {
         }
         .accessibilityLabel("Tu cuenta")
         .sheet(isPresented: $showingSettings) {
-            SettingsView(store: store)
+            SettingsView(store: store, initialRoute: settingsRoute)
         }
+        .onChange(of: RemoteRoutes.shared.pending) { openPendingRoute() }
+        .onAppear { openPendingRoute() }
+    }
+
+    /// Las rutas "about" y "notifications-settings" de un aviso abren Ajustes y se consumen aquí.
+    private func openPendingRoute() {
+        guard let route = RemoteRoutes.shared.pending,
+              route == "about" || route == "notifications-settings",
+              !showingSettings else { return }
+        settingsRoute = RemoteRoutes.shared.consume()
+        showingSettings = true
     }
 }
 

@@ -5,9 +5,11 @@ import KitchenDomain
 private enum RootSheet: Identifiable {
     case message(PlannedMessage)
     case update(AppVersion)
+    case whatsNew(entries: [WhatsNewEntry], closeTitle: String)
 
     var id: String {
         switch self {
+        case .whatsNew: "whats-new"
         case .message(let m): "message-\(m.id)"
         case .update(let v): "update-\(v.description)"
         }
@@ -28,6 +30,7 @@ struct RootView: View {
     /// Lo que ya se presentó en esta apertura (cada cosa una sola vez).
     @State private var presentedMessageIds: Set<String> = []
     @State private var didPresentUpdateNotice = false
+    @State private var didPresentWhatsNew = false
 
     private var bootstrap: LocalBootstrap { .shared }
 
@@ -79,6 +82,11 @@ struct RootView: View {
         // Entrar, preparar datos y abrir la app ya no cambian de golpe (usuario, 2026-11-18).
         .animation(Motion.animation(Motion.screen, reduceMotion: reduceMotion), value: screenKey)
         .background(.canvasBackground)
+        .task {
+            AppInfo.recordLaunch()
+            WhatsNewStore.shared.prepareAtLaunch(welcomeSeen: welcomeSeen)
+            evaluateSheet()
+        }
         .task { await session.start() }
         .task { await AppConfigService.shared.start() }
         .sheet(item: $activeSheet) { sheet in
@@ -91,6 +99,11 @@ struct RootView: View {
                         if message.dismissible { MessageStore.shared.markDismissed(message.id) }
                         activeSheet = nil
                     })
+            case .whatsNew(let entries, let closeTitle):
+                WhatsNewView(entries: entries, closeTitle: closeTitle) {
+                    WhatsNewStore.shared.markSeen()
+                    activeSheet = nil
+                }
             case .update(let version):
                 UpdateNoticeSheet(
                     version: version.description,
@@ -102,6 +115,7 @@ struct RootView: View {
             }
         }
         .onChange(of: screenKey) { evaluateSheet() }
+        .onChange(of: RemoteRoutes.shared.pending) { evaluateSheet() }
         .onChange(of: AppConfigService.shared.revision) { evaluateSheet() }
         .onChange(of: activeSheet == nil) { evaluateSheet() }
         .onChange(of: session.state) { _, newState in
@@ -179,6 +193,23 @@ struct RootView: View {
             didPresentUpdateNotice = true
             UpdateAvailability.shared.markAnnounced(version)
             activeSheet = .update(version)
+            return
+        }
+        if RemoteRoutes.shared.pending == "whats-new" {
+            _ = RemoteRoutes.shared.consume()
+            let all = WhatsNewStore.shared.entries
+            if !all.isEmpty {
+                activeSheet = .whatsNew(entries: all, closeTitle: "Listo")
+                return
+            }
+        }
+        if !didPresentWhatsNew, WhatsNewStore.shared.shouldShowOnLaunch(),
+           let entry = WhatsNewStore.shared.currentEntry {
+            didPresentWhatsNew = true
+            // Se marca como vista al presentarla: así cerrarla arrastrando no la repite al siguiente arranque.
+            // Sigue disponible en Ajustes > Acerca de > Novedades de esta versión.
+            WhatsNewStore.shared.markSeen()
+            activeSheet = .whatsNew(entries: [entry], closeTitle: "Entendido")
             return
         }
         if let message = planned, !presentedMessageIds.contains(message.id) {
