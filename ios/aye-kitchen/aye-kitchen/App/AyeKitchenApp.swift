@@ -15,7 +15,10 @@ struct AyeKitchenApp: App {
                 .environment(session)
                 .fontDesign(.rounded)
                 .foregroundStyle(.inkPrimary)
-                .preferredColorScheme(AppTheme(storedValue: themeRaw).colorScheme)
+                .onAppear { AppTheme.apply(AppTheme(storedValue: themeRaw), animated: false) }
+                .onChange(of: themeRaw) { _, newValue in
+                    AppTheme.apply(AppTheme(storedValue: newValue), animated: true)
+                }
         }
     }
 }
