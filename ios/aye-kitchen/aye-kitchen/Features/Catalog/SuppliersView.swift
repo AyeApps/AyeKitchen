@@ -15,36 +15,6 @@ import KitchenDomain
         store.data.activeSuppliers()
     }
 
-    func createSupplier(name: String) {
-        let trimmed = name.trimmingCharacters(in: .whitespaces)
-        guard !trimmed.isEmpty else { return }
-        errorMessage = nil
-        do {
-            try store.mutate { data, ctx in
-                try data.createSupplier(name: trimmed, ctx: ctx)
-            }
-        } catch let domainError as DomainError {
-            errorMessage = domainError.detail
-        } catch {
-            errorMessage = error.localizedDescription
-        }
-    }
-
-    func renameSupplier(id: String, name: String) {
-        let trimmed = name.trimmingCharacters(in: .whitespaces)
-        guard !trimmed.isEmpty else { return }
-        errorMessage = nil
-        do {
-            try store.mutate { data, ctx in
-                try data.updateSupplier(id: id, name: trimmed, ctx: ctx)
-            }
-        } catch let domainError as DomainError {
-            errorMessage = domainError.detail
-        } catch {
-            errorMessage = error.localizedDescription
-        }
-    }
-
     func deleteSupplier(id: String) {
         errorMessage = nil
         do {
@@ -67,20 +37,20 @@ struct SuppliersView: View {
 
     @State private var model: SuppliersModel
     @State private var searchText = ""
-    @State private var showingAddAlert = false
-    @State private var newSupplierName = ""
-    @State private var supplierToRename: Supplier?
-    @State private var showingRenameAlert = false
-    @State private var renameSupplierName = ""
+    @State private var showingAddForm = false
+    @State private var supplierToEdit: Supplier?
+    @State private var store: LocalStore
     @State private var supplierToDelete: Supplier?
     @State private var showingDeleteConfirmation = false
 
     init(model: SuppliersModel = SuppliersModel()) {
         self._model = State(initialValue: model)
+        self._store = State(initialValue: .shared)
     }
 
     init(store: LocalStore) {
         self._model = State(initialValue: SuppliersModel(store: store))
+        self._store = State(initialValue: store)
     }
 
     var filteredSuppliers: [Supplier] {
@@ -90,6 +60,7 @@ struct SuppliersView: View {
         }
         return model.suppliers.filter {
             $0.name.localizedCaseInsensitiveContains(query)
+                || ($0.area?.localizedCaseInsensitiveContains(query) ?? false)
         }
     }
 
@@ -97,9 +68,9 @@ struct SuppliersView: View {
         NavigationStack {
             content
                 .background(.canvasBackground)
-                .navigationTitle("Tiendas")
+                .navigationTitle("Tiendas y puestos")
                 .navigationBarTitleDisplayMode(.inline)
-                .searchable(text: $searchText, prompt: "Buscar tienda")
+                .searchable(text: $searchText, prompt: "Buscar tienda o puesto")
                 .toolbar {
                     ToolbarItem(placement: .topBarLeading) {
                         Button("Listo") {
@@ -110,32 +81,16 @@ struct SuppliersView: View {
                     }
 
                     ToolbarItem(placement: .topBarTrailing) {
-                        AddToolbarButton(label: "Agregar tienda") {
-                            newSupplierName = ""
-                            showingAddAlert = true
+                        AddToolbarButton(label: "Agregar tienda o puesto") {
+                            showingAddForm = true
                         }
                     }
                 }
-                .alert("Nueva tienda", isPresented: $showingAddAlert) {
-                    TextField("Nombre de la tienda", text: $newSupplierName)
-                    Button("Guardar") {
-                        model.createSupplier(name: newSupplierName)
-                        newSupplierName = ""
-                    }
-                    Button("Cancelar", role: .cancel) {
-                        newSupplierName = ""
-                    }
+                .sheet(isPresented: $showingAddForm) {
+                    SupplierFormView(store: store)
                 }
-                .alert("Renombrar tienda", isPresented: $showingRenameAlert) {
-                    TextField("Nombre de la tienda", text: $renameSupplierName)
-                    Button("Guardar") {
-                        if let supplier = supplierToRename {
-                            model.renameSupplier(id: supplier.id, name: renameSupplierName)
-                        }
-                    }
-                    Button("Cancelar", role: .cancel) {
-                        supplierToRename = nil
-                    }
+                .sheet(item: $supplierToEdit) { supplier in
+                    SupplierFormView(supplier: supplier, store: store)
                 }
                 .confirmationDialog(
                     "¿Borrar \(supplierToDelete?.name ?? "esta tienda")?",
@@ -172,15 +127,14 @@ struct SuppliersView: View {
     private var content: some View {
         if model.suppliers.isEmpty {
             ContentUnavailableView {
-                Label("Todavía no tienes tiendas", systemImage: "storefront")
+                Label("Todavía no tienes tiendas ni puestos", systemImage: "storefront")
             } description: {
-                Text("Agrega dónde compras: Walmart, Costco, el mercado…")
+                Text("Agrega dónde compras: Walmart, Costco, el mercado, el puesto de confianza…")
             } actions: {
                 Button {
-                    newSupplierName = ""
-                    showingAddAlert = true
+                    showingAddForm = true
                 } label: {
-                    Text("Agregar tienda")
+                    Text("Agregar tienda o puesto")
                 }
                 .buttonStyle(.kitchenPrimary)
                 .padding(.horizontal, Spacing.xxl)
@@ -191,15 +145,9 @@ struct SuppliersView: View {
             List {
                 ForEach(filteredSuppliers) { supplier in
                     Button {
-                        supplierToRename = supplier
-                        renameSupplierName = supplier.name
-                        showingRenameAlert = true
+                        supplierToEdit = supplier
                     } label: {
-                        Text(supplier.name)
-                            .font(.body.weight(.medium))
-                            .foregroundStyle(.inkPrimary)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.vertical, Spacing.xs)
+                        supplierRow(supplier)
                     }
                     .buttonStyle(.plain)
                     .swipeActions(edge: .trailing, allowsFullSwipe: false) {
@@ -214,6 +162,45 @@ struct SuppliersView: View {
             }
             .listStyle(.insetGrouped)
             .scrollContentBackground(.hidden)
+        }
+    }
+}
+
+extension SuppliersView {
+    fileprivate func supplierRow(_ supplier: Supplier) -> some View {
+        HStack(spacing: Spacing.md) {
+            Image(systemName: Self.icon(for: supplier.type))
+                .font(.body)
+                .foregroundStyle(.inkMuted)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+                Text(supplier.name)
+                    .font(.body.weight(.medium))
+                    .foregroundStyle(.inkPrimary)
+                if let area = supplier.area {
+                    Text(area)
+                        .font(.subheadline)
+                        .foregroundStyle(.inkMuted)
+                }
+            }
+            Spacer(minLength: Spacing.sm)
+            if supplier.latitude != nil && supplier.longitude != nil {
+                Image(systemName: "mappin")
+                    .font(.footnote)
+                    .foregroundStyle(.inkMuted)
+                    .accessibilityLabel("Con ubicación")
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.vertical, Spacing.xs)
+        .contentShape(.rect)
+    }
+
+    fileprivate static func icon(for kind: SupplierKind?) -> String {
+        switch kind {
+        case .some(.store): "storefront"
+        case .some(.stall): "tent"
+        default: "bag"
         }
     }
 }

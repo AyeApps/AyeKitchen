@@ -38,21 +38,21 @@ struct StorePickerField: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
-            Text("Tienda")
+            Text("Tienda o puesto")
                 .font(.subheadline.weight(.bold))
                 .foregroundStyle(.inkPrimary)
 
             Menu {
-                Button("Sin tienda") {
+                Button("Sin tienda o puesto") {
                     selection = .none
                 }
                 ForEach(suppliers) { supplier in
-                    Button(supplier.name) {
+                    Button(Self.menuTitle(for: supplier)) {
                         selection = .existing(id: supplier.id, name: supplier.name)
                     }
                 }
                 Divider()
-                Button("Nueva tienda…") {
+                Button("Nueva tienda o puesto…") {
                     newSupplierName = ""
                     showingNewSupplierAlert = true
                 }
@@ -74,7 +74,7 @@ struct StorePickerField: View {
                         .strokeBorder(Color.borderInput, lineWidth: 1.5)
                 }
             }
-            .accessibilityLabel("Tienda: \(selection.displayName)")
+            .accessibilityLabel("Tienda o puesto: \(selection.displayName)")
         }
         .alert("Nueva tienda", isPresented: $showingNewSupplierAlert) {
             TextField("Nombre de la tienda", text: $newSupplierName)
@@ -86,6 +86,13 @@ struct StorePickerField: View {
                 newSupplierName = ""
             }
         }
+    }
+
+    private static func menuTitle(for supplier: Supplier) -> String {
+        if let area = supplier.area, !area.isEmpty {
+            return "\(supplier.name) (\(area))"
+        }
+        return supplier.name
     }
 
     private func createSupplier(name: String) {
