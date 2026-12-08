@@ -77,7 +77,7 @@ struct IngredientInventorySection: View {
     private func trackedHeader(stock: IngredientStock) -> some View {
         let onHand = InventoryFormat.nonNegativeOnHand(stock.onHand, baseUnit: stock.baseUnit)
 
-        return VStack(alignment: .leading, spacing: Spacing.xs) {
+        let summary = VStack(alignment: .leading, spacing: Spacing.xs) {
             Text("Tienes \(onHand.text)")
                 .font(.title2.weight(.heavy))
                 .monospacedDigit()
@@ -99,8 +99,33 @@ struct IngredientInventorySection: View {
                     .foregroundStyle(.inkMuted)
             }
         }
-        .padding(.vertical, Spacing.xs)
         .accessibilityElement(children: .combine)
+
+        // "Corregir" abre el mismo conteo: la forma directa de cambiar cuánto tienes.
+        let correctButton = Button {
+            movementSheetMode = .count
+        } label: {
+            Label("Corregir", systemImage: "pencil")
+                .font(.subheadline.weight(.semibold))
+        }
+        .buttonStyle(.borderless)
+        .accessibilityHint("Abre el conteo para cambiar cuánto tienes")
+
+        return Group {
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: Spacing.sm) {
+                    summary
+                    correctButton
+                }
+            } else {
+                HStack(alignment: .top, spacing: Spacing.md) {
+                    summary
+                    Spacer(minLength: Spacing.sm)
+                    correctButton
+                }
+            }
+        }
+        .padding(.vertical, Spacing.xs)
     }
 
     // MARK: - Encabezado sin inventario
