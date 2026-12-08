@@ -105,8 +105,7 @@ struct CountRow: Identifiable, Equatable, Sendable {
     /// Vacío = sin contar: se queda igual.
     var quantityText: String = ""
     var unitId: String = ""
-    /// Solo filas de marca: se cuenta por paquetes en vez de por cantidad.
-    var byPackages: Bool = false
+    /// Solo filas de marca: paquetes completos; se suman a la cantidad suelta.
     var packagesText: String = ""
 }
 
@@ -328,24 +327,41 @@ extension StockSourceReason {
         case value(Decimal)
     }
 
-    func countValue(_ row: CountRow) -> CountValue {
-        if row.byPackages, let id = row.presentationId {
+    /// Partes de una fila: paquetes y suelto en unidad base. `nil` en una parte = vacía; nulo en el resultado = inválida.
+    private func countParts(_ row: CountRow) -> (packs: Decimal?, loose: Decimal?)? {
+        var packs: Decimal?
+        if let id = row.presentationId {
             let trimmed = row.packagesText.trimmingCharacters(in: .whitespaces)
-            if trimmed.isEmpty { return .empty }
-            guard let packs = Self.packagesValue(trimmed), packs >= 0, packs <= 10_000,
-                  let size = presentation(withId: id).flatMap({ Qty.decimal($0.packageQuantity) }) else { return .invalid }
-            return .value(packs * size)
+            if !trimmed.isEmpty {
+                guard let n = Self.packagesValue(trimmed), n >= 0, n <= 10_000,
+                      presentation(withId: id).flatMap({ Qty.decimal($0.packageQuantity) }) != nil else { return nil }
+                packs = n
+            }
         }
+        var loose: Decimal?
         let trimmed = row.quantityText.trimmingCharacters(in: .whitespaces)
-        if trimmed.isEmpty { return .empty }
-        guard let ingredient,
-              let parsed = InventoryFormat.parseAllowingZero(trimmed).flatMap({ Qty.decimal($0) }),
-              let inBase = try? store.data.costingIndex().convertToBase(
-                quantity: parsed,
-                unitId: row.unitId.isEmpty ? nil : row.unitId,
-                ingredient: ingredient
-              ), inBase >= 0 else { return .invalid }
-        return .value(inBase)
+        if !trimmed.isEmpty {
+            guard let ingredient,
+                  let parsed = InventoryFormat.parseAllowingZero(trimmed).flatMap({ Qty.decimal($0) }),
+                  let inBase = try? store.data.costingIndex().convertToBase(
+                    quantity: parsed,
+                    unitId: row.unitId.isEmpty ? nil : row.unitId,
+                    ingredient: ingredient
+                  ), inBase >= 0 else { return nil }
+            loose = inBase
+        }
+        return (packs, loose)
+    }
+
+    private func packageSize(_ row: CountRow) -> Decimal? {
+        row.presentationId.flatMap { presentation(withId: $0) }.flatMap { Qty.decimal($0.packageQuantity) }
+    }
+
+    func countValue(_ row: CountRow) -> CountValue {
+        guard let parts = countParts(row) else { return .invalid }
+        if parts.packs == nil && parts.loose == nil { return .empty }
+        let packsBase = (parts.packs ?? 0) * (packageSize(row) ?? 0)
+        return .value(packsBase + (parts.loose ?? 0))
     }
 
     /// Lo que cuenta la fila para el total: lo escrito, o lo esperado si no se escribió.
@@ -416,10 +432,20 @@ extension StockSourceReason {
         return InventoryFormat.signedChange(Qty.text(diff), baseUnit: ingredient.baseUnit)
     }
 
-    /// "= 500 g" en filas por paquetes con un número válido.
-    func rowPackagesEquivalentText(_ row: CountRow) -> String? {
-        guard row.byPackages, let ingredient, case .value(let v) = countValue(row) else { return nil }
-        return "= \(Quantity.format(Qty.text(v))) \(ingredient.baseUnit.rawValue)"
+    /// "2 paquetes de 1,000 g + 200 g = 2,200 g" cuando hay algo escrito y válido en una fila de marca; solo suelto, "200 g".
+    func rowSummaryText(_ row: CountRow) -> String? {
+        guard let ingredient, let parts = countParts(row),
+              parts.packs != nil || parts.loose != nil,
+              case .value(let total) = countValue(row) else { return nil }
+        let unit = ingredient.baseUnit.rawValue
+        func fmt(_ d: Decimal) -> String { "\(Quantity.format(Qty.text(d))) \(unit)" }
+        var pieces: [String] = []
+        if let packs = parts.packs, let size = packageSize(row) {
+            pieces.append("\(Quantity.format(Qty.text(packs))) \(packs == 1 ? "paquete" : "paquetes") de \(fmt(size))")
+        }
+        if let loose = parts.loose { pieces.append(fmt(loose)) }
+        if parts.packs == nil { return pieces.first }
+        return "\(pieces.joined(separator: " + ")) = \(fmt(total))"
     }
 
     private func spokenUnit(_ unit: BaseUnit) -> String {
@@ -436,7 +462,14 @@ extension StockSourceReason {
         var parts = [rowBrandName(row)]
         parts.append("deberías tener \(Quantity.format(Qty.text(max(row.expected, 0)))) \(unit)")
         if case .value(let v) = countValue(row), let diff = rowDifference(row) {
-            parts.append("hay \(Quantity.format(Qty.text(v))) \(unit)")
+            if let cp = countParts(row), let packs = cp.packs {
+                var have = "hay \(Quantity.format(Qty.text(packs))) \(packs == 1 ? "paquete" : "paquetes")"
+                if let loose = cp.loose { have += " más \(Quantity.format(Qty.text(loose))) \(unit)" }
+                parts.append(have)
+                parts.append("\(Quantity.format(Qty.text(v))) \(unit) en total")
+            } else {
+                parts.append("hay \(Quantity.format(Qty.text(v))) \(unit)")
+            }
             if diff == 0 {
                 parts.append("sin diferencia")
             } else {

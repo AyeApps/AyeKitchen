@@ -601,29 +601,29 @@ struct StockMovementSheet: View {
             .accessibilityLabel(model.rowAccessibilityLabel(current))
 
             if isBrand {
-                Toggle("Contar por paquetes", isOn: row.byPackages)
-                    .font(.subheadline.weight(.semibold))
-                    .tint(Color.accentColor)
-                    .onChange(of: current.byPackages) { _, _ in
-                        row.wrappedValue.quantityText = ""
-                        row.wrappedValue.packagesText = ""
-                    }
+                countPackagesControls(row)
             }
 
-            if isBrand && current.byPackages {
-                countPackagesControls(row)
-            } else {
-                VStack(alignment: .leading, spacing: Spacing.sm) {
-                    KitchenTextField(
-                        label: "Hay",
-                        text: row.quantityText,
-                        keyboard: .decimalPad
-                    )
-                    InventoryUnitPicker(
-                        options: model.unitOptions,
-                        selectedUnitId: row.unitId
-                    )
-                }
+            let looseControls = VStack(alignment: .leading, spacing: Spacing.sm) {
+                KitchenTextField(
+                    label: isBrand ? "Más suelto" : "Hay",
+                    text: row.quantityText,
+                    keyboard: .decimalPad
+                )
+                InventoryUnitPicker(
+                    options: model.unitOptions,
+                    selectedUnitId: row.unitId
+                )
+            }
+            looseControls
+
+            if isBrand, let summary = model.rowSummaryText(current) {
+                Text(summary)
+                    .font(.subheadline)
+                    .monospacedDigit()
+                    .foregroundStyle(.inkMuted)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityHidden(true)
             }
 
             if let difference {
@@ -678,17 +678,15 @@ struct StockMovementSheet: View {
         }
         .tint(Color.accentColor)
 
-        if dynamicTypeSize.isAccessibilitySize {
-            VStack(alignment: .leading, spacing: Spacing.sm) { controls }
-        } else {
-            controls
-        }
-
-        if let equivalent = model.rowPackagesEquivalentText(current) {
-            Text(equivalent)
-                .font(.subheadline)
-                .monospacedDigit()
-                .foregroundStyle(.inkMuted)
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            Text("Paquetes")
+                .font(.subheadline.weight(.bold))
+                .foregroundStyle(.inkPrimary)
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: Spacing.sm) { controls }
+            } else {
+                controls
+            }
         }
     }
 
@@ -765,6 +763,20 @@ private func makeGuidedCountPreview() -> (StockMovementModel, LocalStore) {
 
 #Preview("Conteo guiado con marcas y a granel - Claro") {
     let (model, store) = makeGuidedCountPreview()
+    StockMovementSheet(model: model, store: store)
+}
+
+private func makePackagesPlusLoosePreview() -> (StockMovementModel, LocalStore) {
+    let (model, store) = makeGuidedCountPreview()
+    if let idx = model.countRows.firstIndex(where: { $0.presentationId == "pres-selecta" }) {
+        model.countRows[idx].quantityText = "200"
+        model.countRows[idx].packagesText = "2"
+    }
+    return (model, store)
+}
+
+#Preview("Conteo con paquetes y suelto - Claro") {
+    let (model, store) = makePackagesPlusLoosePreview()
     StockMovementSheet(model: model, store: store)
 }
 
