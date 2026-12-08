@@ -26,7 +26,10 @@ El archivo local de la app y el respaldo son **el mismo documento JSON**. El có
                     waste_percent, min_stock, ...}],
   # waste_percent / min_stock (K10, opcionales): merma de preparación (1..90, nulo = sin merma) y mínimo de
   # existencias en la base_unit del ingrediente (nulo = sin mínimo).
-  suppliers:      [{id, name, notes, ...}],
+  suppliers:      [{id, name, notes, type, area, latitude, longitude, ...}],
+  # type / area / latitude / longitude (K11, opcionales, 2026-12-08; no sube schema_version): type "store" o
+  # "stall" (tienda o puesto), area = zona o mercado en texto libre (hasta 100), latitude -90..90 y longitude
+  # -180..180 (van juntas). Nulos = sin especificar.
   presentations:  [{id, ingredient_id, brand, supplier_id, package_quantity, barcode, reference_ids, ...}],
   # pack_count / pack_item_quantity (K6, opcionales): paquete grande, p. ej. una reja de 24 botes de 900 ml =
   # pack_count 24, pack_item_quantity "900" (en la base_unit del ingrediente); package_quantity sigue siendo
@@ -48,9 +51,12 @@ El archivo local de la app y el respaldo son **el mismo documento JSON**. El có
   expenses:       [{id, description, amount_cents, spent_at, category, supplier_id, reference_ids, ...}],
   references:     [{id, content_type, size_bytes, width, height, sha256, ...}],     # imágenes de referencia; los bytes van aparte
   stock_movements:[{id, ingredient_id, kind, quantity, counted_quantity, presentation_id, packages,
-                    total_cents, order_id, expense_id, note, occurred_at, ...}]
+                    total_cents, order_id, expense_id, supplier_id, note, occurred_at, ...}]
   # stock_movements (K10, opcional): quantity con signo en la base_unit; tipos purchase, order_use,
   # external_use, waste y count; lo que tienes = suma de los activos.
+  # supplier_id y el tipo adjustment (K11, opcionales, 2026-12-08; no sube schema_version): supplier_id = la
+  # tienda o puesto donde se compró (solo compras); adjustment = ajuste que suma o resta (quantity con signo).
+  # Una compra puede llevar presentation_id sin packages (a granel con marca).
 }
 ```
 
