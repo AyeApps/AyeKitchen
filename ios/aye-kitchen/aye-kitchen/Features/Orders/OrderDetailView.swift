@@ -59,7 +59,7 @@ struct OrderDetailView: View {
                     StockDeductionSheet(
                         lines: model.stockPlan,
                         store: model.store,
-                        confirmTitle: "Descontar y pasar a En proceso",
+                        confirmTitle: String(localized: "Descontar y pasar a En proceso"),
                         onSkip: {
                             withAnimation(Motion.animation(Motion.content, reduceMotion: reduceMotion)) {
                                 model.updateStatus(status)
@@ -91,7 +91,7 @@ struct OrderDetailView: View {
                 StockDeductionSheet(
                     lines: model.stockPlan,
                     store: model.store,
-                    confirmTitle: "Descontar",
+                    confirmTitle: String(localized: "Descontar"),
                     onConfirm: { allocations in
                         showingMenuDeduction = false
                         withAnimation(Motion.animation(Motion.content, reduceMotion: reduceMotion)) {
@@ -395,13 +395,14 @@ struct OrderDetailView: View {
         let priceFormatted = Money.format(cents: item.unitPriceCents)
         switch mode {
         case .unit:
-            let unitText = item.unitLabel?.rawValue ?? "pz"
+            let unitText = (item.unitLabel ?? .pz).symbol
             return "\(qtyFormatted) \(unitText) × \(priceFormatted)"
         case .batch:
             let clean = item.quantity.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: ",", with: ".")
             let isSingular = (clean == "1" || clean == "1.0" || clean == "1.00" || clean == "1.000")
-            let word = isSingular ? "tanda" : "tandas"
-            return "\(qtyFormatted) \(word) × \(priceFormatted)"
+            return isSingular
+                ? String(localized: "\(qtyFormatted) tanda × \(priceFormatted)")
+                : String(localized: "\(qtyFormatted) tandas × \(priceFormatted)")
         }
     }
 
@@ -439,15 +440,18 @@ struct OrderDetailView: View {
                     }
 
                     if isZeroLeftover {
-                        let batchWord = need.wholeBatches == 1 ? "tanda" : "tandas"
-                        Text("Haz \(need.wholeBatches) \(batchWord)")
+                        Text(need.wholeBatches == 1
+                            ? String(localized: "Haz \(need.wholeBatches) tanda")
+                            : String(localized: "Haz \(need.wholeBatches) tandas"))
                             .font(.body.weight(.semibold))
                             .foregroundStyle(.inkPrimary)
                             .monospacedDigit()
                     } else {
                         let exactFormatted = Quantity.format(need.exactBatches)
-                        let batchWord = (need.exactBatches == "1" || need.exactBatches == "1.0") ? "tanda" : "tandas"
-                        Text("Necesitas \(exactFormatted) \(batchWord)")
+                        let isOneBatch = (need.exactBatches == "1" || need.exactBatches == "1.0")
+                        Text(isOneBatch
+                            ? String(localized: "Necesitas \(exactFormatted) tanda")
+                            : String(localized: "Necesitas \(exactFormatted) tandas"))
                             .font(.body.weight(.semibold))
                             .foregroundStyle(.inkPrimary)
                             .monospacedDigit()
@@ -464,15 +468,18 @@ struct OrderDetailView: View {
 
                     VStack(alignment: .leading, spacing: Spacing.xs) {
                         if isZeroLeftover {
-                            let batchWord = need.wholeBatches == 1 ? "tanda" : "tandas"
-                            Text("Haz \(need.wholeBatches) \(batchWord) de \(need.recipeName)")
+                            Text(need.wholeBatches == 1
+                                ? String(localized: "Haz \(need.wholeBatches) tanda de \(need.recipeName)")
+                                : String(localized: "Haz \(need.wholeBatches) tandas de \(need.recipeName)"))
                                 .font(.body.weight(.semibold))
                                 .foregroundStyle(.inkPrimary)
                                 .monospacedDigit()
                         } else {
                             let exactFormatted = Quantity.format(need.exactBatches)
-                            let batchWord = (need.exactBatches == "1" || need.exactBatches == "1.0") ? "tanda" : "tandas"
-                            Text("Necesitas \(exactFormatted) \(batchWord) de \(need.recipeName)")
+                            let isOneBatch = (need.exactBatches == "1" || need.exactBatches == "1.0")
+                            Text(isOneBatch
+                                ? String(localized: "Necesitas \(exactFormatted) tanda de \(need.recipeName)")
+                                : String(localized: "Necesitas \(exactFormatted) tandas de \(need.recipeName)"))
                                 .font(.body.weight(.semibold))
                                 .foregroundStyle(.inkPrimary)
                                 .monospacedDigit()
@@ -503,13 +510,10 @@ struct OrderDetailView: View {
     private func leftoverDescription(for need: BatchNeed) -> String {
         let unitWord = leftoverUnitWord(for: need)
         let formattedLeftover = Quantity.format(need.leftoverUnits)
-        let valueText: String
         if let cents = need.leftoverValueCents {
-            valueText = " (unos \(Money.format(cents: cents)))"
-        } else {
-            valueText = ""
+            return String(localized: "Si haces \(need.wholeBatches), te sobran \(formattedLeftover) \(unitWord) para vender (unos \(Money.format(cents: cents)))")
         }
-        return "Si haces \(need.wholeBatches), te sobran \(formattedLeftover) \(unitWord) para vender\(valueText)"
+        return String(localized: "Si haces \(need.wholeBatches), te sobran \(formattedLeftover) \(unitWord) para vender")
     }
 
     private func leftoverUnitWord(for need: BatchNeed) -> String {
@@ -517,30 +521,34 @@ struct OrderDetailView: View {
         let isSingular = (clean == "1" || clean == "1.0" || clean == "1.00" || clean == "1.000")
         switch need.yieldUnit {
         case .pz:
-            return isSingular ? "pieza" : "piezas"
+            return isSingular ? String(localized: "pieza") : String(localized: "piezas")
         case .g:
-            return "g"
+            return BaseUnit.g.symbol
         case .ml:
-            return "ml"
+            return BaseUnit.ml.symbol
         }
     }
 
     private func batchNeedAccessibilityLabel(for need: BatchNeed, isZeroLeftover: Bool) -> String {
         if isZeroLeftover {
-            let batchWord = need.wholeBatches == 1 ? "tanda" : "tandas"
-            return "Haz \(need.wholeBatches) \(batchWord) de \(need.recipeName)"
+            return need.wholeBatches == 1
+                ? String(localized: "Haz \(need.wholeBatches) tanda de \(need.recipeName)")
+                : String(localized: "Haz \(need.wholeBatches) tandas de \(need.recipeName)")
         } else {
             let exactFormatted = Quantity.format(need.exactBatches)
-            let batchWord = (need.exactBatches == "1" || need.exactBatches == "1.0") ? "tanda" : "tandas"
+            let isOneBatch = (need.exactBatches == "1" || need.exactBatches == "1.0")
+            let needSentence = isOneBatch
+                ? String(localized: "Necesitas \(exactFormatted) tanda de \(need.recipeName)")
+                : String(localized: "Necesitas \(exactFormatted) tandas de \(need.recipeName)")
             let unitWord = leftoverUnitWord(for: need)
             let formattedLeftover = Quantity.format(need.leftoverUnits)
-            let valueText: String
+            let leftoverSentence: String
             if let cents = need.leftoverValueCents {
-                valueText = ", unos \(Money.format(cents: cents))"
+                leftoverSentence = String(localized: "Si haces \(need.wholeBatches), te sobran \(formattedLeftover) \(unitWord) para vender, unos \(Money.format(cents: cents))")
             } else {
-                valueText = ""
+                leftoverSentence = String(localized: "Si haces \(need.wholeBatches), te sobran \(formattedLeftover) \(unitWord) para vender")
             }
-            return "Necesitas \(exactFormatted) \(batchWord) de \(need.recipeName). Si haces \(need.wholeBatches), te sobran \(formattedLeftover) \(unitWord) para vender\(valueText)"
+            return "\(needSentence). \(leftoverSentence)"
         }
     }
 
@@ -565,7 +573,7 @@ struct OrderDetailView: View {
             let untrackedCount = shortages.count - trackedShortages.count
 
             VStack(alignment: .leading, spacing: Spacing.sm) {
-                Text(consumed ? "Inventario" : "¿Te alcanza?")
+                Text(consumed ? String(localized: "Inventario") : String(localized: "¿Te alcanza?"))
                     .sectionTitleStyle()
 
                 RowGroup {
@@ -574,8 +582,8 @@ struct OrderDetailView: View {
                             systemImage: "checkmark.circle",
                             iconForeground: .successText,
                             iconBackground: .successSoft,
-                            text: "Ingredientes descontados del inventario",
-                            accessibilityLabel: "Ingredientes descontados del inventario"
+                            text: String(localized: "Ingredientes descontados del inventario"),
+                            accessibilityLabel: String(localized: "Ingredientes descontados del inventario")
                         )
                     } else {
                         // "Te alcanza" solo si el pedido usa algún ingrediente con inventario (stockPreview);
@@ -585,14 +593,14 @@ struct OrderDetailView: View {
                                 systemImage: "checkmark.circle",
                                 iconForeground: .successText,
                                 iconBackground: .successSoft,
-                                text: "Te alcanza con lo que tienes",
-                                accessibilityLabel: "Te alcanza con lo que tienes"
+                                text: String(localized: "Te alcanza con lo que tienes"),
+                                accessibilityLabel: String(localized: "Te alcanza con lo que tienes")
                             )
                         } else {
                             ForEach(trackedShortages) { item in
                                 let formattedMissing = Quantity.format(item.missing)
-                                let rowText = "\(item.ingredientName): te faltan \(formattedMissing) \(item.baseUnit.rawValue)"
-                                let spoken = "\(item.ingredientName), te faltan \(formattedMissing) \(spokenUnit(item.baseUnit, quantity: item.missing))"
+                                let rowText = String(localized: "\(item.ingredientName): te faltan \(formattedMissing) \(item.baseUnit.symbol)")
+                                let spoken = String(localized: "\(item.ingredientName), te faltan \(formattedMissing) \(spokenUnit(item.baseUnit, quantity: item.missing))")
                                 stockStatusRow(
                                     systemImage: "exclamationmark.triangle",
                                     iconForeground: .warningText,
@@ -605,8 +613,8 @@ struct OrderDetailView: View {
 
                         if untrackedCount > 0 {
                             let untrackedText = untrackedCount == 1
-                                ? "1 ingrediente sin inventario (no sabemos si te alcanza)"
-                                : "\(untrackedCount) ingredientes sin inventario (no sabemos si te alcanzan)"
+                                ? String(localized: "1 ingrediente sin inventario (no sabemos si te alcanza)")
+                                : String(localized: "\(untrackedCount) ingredientes sin inventario (no sabemos si te alcanzan)")
                             Text(untrackedText)
                                 .font(.subheadline)
                                 .foregroundStyle(.inkMuted)
@@ -666,9 +674,9 @@ struct OrderDetailView: View {
     private func spokenUnit(_ unit: BaseUnit, quantity: String) -> String {
         let isSingular = (Qty.decimal(quantity) ?? 0) == 1
         switch unit {
-        case .g: return isSingular ? "gramo" : "gramos"
-        case .ml: return isSingular ? "mililitro" : "mililitros"
-        case .pz: return isSingular ? "pieza" : "piezas"
+        case .g: return isSingular ? String(localized: "gramo") : String(localized: "gramos")
+        case .ml: return isSingular ? String(localized: "mililitro") : String(localized: "mililitros")
+        case .pz: return isSingular ? String(localized: "pieza") : String(localized: "piezas")
         }
     }
 
@@ -896,7 +904,7 @@ struct OrderDetailView: View {
                     Text(OrderDateFormatter.paymentDate(for: payment.paidAt))
                     if let method = payment.method, !method.trimmingCharacters(in: .whitespaces).isEmpty {
                         Text("·")
-                        Text(method.capitalized(with: KitchenLocale.locale))
+                        Text(PaymentMethodOption(rawValue: method)?.label ?? method.capitalized(with: KitchenLocale.locale))
                     }
                 }
                 .font(.subheadline)

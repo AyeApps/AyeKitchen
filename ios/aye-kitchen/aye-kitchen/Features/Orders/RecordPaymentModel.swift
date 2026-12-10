@@ -12,9 +12,9 @@ enum PaymentMethodOption: String, CaseIterable, Identifiable, Sendable {
 
     var label: String {
         switch self {
-        case .cash: "Efectivo"
-        case .transfer: "Transferencia"
-        case .card: "Tarjeta"
+        case .cash: String(localized: "Efectivo")
+        case .transfer: String(localized: "Transferencia")
+        case .card: String(localized: "Tarjeta")
         }
     }
 }
@@ -74,7 +74,7 @@ final class RecordPaymentModel {
             return try? store.data.order(id: orderId)
         } catch let domainError as DomainError {
             if domainError.code == "PAYMENT_EXCEEDS_BALANCE" {
-                errorMessage = "Eso es más de lo que te falta cobrar."
+                errorMessage = String(localized: "Eso es más de lo que te falta cobrar.")
             } else {
                 errorMessage = domainError.detail
             }

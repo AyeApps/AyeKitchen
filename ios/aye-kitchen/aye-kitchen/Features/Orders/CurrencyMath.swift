@@ -109,9 +109,9 @@ nonisolated enum OrderDateFormatter {
     static func dayHeader(for date: Date) -> String {
         let calendar = Calendar.current
         if calendar.isDateInToday(date) {
-            return "Hoy"
+            return String(localized: "Hoy")
         } else if calendar.isDateInTomorrow(date) {
-            return "Mañana"
+            return String(localized: "Mañana")
         } else {
             let str = dayHeaderFormatter.string(from: date)
             return str.prefix(1).uppercased() + str.dropFirst()
@@ -129,9 +129,11 @@ nonisolated enum OrderDateFormatter {
         dayNumberFormatter.string(from: date)
     }
 
-    /// Hora en formato "4:00 pm".
+    /// Hora en formato "4:00 pm" (en inglés "4:00 PM").
     static func timeString(for date: Date) -> String {
-        let str = timeFormatter.string(from: date).lowercased()
+        let formatted = timeFormatter.string(from: date)
+        // En inglés AM y PM van con mayúscula.
+        let str = KitchenLocale.language == "es" ? formatted.lowercased() : formatted
         return str.replacingOccurrences(of: ".", with: "").replacingOccurrences(of: "  ", with: " ").trimmingCharacters(in: .whitespaces)
     }
 

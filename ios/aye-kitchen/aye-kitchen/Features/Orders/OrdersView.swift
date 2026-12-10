@@ -6,10 +6,10 @@ import KitchenDomain
 extension OrderStatus {
     var label: String {
         switch self {
-        case .pendiente: "Pendiente"
-        case .enProceso: "En proceso"
-        case .entregado: "Entregado"
-        case .cancelado: "Cancelado"
+        case .pendiente: String(localized: "Pendiente")
+        case .enProceso: String(localized: "En proceso")
+        case .entregado: String(localized: "Entregado")
+        case .cancelado: String(localized: "Cancelado")
         }
     }
 
@@ -82,7 +82,7 @@ struct OrdersView: View {
                     }
 
                     ToolbarItem(placement: .topBarTrailing) {
-                        AddToolbarButton(label: "Nuevo pedido") {
+                        AddToolbarButton(label: String(localized: "Nuevo pedido")) {
                             showingNewOrder = true
                         }
                     }
@@ -292,10 +292,10 @@ struct OrderRow: View {
             return time
         }
         let qty = Quantity.format(first.quantity)
-        var cakeDesc = "\(first.recipeName) × \(qty)"
+        let cakeDesc = "\(first.recipeName) × \(qty)"
         let extra = order.items.count - 1
         if extra > 0 {
-            cakeDesc += ", y \(extra) más"
+            return String(localized: "\(time) · \(cakeDesc), y \(extra) más")
         }
         return "\(time) · \(cakeDesc)"
     }

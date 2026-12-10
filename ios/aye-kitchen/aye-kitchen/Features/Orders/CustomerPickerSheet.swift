@@ -84,9 +84,9 @@ struct CustomerPickerSheet: View {
     private var newCustomerButtonTitle: String {
         let trimmed = searchText.trimmingCharacters(in: .whitespaces)
         if trimmed.isEmpty {
-            return "Nuevo cliente"
+            return String(localized: "Nuevo cliente")
         } else {
-            return "Crear “\(trimmed)”"
+            return String(localized: "Crear “\(trimmed)”")
         }
     }
 

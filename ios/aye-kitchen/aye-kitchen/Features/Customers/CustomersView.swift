@@ -36,7 +36,7 @@ struct CustomersView: View {
                     }
 
                     ToolbarItem(placement: .topBarTrailing) {
-                        AddToolbarButton(label: "Nuevo cliente") {
+                        AddToolbarButton(label: String(localized: "Nuevo cliente")) {
                             showingNewCustomer = true
                         }
                     }
@@ -45,7 +45,7 @@ struct CustomersView: View {
                     CustomerFormView(store: model.store)
                 }
                 .confirmationDialog(
-                    "¿Borrar a \(customerToDelete?.name ?? "este cliente")?",
+                    "¿Borrar a \(customerToDelete?.name ?? String(localized: "este cliente"))?",
                     isPresented: $showingDeleteConfirmation,
                     titleVisibility: .visible
                 ) {

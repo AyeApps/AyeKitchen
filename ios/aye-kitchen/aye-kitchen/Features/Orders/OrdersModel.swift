@@ -12,8 +12,8 @@ enum OrdersFilter: String, CaseIterable, Identifiable, Sendable {
 
     var label: String {
         switch self {
-        case .pendingAndInProgress: "Por entregar"
-        case .delivered: "Entregados"
+        case .pendingAndInProgress: String(localized: "Por entregar")
+        case .delivered: String(localized: "Entregados")
         }
     }
 }
@@ -57,7 +57,7 @@ final class OrdersModel {
             // Atrasados: ya pasaron su fecha
             let overdue = sorted.filter { $0.deliveryAt < now }
             if !overdue.isEmpty {
-                result.append(OrderSection(id: "atrasados", title: "Atrasados", orders: overdue))
+                result.append(OrderSection(id: "atrasados", title: String(localized: "Atrasados"), orders: overdue))
             }
 
             // Próximos: por día de entrega

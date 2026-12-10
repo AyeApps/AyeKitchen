@@ -74,11 +74,11 @@ struct DraftOrderItem: Identifiable, Hashable {
     var unitOptionTitle: String {
         switch yieldUnit {
         case .pz:
-            return "Por pieza"
+            return String(localized: "Por pieza")
         case .g:
-            return "Por g"
+            return String(localized: "Por g")
         case .ml:
-            return "Por ml"
+            return String(localized: "Por ml")
         }
     }
 
@@ -88,14 +88,14 @@ struct DraftOrderItem: Identifiable, Hashable {
         case .unit:
             switch yieldUnit {
             case .pz:
-                return "Piezas"
+                return String(localized: "Piezas")
             case .g:
-                return "Gramos"
+                return String(localized: "Gramos")
             case .ml:
-                return "Mililitros"
+                return String(localized: "Mililitros")
             }
         case .batch:
-            return "Tandas"
+            return String(localized: "Tandas")
         }
     }
 
@@ -103,7 +103,7 @@ struct DraftOrderItem: Identifiable, Hashable {
     var yieldSummary: String? {
         guard let yield = yieldQuantity else { return nil }
         let formatted = Quantity.format(DraftOrderItem.formatQuantityForInput(yield))
-        return "1 tanda = \(formatted) \(yieldUnit.rawValue)"
+        return String(localized: "1 tanda = \(formatted) \(yieldUnit.symbol)")
     }
 
     /// Etiqueta del campo de precio según el modo elegido.
@@ -112,14 +112,14 @@ struct DraftOrderItem: Identifiable, Hashable {
         case .unit:
             switch yieldUnit {
             case .pz:
-                return "Precio por pieza"
+                return String(localized: "Precio por pieza")
             case .g:
-                return "Precio por g"
+                return String(localized: "Precio por g")
             case .ml:
-                return "Precio por ml"
+                return String(localized: "Precio por ml")
             }
         case .batch:
-            return "Precio por tanda"
+            return String(localized: "Precio por tanda")
         }
     }
 
@@ -137,9 +137,9 @@ struct DraftOrderItem: Identifiable, Hashable {
     var priceHelperText: String? {
         guard let price = currentSuggestedPriceCents else { return nil }
         if hasCustomPrice {
-            return "Tu precio \(Money.format(cents: price))"
+            return String(localized: "Tu precio \(Money.format(cents: price))")
         } else {
-            return "Te sugerimos cobrar \(Money.format(cents: price))"
+            return String(localized: "Te sugerimos cobrar \(Money.format(cents: price))")
         }
     }
 
@@ -672,11 +672,11 @@ final class OrderFormModel {
         } catch let domainError as DomainError {
             switch domainError.code {
             case "PAYMENT_EXCEEDS_BALANCE":
-                errorMessage = "Con este cambio el total quedaría por debajo de lo que ya te pagaron."
+                errorMessage = String(localized: "Con este cambio el total quedaría por debajo de lo que ya te pagaron.")
             case "CUSTOMER_REQUIRED":
-                errorMessage = "Elige un cliente o escribe su nombre."
+                errorMessage = String(localized: "Elige un cliente o escribe su nombre.")
             case "INVALID_REFERENCE":
-                errorMessage = "Una de las recetas ya no existe."
+                errorMessage = String(localized: "Una de las recetas ya no existe.")
             default:
                 errorMessage = domainError.detail
             }

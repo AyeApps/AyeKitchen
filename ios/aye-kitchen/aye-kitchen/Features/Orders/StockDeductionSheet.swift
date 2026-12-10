@@ -80,15 +80,15 @@ struct StockDeductionSheet: View {
 
     private func selectedLabel(for line: StockPlanLine) -> String {
         let id = choices[key(line)] ?? ""
-        if id.isEmpty { return "A granel o sin marca" }
+        if id.isEmpty { return String(localized: "A granel o sin marca") }
         if let found = brands(for: line.ingredientId).first(where: { $0.id == id }) {
             return found.brand
         }
-        return "A granel o sin marca"
+        return String(localized: "A granel o sin marca")
     }
 
     private func quantityText(_ line: StockPlanLine) -> String {
-        "\(Quantity.format(line.quantity)) \(line.baseUnit.rawValue)"
+        "\(Quantity.format(line.quantity)) \(line.baseUnit.symbol)"
     }
 
     private func changedAllocations() -> [StockAllocation] {
@@ -186,7 +186,9 @@ struct StockDeductionSheet: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(
-            "\(line.ingredientName), para \(line.recipeName), \(quantityText(line)), de \(selectedLabel(for: line))\(changed ? ", cambiada" : "")"
+            changed
+                ? String(localized: "\(line.ingredientName), para \(line.recipeName), \(quantityText(line)), de \(selectedLabel(for: line)), cambiada")
+                : String(localized: "\(line.ingredientName), para \(line.recipeName), \(quantityText(line)), de \(selectedLabel(for: line))")
         )
     }
 

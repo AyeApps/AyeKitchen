@@ -46,7 +46,7 @@ struct RecordPaymentSheet: View {
 
                     VStack(alignment: .leading, spacing: Spacing.lg) {
                         KitchenTextField(
-                            label: "Monto del pago",
+                            label: String(localized: "Monto del pago"),
                             text: $model.amountText,
                             keyboard: .decimalPad
                         )

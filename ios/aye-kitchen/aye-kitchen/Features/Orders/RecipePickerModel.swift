@@ -95,7 +95,7 @@ struct RecipePickerSheet: View {
                                     Spacer()
 
                                     if !item.complete {
-                                        Chip("Falta precio", tone: .warning)
+                                        Chip(String(localized: "Falta precio"), tone: .warning)
                                     }
 
                                     Image(systemName: "chevron.right")

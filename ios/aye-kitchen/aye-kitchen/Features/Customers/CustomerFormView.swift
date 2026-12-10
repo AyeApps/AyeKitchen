@@ -159,7 +159,7 @@ struct CustomerFormDraft: Codable, Equatable {
         } catch let domainError as DomainError {
             isSaving = false
             if domainError.code == "DUPLICATE_NAME" {
-                errorMessage = "Ya tienes un cliente con ese nombre."
+                errorMessage = String(localized: "Ya tienes un cliente con ese nombre.")
             } else {
                 errorMessage = domainError.detail
             }
@@ -265,7 +265,7 @@ struct CustomerFormView: View {
             }
             .keyboardDismissable()
             .background(.canvasBackground)
-            .navigationTitle(model.isEditing ? "Editar cliente" : "Nuevo cliente")
+            .navigationTitle(model.isEditing ? String(localized: "Editar cliente") : String(localized: "Nuevo cliente"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -325,14 +325,14 @@ struct CustomerFormView: View {
     private var inputFields: some View {
         VStack(alignment: .leading, spacing: Spacing.lg) {
             KitchenTextField(
-                label: "Nombre",
+                label: String(localized: "Nombre"),
                 text: $model.name,
                 contentType: .name,
                 capitalization: .words
             )
 
             KitchenTextField(
-                label: "Teléfono",
+                label: String(localized: "Teléfono"),
                 text: $model.phone,
                 keyboard: .phonePad,
                 contentType: .telephoneNumber
@@ -340,7 +340,7 @@ struct CustomerFormView: View {
 
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 KitchenTextField(
-                    label: "Notas",
+                    label: String(localized: "Notas"),
                     text: $model.notes
                 )
                 Text("Ej. Le gusta poco dulce, recoge en la tarde")

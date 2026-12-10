@@ -23,10 +23,10 @@ extension OrderStatus {
     /// Significado del estado actual, en palabras de la cocina.
     var meaningText: String {
         switch self {
-        case .pendiente: "Aún no empiezas este pedido."
-        case .enProceso: "Lo estás preparando."
-        case .entregado: "Ya se entregó."
-        case .cancelado: "Este pedido está cancelado."
+        case .pendiente: String(localized: "Aún no empiezas este pedido.")
+        case .enProceso: String(localized: "Lo estás preparando.")
+        case .entregado: String(localized: "Ya se entregó.")
+        case .cancelado: String(localized: "Este pedido está cancelado.")
         }
     }
 
@@ -194,7 +194,7 @@ struct OrderStatusCard: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Cambiar estado a \(step.label)")
-        .accessibilityValue(isCurrent ? "actual" : "")
+        .accessibilityValue(isCurrent ? String(localized: "actual") : "")
     }
 
     // MARK: Cancelado

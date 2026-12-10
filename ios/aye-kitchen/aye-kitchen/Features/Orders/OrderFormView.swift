@@ -94,7 +94,7 @@ struct OrderFormView: View {
             }
             .keyboardDismissable()
             .background(.canvasBackground)
-            .navigationTitle(model.isEditing ? "Editar pedido" : "Nuevo pedido")
+            .navigationTitle(model.isEditing ? String(localized: "Editar pedido") : String(localized: "Nuevo pedido"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -175,8 +175,8 @@ struct OrderFormView: View {
 
             if model.omittedRecipesCount > 0 {
                 let note = model.omittedRecipesCount == 1
-                    ? "Quitamos una receta que ya no existe."
-                    : "Quitamos \(model.omittedRecipesCount) recetas que ya no existen."
+                    ? String(localized: "Quitamos una receta que ya no existe.")
+                    : String(localized: "Quitamos \(model.omittedRecipesCount) recetas que ya no existen.")
                 Text(note)
                     .font(.footnote)
                     .foregroundStyle(.inkMuted)
@@ -192,7 +192,7 @@ struct OrderFormView: View {
             deliveryDatePicker
 
             KitchenTextField(
-                label: "Notas",
+                label: String(localized: "Notas"),
                 text: $model.notes
             )
         }
@@ -257,13 +257,13 @@ struct OrderFormView: View {
     private var customerFieldAccessibilityLabel: String {
         if model.customerId != nil {
             if !model.customerPhone.trimmingCharacters(in: .whitespaces).isEmpty {
-                return "Cliente: \(model.customerName), teléfono: \(model.customerPhone)"
+                return String(localized: "Cliente: \(model.customerName), teléfono: \(model.customerPhone)")
             }
-            return "Cliente: \(model.customerName)"
+            return String(localized: "Cliente: \(model.customerName)")
         } else if !model.customerName.trimmingCharacters(in: .whitespaces).isEmpty {
-            return "Cliente: \(model.customerName), sin guardar en Clientes"
+            return String(localized: "Cliente: \(model.customerName), sin guardar en Clientes")
         } else {
-            return "Elige un cliente"
+            return String(localized: "Elige un cliente")
         }
     }
 
