@@ -147,7 +147,7 @@ extension KitchenData {
     /// Obtiene un pedido activo por id.
     public func order(id: String) throws -> Order {
         guard let ord = orders.active(id) else {
-            throw DomainError.notFound(detail: "Pedido no encontrado")
+            throw DomainError.notFound(detail: String(localized: "Pedido no encontrado", bundle: .module))
         }
         return ord
     }
@@ -221,16 +221,16 @@ extension KitchenData {
         var clone = self
 
         guard !items.isEmpty else {
-            throw DomainError.invalidValue(detail: "El pedido debe tener al menos una línea")
+            throw DomainError.invalidValue(detail: String(localized: "El pedido debe tener al menos una línea", bundle: .module))
         }
 
         // Validación de cantidades y recetas activas
         for it in items {
             guard let q = Qty.decimal(it.quantity), q > Decimal(0) else {
-                throw DomainError.invalidReference(detail: "La cantidad debe ser mayor que cero")
+                throw DomainError.invalidReference(detail: String(localized: "La cantidad debe ser mayor que cero", bundle: .module))
             }
             guard clone.recipes.active(it.recipeId) != nil else {
-                throw DomainError.invalidReference(detail: "Receta no encontrada: \(it.recipeId)")
+                throw DomainError.invalidReference(detail: String(localized: "Receta no encontrada: \(it.recipeId)", bundle: .module))
             }
         }
 
@@ -241,14 +241,14 @@ extension KitchenData {
 
         if let cid = customerId {
             guard let cust = clone.customers.active(cid) else {
-                throw DomainError.invalidReference(detail: "Cliente no encontrado")
+                throw DomainError.invalidReference(detail: String(localized: "Cliente no encontrado", bundle: .module))
             }
             resolvedCustomerId = cust.id
             resolvedCustomerName = cust.name
             resolvedCustomerPhone = cust.phone
         } else {
             guard let name = customerName?.trimmingCharacters(in: .whitespacesAndNewlines), !name.isEmpty else {
-                throw DomainError.customerRequired(detail: "Elige un cliente o escribe su nombre")
+                throw DomainError.customerRequired(detail: String(localized: "Elige un cliente o escribe su nombre", bundle: .module))
             }
             resolvedCustomerId = nil
             resolvedCustomerName = name
@@ -332,7 +332,7 @@ extension KitchenData {
         var clone = self
 
         guard let idx = clone.orders.activeIndex(of: id) else {
-            throw DomainError.notFound(detail: "Pedido no encontrado")
+            throw DomainError.notFound(detail: String(localized: "Pedido no encontrado", bundle: .module))
         }
 
         var order = clone.orders[idx]
@@ -341,7 +341,7 @@ extension KitchenData {
         if let cidWrapped = draft.customerId {
             if let cid = cidWrapped {
                 guard let cust = clone.customers.active(cid) else {
-                    throw DomainError.invalidReference(detail: "Cliente no encontrado")
+                    throw DomainError.invalidReference(detail: String(localized: "Cliente no encontrado", bundle: .module))
                 }
                 order.customerId = cust.id
                 order.customerName = cust.name
@@ -390,15 +390,15 @@ extension KitchenData {
         // Actualización de líneas
         if let newItemsDraft = draft.items {
             guard !newItemsDraft.isEmpty else {
-                throw DomainError.invalidValue(detail: "El pedido debe tener al menos una línea")
+                throw DomainError.invalidValue(detail: String(localized: "El pedido debe tener al menos una línea", bundle: .module))
             }
 
             for it in newItemsDraft {
                 guard let q = Qty.decimal(it.quantity), q > Decimal(0) else {
-                    throw DomainError.invalidReference(detail: "La cantidad debe ser mayor que cero")
+                    throw DomainError.invalidReference(detail: String(localized: "La cantidad debe ser mayor que cero", bundle: .module))
                 }
                 guard clone.recipes.active(it.recipeId) != nil else {
-                    throw DomainError.invalidReference(detail: "Receta no encontrada: \(it.recipeId)")
+                    throw DomainError.invalidReference(detail: String(localized: "Receta no encontrada: \(it.recipeId)", bundle: .module))
                 }
             }
 
@@ -482,7 +482,7 @@ extension KitchenData {
         // Validación de pago vs nuevo total
         let totals = computeOrderTotals(order: order)
         if totals.totalCents < totals.paidCents {
-            throw DomainError.paymentExceedsBalance(detail: "El total quedaría por debajo de lo que ya te pagaron")
+            throw DomainError.paymentExceedsBalance(detail: String(localized: "El total quedaría por debajo de lo que ya te pagaron", bundle: .module))
         }
 
         order.updatedAt = ctx.now
@@ -527,7 +527,7 @@ extension KitchenData {
         var clone = self
 
         guard let idx = clone.orders.activeIndex(of: id) else {
-            throw DomainError.notFound(detail: "Pedido no encontrado")
+            throw DomainError.notFound(detail: String(localized: "Pedido no encontrado", bundle: .module))
         }
 
         clone.orders[idx].deletedAt = ctx.now
@@ -549,16 +549,16 @@ extension KitchenData {
         var clone = self
 
         guard let idx = clone.orders.activeIndex(of: orderId) else {
-            throw DomainError.notFound(detail: "Pedido no encontrado")
+            throw DomainError.notFound(detail: String(localized: "Pedido no encontrado", bundle: .module))
         }
 
         guard amountCents > 0 else {
-            throw DomainError.invalidValue(detail: "El monto debe ser mayor que cero")
+            throw DomainError.invalidValue(detail: String(localized: "El monto debe ser mayor que cero", bundle: .module))
         }
 
         let totals = computeOrderTotals(order: clone.orders[idx])
         if totals.paidCents + amountCents > totals.totalCents {
-            throw DomainError.paymentExceedsBalance(detail: "El pago excede el saldo pendiente")
+            throw DomainError.paymentExceedsBalance(detail: String(localized: "El pago excede el saldo pendiente", bundle: .module))
         }
 
         let cleanMethod = method?.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -586,11 +586,11 @@ extension KitchenData {
         var clone = self
 
         guard let idx = clone.orders.activeIndex(of: orderId) else {
-            throw DomainError.notFound(detail: "Pedido no encontrado")
+            throw DomainError.notFound(detail: String(localized: "Pedido no encontrado", bundle: .module))
         }
 
         guard let payIdx = clone.orders[idx].payments.firstIndex(where: { $0.id == paymentId }) else {
-            throw DomainError.notFound(detail: "Pago no encontrado")
+            throw DomainError.notFound(detail: String(localized: "Pago no encontrado", bundle: .module))
         }
 
         clone.orders[idx].payments.remove(at: payIdx)

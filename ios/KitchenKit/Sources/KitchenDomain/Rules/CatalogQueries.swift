@@ -233,7 +233,7 @@ extension KitchenData {
 
         return filtered.map { ing in
             let conversions = ing.conversions.map { c in
-                let uName = index.unitsById[c.unitId]?.name ?? ""
+                let uName = index.unitsById[c.unitId]?.displayName ?? ""
                 return CatalogIngredientConversion(unitId: c.unitId, unitName: uName, quantityInBase: c.quantityInBase)
             }
 
@@ -272,7 +272,7 @@ extension KitchenData {
         now: Date = Date()
     ) throws -> [CatalogPresentation] {
         guard let ingredient = ingredients.first(where: { $0.id == ingredientId && $0.isActive }) else {
-            throw DomainError.notFound(detail: "Ingrediente no encontrado")
+            throw DomainError.notFound(detail: String(localized: "Ingrediente no encontrado", bundle: .module))
         }
         return catalogPresentations(of: ingredient,
                                     among: presentations.filter { $0.isActive && $0.ingredientId == ingredientId },
@@ -355,7 +355,7 @@ extension KitchenData {
         now: Date = Date()
     ) throws -> [PriceRecord] {
         guard presentations.contains(where: { $0.id == presentationId && $0.isActive }) else {
-            throw DomainError.notFound(detail: "Presentación no encontrada")
+            throw DomainError.notFound(detail: String(localized: "Presentación no encontrada", bundle: .module))
         }
 
         var records = priceRecords.filter { $0.isActive && $0.presentationId == presentationId }

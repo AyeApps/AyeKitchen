@@ -9,14 +9,14 @@ extension KitchenData {
             return nil
         }
         guard trimmed.count <= 200 else {
-            throw DomainError.invalidValue(detail: "La nota no puede tener más de 200 caracteres")
+            throw DomainError.invalidValue(detail: String(localized: "La nota no puede tener más de 200 caracteres", bundle: .module))
         }
         return trimmed
     }
 
     private func parseAndConvertToBase(quantity: String, unitId: String?, ingredient: Ingredient) throws -> Decimal {
         guard let parsed = Qty.decimal(quantity) else {
-            throw DomainError.invalidValue(detail: "Escribe una cantidad válida")
+            throw DomainError.invalidValue(detail: String(localized: "Escribe una cantidad válida", bundle: .module))
         }
         return try costingIndex().convertToBase(quantity: parsed, unitId: unitId, ingredient: ingredient)
     }
@@ -33,14 +33,14 @@ extension KitchenData {
         var copy = self
 
         guard let idx = copy.ingredients.activeIndex(of: ingredientId) else {
-            throw DomainError.notFound(detail: "Ingrediente no encontrado")
+            throw DomainError.notFound(detail: String(localized: "Ingrediente no encontrado", bundle: .module))
         }
         var ingredient = copy.ingredients[idx]
 
         let finalWaste: Int?
         if let w = wastePercent, w != 0 {
             guard w >= 1 && w <= 90 else {
-                throw DomainError.invalidValue(detail: "La merma debe ser entre 1% y 90%")
+                throw DomainError.invalidValue(detail: String(localized: "La merma debe ser entre 1% y 90%", bundle: .module))
             }
             finalWaste = w
         } else {
@@ -50,10 +50,10 @@ extension KitchenData {
         let finalMinStock: String?
         if let rawMin = minStock?.trimmingCharacters(in: .whitespacesAndNewlines), !rawMin.isEmpty {
             guard let parsed = Qty.decimal(rawMin) else {
-                throw DomainError.invalidValue(detail: "Escribe una cantidad válida")
+                throw DomainError.invalidValue(detail: String(localized: "Escribe una cantidad válida", bundle: .module))
             }
             if parsed < 0 {
-                throw DomainError.invalidValue(detail: "El mínimo no puede ser negativo")
+                throw DomainError.invalidValue(detail: String(localized: "El mínimo no puede ser negativo", bundle: .module))
             }
             if parsed == 0 {
                 finalMinStock = nil
@@ -94,15 +94,15 @@ extension KitchenData {
         var copy = self
 
         guard let ingredient = copy.ingredients.active(ingredientId) else {
-            throw DomainError.notFound(detail: "Ingrediente no encontrado")
+            throw DomainError.notFound(detail: String(localized: "Ingrediente no encontrado", bundle: .module))
         }
 
         if let sid = supplierId, !copy.suppliers.contains(where: { $0.id == sid && $0.isActive }) {
-            throw DomainError.invalidReference(detail: "Esa tienda o puesto no existe")
+            throw DomainError.invalidReference(detail: String(localized: "Esa tienda o puesto no existe", bundle: .module))
         }
 
         if let total = totalCents, total < 0 {
-            throw DomainError.invalidValue(detail: "El total no puede ser negativo")
+            throw DomainError.invalidValue(detail: String(localized: "El total no puede ser negativo", bundle: .module))
         }
 
         let cleanNote = try Self.validateInventoryNote(note)
@@ -113,20 +113,20 @@ extension KitchenData {
 
         if let presId = presentationId {
             guard let pres = copy.presentations.active(presId), pres.ingredientId == ingredientId else {
-                throw DomainError.invalidReference(detail: "Esa marca no es de este ingrediente")
+                throw DomainError.invalidReference(detail: String(localized: "Esa marca no es de este ingrediente", bundle: .module))
             }
             if packages == nil, let qtyStr = quantity {
                 // K11: compra a granel con marca opcional.
                 let qtyInBase = try copy.parseAndConvertToBase(quantity: qtyStr, unitId: unitId, ingredient: ingredient)
                 guard qtyInBase > 0 else {
-                    throw DomainError.invalidValue(detail: "La cantidad debe ser mayor que cero")
+                    throw DomainError.invalidValue(detail: String(localized: "La cantidad debe ser mayor que cero", bundle: .module))
                 }
                 finalQtyInBase = qtyInBase
                 finalPresId = presId
                 finalPackages = nil
             } else {
                 guard let pkgs = packages, pkgs >= 1 && pkgs <= 10_000 else {
-                    throw DomainError.invalidValue(detail: "Los paquetes deben ser entre 1 y 10,000")
+                    throw DomainError.invalidValue(detail: String(localized: "Los paquetes deben ser entre 1 y 10,000", bundle: .module))
                 }
                 let pkgQty = Qty.decimal(pres.packageQuantity) ?? 0
                 finalQtyInBase = Decimal(pkgs) * pkgQty
@@ -135,11 +135,11 @@ extension KitchenData {
             }
         } else {
             guard let qtyStr = quantity else {
-                throw DomainError.invalidValue(detail: "Escribe una cantidad válida")
+                throw DomainError.invalidValue(detail: String(localized: "Escribe una cantidad válida", bundle: .module))
             }
             let qtyInBase = try copy.parseAndConvertToBase(quantity: qtyStr, unitId: unitId, ingredient: ingredient)
             guard qtyInBase > 0 else {
-                throw DomainError.invalidValue(detail: "La cantidad debe ser mayor que cero")
+                throw DomainError.invalidValue(detail: String(localized: "La cantidad debe ser mayor que cero", bundle: .module))
             }
             finalQtyInBase = qtyInBase
             finalPresId = nil
@@ -183,17 +183,17 @@ extension KitchenData {
         var copy = self
 
         guard let ingredient = copy.ingredients.active(ingredientId) else {
-            throw DomainError.notFound(detail: "Ingrediente no encontrado")
+            throw DomainError.notFound(detail: String(localized: "Ingrediente no encontrado", bundle: .module))
         }
 
         guard kind == .externalUse || kind == .waste else {
-            throw DomainError.invalidValue(detail: "Tipo de salida no válido")
+            throw DomainError.invalidValue(detail: String(localized: "Tipo de salida no válido", bundle: .module))
         }
 
         let cleanNote = try Self.validateInventoryNote(note)
         let qtyInBase = try copy.parseAndConvertToBase(quantity: quantity, unitId: unitId, ingredient: ingredient)
         guard qtyInBase > 0 else {
-            throw DomainError.invalidValue(detail: "La cantidad debe ser mayor que cero")
+            throw DomainError.invalidValue(detail: String(localized: "La cantidad debe ser mayor que cero", bundle: .module))
         }
 
         let movement = StockMovement(
@@ -234,26 +234,26 @@ extension KitchenData {
         var copy = self
 
         guard let ingredient = copy.ingredients.active(ingredientId) else {
-            throw DomainError.notFound(detail: "Ingrediente no encontrado")
+            throw DomainError.notFound(detail: String(localized: "Ingrediente no encontrado", bundle: .module))
         }
 
         if let presId = presentationId {
             guard let pres = copy.presentations.active(presId), pres.ingredientId == ingredientId else {
-                throw DomainError.invalidReference(detail: "Esa marca no es de este ingrediente")
+                throw DomainError.invalidReference(detail: String(localized: "Esa marca no es de este ingrediente", bundle: .module))
             }
         }
 
         guard kind == .externalUse || kind == .waste || kind == .adjustment else {
-            throw DomainError.invalidValue(detail: "Tipo de movimiento no válido")
+            throw DomainError.invalidValue(detail: String(localized: "Tipo de movimiento no válido", bundle: .module))
         }
         if kind != .adjustment && direction == .add {
-            throw DomainError.invalidValue(detail: "La merma y el uso fuera de la app solo restan")
+            throw DomainError.invalidValue(detail: String(localized: "La merma y el uso fuera de la app solo restan", bundle: .module))
         }
 
         let cleanNote = try Self.validateInventoryNote(note)
         let qtyInBase = try copy.parseAndConvertToBase(quantity: quantity, unitId: unitId, ingredient: ingredient)
         guard qtyInBase > 0 else {
-            throw DomainError.invalidValue(detail: "La cantidad debe ser mayor que cero")
+            throw DomainError.invalidValue(detail: String(localized: "La cantidad debe ser mayor que cero", bundle: .module))
         }
 
         let movement = StockMovement(
@@ -288,13 +288,13 @@ extension KitchenData {
         var copy = self
 
         guard let ingredient = copy.ingredients.active(ingredientId) else {
-            throw DomainError.notFound(detail: "Ingrediente no encontrado")
+            throw DomainError.notFound(detail: String(localized: "Ingrediente no encontrado", bundle: .module))
         }
 
         let cleanNote = try Self.validateInventoryNote(note)
         let countedInBase = try copy.parseAndConvertToBase(quantity: counted, unitId: unitId, ingredient: ingredient)
         guard countedInBase >= 0 else {
-            throw DomainError.invalidValue(detail: "Lo contado no puede ser negativo")
+            throw DomainError.invalidValue(detail: String(localized: "Lo contado no puede ser negativo", bundle: .module))
         }
 
         let currentOnHand = copy.stockOnHand(ingredientId: ingredientId)
@@ -303,26 +303,26 @@ extension KitchenData {
         var savedSources: [StockSource]?
         if let sources, !sources.isEmpty {
             guard diff != 0 else {
-                throw DomainError.invalidValue(detail: "No hay diferencia que explicar")
+                throw DomainError.invalidValue(detail: String(localized: "No hay diferencia que explicar", bundle: .module))
             }
             var list: [StockSource] = []
             var sum: Decimal = 0
             for input in sources {
                 let reason = input.reason
                 if diff > 0, reason == .waste || reason == .used {
-                    throw DomainError.invalidValue(detail: "Ese motivo solo aplica cuando falta producto")
+                    throw DomainError.invalidValue(detail: String(localized: "Ese motivo solo aplica cuando falta producto", bundle: .module))
                 }
                 if diff < 0, reason == .givenExtra || reason == .leftover {
-                    throw DomainError.invalidValue(detail: "Ese motivo solo aplica cuando sobra producto")
+                    throw DomainError.invalidValue(detail: String(localized: "Ese motivo solo aplica cuando sobra producto", bundle: .module))
                 }
                 if let presId = input.presentationId {
                     guard let pres = copy.presentations.active(presId), pres.ingredientId == ingredientId else {
-                        throw DomainError.invalidReference(detail: "Esa marca no es de este ingrediente")
+                        throw DomainError.invalidReference(detail: String(localized: "Esa marca no es de este ingrediente", bundle: .module))
                     }
                 }
                 let inBase = try copy.parseAndConvertToBase(quantity: input.quantity, unitId: input.unitId, ingredient: ingredient)
                 guard inBase > 0 else {
-                    throw DomainError.invalidValue(detail: "La cantidad debe ser mayor que cero")
+                    throw DomainError.invalidValue(detail: String(localized: "La cantidad debe ser mayor que cero", bundle: .module))
                 }
                 sum += inBase
                 list.append(StockSource(
@@ -334,7 +334,7 @@ extension KitchenData {
             }
             let magnitude = diff < 0 ? -diff : diff
             guard sum <= magnitude else {
-                throw DomainError.invalidValue(detail: "Lo explicado no puede pasar de la diferencia")
+                throw DomainError.invalidValue(detail: String(localized: "Lo explicado no puede pasar de la diferencia", bundle: .module))
             }
             savedSources = list
         }
@@ -347,22 +347,22 @@ extension KitchenData {
             for input in countedBySource {
                 if let presId = input.presentationId {
                     guard let pres = copy.presentations.active(presId), pres.ingredientId == ingredientId else {
-                        throw DomainError.invalidReference(detail: "Esa marca no es de este ingrediente")
+                        throw DomainError.invalidReference(detail: String(localized: "Esa marca no es de este ingrediente", bundle: .module))
                     }
                 }
                 let key = input.presentationId ?? "\u{0}bulk"
                 guard seen.insert(key).inserted else {
-                    throw DomainError.invalidValue(detail: "No repitas la misma marca en el conteo")
+                    throw DomainError.invalidValue(detail: String(localized: "No repitas la misma marca en el conteo", bundle: .module))
                 }
                 let inBase = try copy.parseAndConvertToBase(quantity: input.quantity, unitId: input.unitId, ingredient: ingredient)
                 guard inBase >= 0 else {
-                    throw DomainError.invalidValue(detail: "Lo contado no puede ser negativo")
+                    throw DomainError.invalidValue(detail: String(localized: "Lo contado no puede ser negativo", bundle: .module))
                 }
                 sum += inBase
                 list.append(StockCounted(presentationId: input.presentationId, quantity: Qty.text(inBase)))
             }
             guard sum == countedInBase else {
-                throw DomainError.invalidValue(detail: "El total contado no coincide con la suma de las marcas")
+                throw DomainError.invalidValue(detail: String(localized: "El total contado no coincide con la suma de las marcas", bundle: .module))
             }
             savedCounts = list
         }
@@ -394,10 +394,10 @@ extension KitchenData {
         packageLines: [CountPackageLine]
     ) throws -> Decimal {
         guard let ingredient = ingredients.active(ingredientId) else {
-            throw DomainError.notFound(detail: "Ingrediente no encontrado")
+            throw DomainError.notFound(detail: String(localized: "Ingrediente no encontrado", bundle: .module))
         }
         guard !looseLines.isEmpty || !packageLines.isEmpty else {
-            throw DomainError.invalidValue(detail: "Escribe una cantidad válida")
+            throw DomainError.invalidValue(detail: String(localized: "Escribe una cantidad válida", bundle: .module))
         }
 
         var total: Decimal = 0
@@ -405,17 +405,17 @@ extension KitchenData {
         for line in looseLines {
             let inBase = try parseAndConvertToBase(quantity: line.quantity, unitId: line.unitId, ingredient: ingredient)
             guard inBase >= 0 else {
-                throw DomainError.invalidValue(detail: "Lo contado no puede ser negativo")
+                throw DomainError.invalidValue(detail: String(localized: "Lo contado no puede ser negativo", bundle: .module))
             }
             total += inBase
         }
 
         for line in packageLines {
             guard let pres = presentations.active(line.presentationId), pres.ingredientId == ingredientId else {
-                throw DomainError.invalidReference(detail: "Esa marca no es de este ingrediente")
+                throw DomainError.invalidReference(detail: String(localized: "Esa marca no es de este ingrediente", bundle: .module))
             }
             guard let pkgs = Qty.decimal(line.packages), pkgs > 0, pkgs <= 10_000 else {
-                throw DomainError.invalidValue(detail: "Los paquetes deben ser entre 0.5 y 10,000")
+                throw DomainError.invalidValue(detail: String(localized: "Los paquetes deben ser entre 0.5 y 10,000", bundle: .module))
             }
             let pkgQty = Qty.decimal(pres.packageQuantity) ?? 0
             total += pkgs * pkgQty
@@ -432,7 +432,7 @@ extension KitchenData {
         var copy = self
 
         guard let idx = copy.stockMovements.activeIndex(of: id) else {
-            throw DomainError.notFound(detail: "Movimiento no encontrado")
+            throw DomainError.notFound(detail: String(localized: "Movimiento no encontrado", bundle: .module))
         }
 
         copy.stockMovements[idx].deletedAt = ctx.now
@@ -450,11 +450,11 @@ extension KitchenData {
         var copy = self
 
         guard copy.orders.active(orderId) != nil else {
-            throw DomainError.notFound(detail: "Pedido no encontrado")
+            throw DomainError.notFound(detail: String(localized: "Pedido no encontrado", bundle: .module))
         }
 
         guard !copy.hasConsumedStock(orderId: orderId) else {
-            throw DomainError.invalidValue(detail: "Este pedido ya descontó sus ingredientes")
+            throw DomainError.invalidValue(detail: String(localized: "Este pedido ya descontó sus ingredientes", bundle: .module))
         }
 
         var plan = copy.orderStockPlan(orderId: orderId)
@@ -463,11 +463,11 @@ extension KitchenData {
         for choice in allocations ?? [] {
             if let presId = choice.presentationId {
                 guard let pres = copy.presentations.active(presId), pres.ingredientId == choice.ingredientId else {
-                    throw DomainError.invalidReference(detail: "Esa marca no es de este ingrediente")
+                    throw DomainError.invalidReference(detail: String(localized: "Esa marca no es de este ingrediente", bundle: .module))
                 }
             }
             guard let i = plan.firstIndex(where: { $0.ingredientId == choice.ingredientId && $0.recipeId == choice.recipeId }) else {
-                throw DomainError.invalidValue(detail: "Esa elección no corresponde a este pedido")
+                throw DomainError.invalidValue(detail: String(localized: "Esa elección no corresponde a este pedido", bundle: .module))
             }
             plan[i].presentationId = choice.presentationId
         }

@@ -68,15 +68,15 @@ extension KitchenData {
         // 2. Máximo 5 referencias activas por dueño
         let currentActive = references(of: owner)
         guard currentActive.count < 5 else {
-            throw DomainError.invalidValue(detail: "Puedes guardar hasta 5 fotos")
+            throw DomainError.invalidValue(detail: String(localized: "Puedes guardar hasta 5 fotos", bundle: .module))
         }
 
         // 3. image.id no puede existir ya
         guard !image.id.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-            throw DomainError.invalidValue(detail: "El id de la referencia no puede estar vacío")
+            throw DomainError.invalidValue(detail: String(localized: "El id de la referencia no puede estar vacío", bundle: .module))
         }
         guard !references.contains(where: { $0.id == image.id }) else {
-            throw DomainError.invalidValue(detail: "Ya existe una referencia con ese id")
+            throw DomainError.invalidValue(detail: String(localized: "Ya existe una referencia con ese id", bundle: .module))
         }
 
         // 4. Modificar imagen
@@ -108,11 +108,11 @@ extension KitchenData {
 
         guard var ids = ownerReferenceIds(owner),
               let indexInOwner = ids.firstIndex(of: referenceId) else {
-            throw DomainError.notFound(detail: "Referencia no encontrada")
+            throw DomainError.notFound(detail: String(localized: "Referencia no encontrada", bundle: .module))
         }
 
         guard let refIndex = references.firstIndex(where: { $0.id == referenceId && $0.isActive }) else {
-            throw DomainError.notFound(detail: "Referencia no encontrada")
+            throw DomainError.notFound(detail: String(localized: "Referencia no encontrada", bundle: .module))
         }
 
         ids.remove(at: indexInOwner)
@@ -136,11 +136,11 @@ extension KitchenData {
 
         guard var ids = ownerReferenceIds(owner),
               let fromIndex = ids.firstIndex(of: referenceId) else {
-            throw DomainError.notFound(detail: "Referencia no encontrada")
+            throw DomainError.notFound(detail: String(localized: "Referencia no encontrada", bundle: .module))
         }
 
         guard toIndex >= 0 && toIndex < ids.count else {
-            throw DomainError.invalidValue(detail: "Índice fuera de rango")
+            throw DomainError.invalidValue(detail: String(localized: "Índice fuera de rango", bundle: .module))
         }
 
         if fromIndex != toIndex {
@@ -185,15 +185,15 @@ extension KitchenData {
     private func ownerNotFoundDetail(_ owner: ReferenceOwner) -> String {
         switch owner {
         case .ingredient:
-            return "Ingrediente no encontrado"
+            return String(localized: "Ingrediente no encontrado", bundle: .module)
         case .presentation:
-            return "Presentación no encontrada"
+            return String(localized: "Presentación no encontrada", bundle: .module)
         case .recipe:
-            return "Receta no encontrada"
+            return String(localized: "Receta no encontrada", bundle: .module)
         case .order:
-            return "Pedido no encontrado"
+            return String(localized: "Pedido no encontrado", bundle: .module)
         case .expense:
-            return "Gasto no encontrado"
+            return String(localized: "Gasto no encontrado", bundle: .module)
         }
     }
 
@@ -205,31 +205,31 @@ extension KitchenData {
         switch owner {
         case .ingredient(let id):
             guard let idx = ingredients.activeIndex(of: id) else {
-                throw DomainError.notFound(detail: "Ingrediente no encontrado")
+                throw DomainError.notFound(detail: String(localized: "Ingrediente no encontrado", bundle: .module))
             }
             ingredients[idx].referenceIds = ids
             ingredients[idx].updatedAt = updatedAt
         case .presentation(let id):
             guard let idx = presentations.activeIndex(of: id) else {
-                throw DomainError.notFound(detail: "Presentación no encontrada")
+                throw DomainError.notFound(detail: String(localized: "Presentación no encontrada", bundle: .module))
             }
             presentations[idx].referenceIds = ids
             presentations[idx].updatedAt = updatedAt
         case .recipe(let id):
             guard let idx = recipes.activeIndex(of: id) else {
-                throw DomainError.notFound(detail: "Receta no encontrada")
+                throw DomainError.notFound(detail: String(localized: "Receta no encontrada", bundle: .module))
             }
             recipes[idx].referenceIds = ids
             recipes[idx].updatedAt = updatedAt
         case .order(let id):
             guard let idx = orders.activeIndex(of: id) else {
-                throw DomainError.notFound(detail: "Pedido no encontrado")
+                throw DomainError.notFound(detail: String(localized: "Pedido no encontrado", bundle: .module))
             }
             orders[idx].referenceIds = ids
             orders[idx].updatedAt = updatedAt
         case .expense(let id):
             guard let idx = expenses.activeIndex(of: id) else {
-                throw DomainError.notFound(detail: "Gasto no encontrado")
+                throw DomainError.notFound(detail: String(localized: "Gasto no encontrado", bundle: .module))
             }
             expenses[idx].referenceIds = ids
             expenses[idx].updatedAt = updatedAt

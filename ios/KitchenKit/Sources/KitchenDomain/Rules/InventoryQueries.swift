@@ -286,7 +286,7 @@ extension KitchenData {
                 case .ingredient:
                     guard let ing = index.ingredientsById[item.refId] else {
                         let name = ingredients.first(where: { $0.id == item.refId })?.name ?? item.refId
-                        addUnresolved(recipeId: recipe.id, itemId: item.refId, recipeName: recipe.name, itemName: name, reason: "Ingrediente no encontrado")
+                        addUnresolved(recipeId: recipe.id, itemId: item.refId, recipeName: recipe.name, itemName: name, reason: String(localized: "Ingrediente no encontrado", bundle: .module))
                         continue
                     }
                     do {
@@ -304,12 +304,12 @@ extension KitchenData {
                 case .recipe:
                     guard depth < 10 else {
                         let subName = recipes.first(where: { $0.id == item.refId })?.name ?? item.refId
-                        addUnresolved(recipeId: recipe.id, itemId: item.refId, recipeName: recipe.name, itemName: subName, reason: "Demasiados niveles de subrecetas")
+                        addUnresolved(recipeId: recipe.id, itemId: item.refId, recipeName: recipe.name, itemName: subName, reason: String(localized: "Demasiados niveles de subrecetas", bundle: .module))
                         continue
                     }
                     guard let subrecipe = index.recipesById[item.refId] else {
                         let subName = recipes.first(where: { $0.id == item.refId })?.name ?? item.refId
-                        addUnresolved(recipeId: recipe.id, itemId: item.refId, recipeName: recipe.name, itemName: subName, reason: "Subreceta no encontrada")
+                        addUnresolved(recipeId: recipe.id, itemId: item.refId, recipeName: recipe.name, itemName: subName, reason: String(localized: "Subreceta no encontrada", bundle: .module))
                         continue
                     }
                     do {
@@ -320,7 +320,7 @@ extension KitchenData {
                         )
                         let yieldQty = Qty.decimal(subrecipe.yieldQuantity) ?? 0
                         guard yieldQty > 0 else {
-                            addUnresolved(recipeId: recipe.id, itemId: subrecipe.id, recipeName: recipe.name, itemName: subrecipe.name, reason: "Rendimiento inválido en subreceta")
+                            addUnresolved(recipeId: recipe.id, itemId: subrecipe.id, recipeName: recipe.name, itemName: subrecipe.name, reason: String(localized: "Rendimiento inválido en subreceta", bundle: .module))
                             continue
                         }
                         let proportion = (qtyInYield / yieldQty) * multiplier
@@ -658,7 +658,7 @@ extension KitchenData {
         let tz = TimeZone(identifier: settings.timezone) ?? TimeZone(identifier: "America/Mexico_City") ?? TimeZone(secondsFromGMT: 0)!
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = tz
-        calendar.locale = Locale(identifier: "es_MX")
+        calendar.locale = KitchenLocale.locale
         calendar.firstWeekday = calendar.firstWeekday
 
         let component: Calendar.Component
@@ -722,7 +722,7 @@ extension KitchenData {
     }
 
     /// Texto de la receta especial para descuentos anteriores a K13.
-    public static let usageWithoutRecipeName = "Sin detalle de receta"
+    public static let usageWithoutRecipeName = String(localized: "Sin detalle de receta", bundle: .module)
 
     /// K14: cuánto se espera que haya en cada fuente (marca o a granel). La suma es exactamente `stockOnHand`.
     /// Solo devuelve fuentes con saldo distinto de cero o con alguna compra; la fuente nula siempre.

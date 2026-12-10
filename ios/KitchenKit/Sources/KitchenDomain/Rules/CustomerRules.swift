@@ -51,7 +51,7 @@ extension KitchenData {
     /// Obtiene un cliente activo por id o lanza DomainError.notFound.
     public func customer(id: String) throws -> Customer {
         guard let cust = customers.active(id) else {
-            throw DomainError.notFound(detail: "Cliente no encontrado")
+            throw DomainError.notFound(detail: String(localized: "Cliente no encontrado", bundle: .module))
         }
         return cust
     }
@@ -70,12 +70,12 @@ extension KitchenData {
 
         let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmedName.isEmpty else {
-            throw DomainError.invalidValue(detail: "El nombre es obligatorio")
+            throw DomainError.invalidValue(detail: String(localized: "El nombre es obligatorio", bundle: .module))
         }
 
         let normalized = trimmedName.normalizedName
         if clone.customers.contains(where: { $0.isActive && $0.name.normalizedName == normalized }) {
-            throw DomainError.duplicateName(detail: "Ya existe un cliente con ese nombre")
+            throw DomainError.duplicateName(detail: String(localized: "Ya existe un cliente con ese nombre", bundle: .module))
         }
 
         let cleanPhone = phone?.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -109,7 +109,7 @@ extension KitchenData {
         var clone = self
 
         guard let idx = clone.customers.activeIndex(of: id) else {
-            throw DomainError.notFound(detail: "Cliente no encontrado")
+            throw DomainError.notFound(detail: String(localized: "Cliente no encontrado", bundle: .module))
         }
 
         var customer = clone.customers[idx]
@@ -119,14 +119,14 @@ extension KitchenData {
         if let newName = draft.name {
             let trimmed = newName.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !trimmed.isEmpty else {
-                throw DomainError.invalidValue(detail: "El nombre es obligatorio")
+                throw DomainError.invalidValue(detail: String(localized: "El nombre es obligatorio", bundle: .module))
             }
             let normalized = trimmed.normalizedName
             let existsOther = clone.customers.contains { other in
                 other.isActive && other.id != id && other.name.normalizedName == normalized
             }
             if existsOther {
-                throw DomainError.duplicateName(detail: "Ya existe un cliente con ese nombre")
+                throw DomainError.duplicateName(detail: String(localized: "Ya existe un cliente con ese nombre", bundle: .module))
             }
             if customer.name != trimmed {
                 customer.name = trimmed
@@ -189,7 +189,7 @@ extension KitchenData {
         var clone = self
 
         guard let idx = clone.customers.activeIndex(of: id) else {
-            throw DomainError.notFound(detail: "Cliente no encontrado")
+            throw DomainError.notFound(detail: String(localized: "Cliente no encontrado", bundle: .module))
         }
 
         clone.customers[idx].deletedAt = ctx.now

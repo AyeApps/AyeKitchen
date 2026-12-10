@@ -50,7 +50,7 @@ extension KitchenData {
     /// Obtiene un gasto activo por id.
     public func expense(id: String) throws -> Expense {
         guard let exp = expenses.active(id) else {
-            throw DomainError.notFound(detail: "Gasto no encontrado")
+            throw DomainError.notFound(detail: String(localized: "Gasto no encontrado", bundle: .module))
         }
         return exp
     }
@@ -119,16 +119,16 @@ extension KitchenData {
 
         let trimmedDesc = description.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmedDesc.isEmpty else {
-            throw DomainError.invalidValue(detail: "La descripción es obligatoria")
+            throw DomainError.invalidValue(detail: String(localized: "La descripción es obligatoria", bundle: .module))
         }
 
         guard amountCents > 0 else {
-            throw DomainError.invalidValue(detail: "El monto debe ser mayor que cero")
+            throw DomainError.invalidValue(detail: String(localized: "El monto debe ser mayor que cero", bundle: .module))
         }
 
         if let sid = supplierId, !sid.isEmpty {
             guard clone.suppliers.active(sid) != nil else {
-                throw DomainError.invalidReference(detail: "Proveedor no encontrado: \(sid)")
+                throw DomainError.invalidReference(detail: String(localized: "Proveedor no encontrado: \(sid)", bundle: .module))
             }
         }
 
@@ -162,7 +162,7 @@ extension KitchenData {
         var clone = self
 
         guard let idx = clone.expenses.activeIndex(of: id) else {
-            throw DomainError.notFound(detail: "Gasto no encontrado")
+            throw DomainError.notFound(detail: String(localized: "Gasto no encontrado", bundle: .module))
         }
 
         var expense = clone.expenses[idx]
@@ -170,14 +170,14 @@ extension KitchenData {
         if let desc = draft.description {
             let trimmed = desc.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !trimmed.isEmpty else {
-                throw DomainError.invalidValue(detail: "La descripción es obligatoria")
+                throw DomainError.invalidValue(detail: String(localized: "La descripción es obligatoria", bundle: .module))
             }
             expense.description = trimmed
         }
 
         if let amt = draft.amountCents {
             guard amt > 0 else {
-                throw DomainError.invalidValue(detail: "El monto debe ser mayor que cero")
+                throw DomainError.invalidValue(detail: String(localized: "El monto debe ser mayor que cero", bundle: .module))
             }
             expense.amountCents = amt
         }
@@ -194,7 +194,7 @@ extension KitchenData {
         if let suppWrapped = draft.supplierId {
             if let sid = suppWrapped, !sid.isEmpty {
                 guard clone.suppliers.active(sid) != nil else {
-                    throw DomainError.invalidReference(detail: "Proveedor no encontrado: \(sid)")
+                    throw DomainError.invalidReference(detail: String(localized: "Proveedor no encontrado: \(sid)", bundle: .module))
                 }
                 expense.supplierId = sid
             } else {
@@ -240,7 +240,7 @@ extension KitchenData {
         var clone = self
 
         guard let idx = clone.expenses.activeIndex(of: id) else {
-            throw DomainError.notFound(detail: "Gasto no encontrado")
+            throw DomainError.notFound(detail: String(localized: "Gasto no encontrado", bundle: .module))
         }
 
         clone.expenses[idx].deletedAt = ctx.now

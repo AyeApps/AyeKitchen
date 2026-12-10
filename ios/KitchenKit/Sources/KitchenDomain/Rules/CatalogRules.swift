@@ -20,19 +20,19 @@ extension KitchenData {
         let trimmedAbbr = abbreviation.trimmingCharacters(in: .whitespacesAndNewlines)
 
         guard !trimmedName.isEmpty else {
-            throw DomainError.invalidValue(detail: "El nombre de la unidad no puede estar vacío")
+            throw DomainError.invalidValue(detail: String(localized: "El nombre de la unidad no puede estar vacío", bundle: .module))
         }
         guard trimmedName.count <= 50 else {
-            throw DomainError.invalidValue(detail: "El nombre de la unidad no puede tener más de 50 caracteres")
+            throw DomainError.invalidValue(detail: String(localized: "El nombre de la unidad no puede tener más de 50 caracteres", bundle: .module))
         }
         guard !trimmedAbbr.isEmpty else {
-            throw DomainError.invalidValue(detail: "La abreviatura no puede estar vacía")
+            throw DomainError.invalidValue(detail: String(localized: "La abreviatura no puede estar vacía", bundle: .module))
         }
         guard trimmedAbbr.count <= 12 else {
-            throw DomainError.invalidValue(detail: "La abreviatura no puede tener más de 12 caracteres")
+            throw DomainError.invalidValue(detail: String(localized: "La abreviatura no puede tener más de 12 caracteres", bundle: .module))
         }
         guard let factor = Qty.decimal(factorToBase), factor > 0 else {
-            throw DomainError.invalidValue(detail: "El factor a la unidad base debe ser mayor a cero")
+            throw DomainError.invalidValue(detail: String(localized: "El factor a la unidad base debe ser mayor a cero", bundle: .module))
         }
 
         let nameClean = trimmedName.normalizedName
@@ -42,7 +42,7 @@ extension KitchenData {
         let activeUnits = SystemUnits.all + copy.units.filter { $0.isActive }
         for u in activeUnits {
             if u.name.normalizedName == nameClean || u.abbreviation.normalizedName == abbrClean {
-                throw DomainError.duplicateName(detail: "Ya existe una unidad con ese nombre o abreviatura")
+                throw DomainError.duplicateName(detail: String(localized: "Ya existe una unidad con ese nombre o abreviatura", bundle: .module))
             }
         }
 
@@ -73,31 +73,31 @@ extension KitchenData {
         var copy = self
 
         if SystemUnits.isSystem(id) || SystemUnits.byId[id] != nil {
-            throw DomainError.systemUnitReadonly(detail: "No se pueden editar unidades del sistema")
+            throw DomainError.systemUnitReadonly(detail: String(localized: "No se pueden editar unidades del sistema", bundle: .module))
         }
 
         guard let idx = copy.units.firstIndex(where: { $0.id == id && $0.isActive }) else {
-            throw DomainError.notFound(detail: "Unidad no encontrada")
+            throw DomainError.notFound(detail: String(localized: "Unidad no encontrada", bundle: .module))
         }
         var unit = copy.units[idx]
 
         let newNameTrimmed = name?.trimmingCharacters(in: .whitespacesAndNewlines)
         if let newName = newNameTrimmed {
             guard !newName.isEmpty else {
-                throw DomainError.invalidValue(detail: "El nombre de la unidad no puede estar vacío")
+                throw DomainError.invalidValue(detail: String(localized: "El nombre de la unidad no puede estar vacío", bundle: .module))
             }
             guard newName.count <= 50 else {
-                throw DomainError.invalidValue(detail: "El nombre de la unidad no puede tener más de 50 caracteres")
+                throw DomainError.invalidValue(detail: String(localized: "El nombre de la unidad no puede tener más de 50 caracteres", bundle: .module))
             }
         }
 
         let newAbbrTrimmed = abbreviation?.trimmingCharacters(in: .whitespacesAndNewlines)
         if let newAbbr = newAbbrTrimmed {
             guard !newAbbr.isEmpty else {
-                throw DomainError.invalidValue(detail: "La abreviatura no puede estar vacía")
+                throw DomainError.invalidValue(detail: String(localized: "La abreviatura no puede estar vacía", bundle: .module))
             }
             guard newAbbr.count <= 12 else {
-                throw DomainError.invalidValue(detail: "La abreviatura no puede tener más de 12 caracteres")
+                throw DomainError.invalidValue(detail: String(localized: "La abreviatura no puede tener más de 12 caracteres", bundle: .module))
             }
         }
 
@@ -107,14 +107,14 @@ extension KitchenData {
             let activeUnits = SystemUnits.all + copy.units.filter { $0.isActive }
             for u in activeUnits where u.id != unit.id {
                 if u.name.normalizedName == targetName || u.abbreviation.normalizedName == targetAbbr {
-                    throw DomainError.duplicateName(detail: "Ya existe una unidad con ese nombre o abreviatura")
+                    throw DomainError.duplicateName(detail: String(localized: "Ya existe una unidad con ese nombre o abreviatura", bundle: .module))
                 }
             }
         }
 
         if let factorToBase {
             guard let factor = Qty.decimal(factorToBase), factor > 0 else {
-                throw DomainError.invalidValue(detail: "El factor a la unidad base debe ser mayor a cero")
+                throw DomainError.invalidValue(detail: String(localized: "El factor a la unidad base debe ser mayor a cero", bundle: .module))
             }
             unit.factorToBase = Qty.text(factor)
         }
@@ -145,11 +145,11 @@ extension KitchenData {
         var copy = self
 
         if SystemUnits.isSystem(id) || SystemUnits.byId[id] != nil {
-            throw DomainError.systemUnitReadonly(detail: "No se pueden eliminar unidades del sistema")
+            throw DomainError.systemUnitReadonly(detail: String(localized: "No se pueden eliminar unidades del sistema", bundle: .module))
         }
 
         guard let idx = copy.units.firstIndex(where: { $0.id == id && $0.isActive }) else {
-            throw DomainError.notFound(detail: "Unidad no encontrada")
+            throw DomainError.notFound(detail: String(localized: "Unidad no encontrada", bundle: .module))
         }
 
         try copy.checkUnitNotInUse(unitId: id)
@@ -164,14 +164,14 @@ extension KitchenData {
             ing.isActive && ing.conversions.contains { $0.unitId == unitId }
         }
         if inIngredient {
-            throw DomainError.inUse(detail: "La unidad está en uso en ingredientes")
+            throw DomainError.inUse(detail: String(localized: "La unidad está en uso en ingredientes", bundle: .module))
         }
 
         let inRecipe = recipes.contains { rec in
             rec.isActive && rec.items.contains { $0.unitId == unitId }
         }
         if inRecipe {
-            throw DomainError.inUse(detail: "La unidad está en uso en recetas")
+            throw DomainError.inUse(detail: String(localized: "La unidad está en uso en recetas", bundle: .module))
         }
     }
 
@@ -191,25 +191,25 @@ extension KitchenData {
         let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
 
         guard !trimmedName.isEmpty else {
-            throw DomainError.invalidValue(detail: "El nombre del ingrediente no puede estar vacío")
+            throw DomainError.invalidValue(detail: String(localized: "El nombre del ingrediente no puede estar vacío", bundle: .module))
         }
         guard trimmedName.count <= 100 else {
-            throw DomainError.invalidValue(detail: "El nombre del ingrediente no puede tener más de 100 caracteres")
+            throw DomainError.invalidValue(detail: String(localized: "El nombre del ingrediente no puede tener más de 100 caracteres", bundle: .module))
         }
 
         let trimmedGroup = group?.trimmingCharacters(in: .whitespacesAndNewlines)
         if let g = trimmedGroup, g.count > 50 {
-            throw DomainError.invalidValue(detail: "El grupo no puede tener más de 50 caracteres")
+            throw DomainError.invalidValue(detail: String(localized: "El grupo no puede tener más de 50 caracteres", bundle: .module))
         }
 
         let trimmedNotes = notes?.trimmingCharacters(in: .whitespacesAndNewlines)
         if let n = trimmedNotes, n.count > 500 {
-            throw DomainError.invalidValue(detail: "Las notas no pueden tener más de 500 caracteres")
+            throw DomainError.invalidValue(detail: String(localized: "Las notas no pueden tener más de 500 caracteres", bundle: .module))
         }
 
         let cleanName = trimmedName.normalizedName
         if copy.ingredients.contains(where: { $0.isActive && $0.name.normalizedName == cleanName }) {
-            throw DomainError.duplicateName(detail: "Ya existe un ingrediente con ese nombre")
+            throw DomainError.duplicateName(detail: String(localized: "Ya existe un ingrediente con ese nombre", bundle: .module))
         }
 
         try copy.validateConversions(conversions)
@@ -244,20 +244,20 @@ extension KitchenData {
         var copy = self
 
         guard let idx = copy.ingredients.firstIndex(where: { $0.id == id && $0.isActive }) else {
-            throw DomainError.notFound(detail: "Ingrediente no encontrado")
+            throw DomainError.notFound(detail: String(localized: "Ingrediente no encontrado", bundle: .module))
         }
         var ingredient = copy.ingredients[idx]
 
         if let newName = name?.trimmingCharacters(in: .whitespacesAndNewlines) {
             guard !newName.isEmpty else {
-                throw DomainError.invalidValue(detail: "El nombre del ingrediente no puede estar vacío")
+                throw DomainError.invalidValue(detail: String(localized: "El nombre del ingrediente no puede estar vacío", bundle: .module))
             }
             guard newName.count <= 100 else {
-                throw DomainError.invalidValue(detail: "El nombre del ingrediente no puede tener más de 100 caracteres")
+                throw DomainError.invalidValue(detail: String(localized: "El nombre del ingrediente no puede tener más de 100 caracteres", bundle: .module))
             }
             let clean = newName.normalizedName
             if copy.ingredients.contains(where: { $0.isActive && $0.id != id && $0.name.normalizedName == clean }) {
-                throw DomainError.duplicateName(detail: "Ya existe un ingrediente con ese nombre")
+                throw DomainError.duplicateName(detail: String(localized: "Ya existe un ingrediente con ese nombre", bundle: .module))
             }
             ingredient.name = newName
         }
@@ -265,13 +265,13 @@ extension KitchenData {
         if let newBase = baseUnit, newBase != ingredient.baseUnit {
             let hasPresentation = copy.presentations.contains { $0.isActive && $0.ingredientId == id }
             if hasPresentation {
-                throw DomainError.inUse(detail: "No se puede cambiar la unidad base de un ingrediente con presentaciones activas")
+                throw DomainError.inUse(detail: String(localized: "No se puede cambiar la unidad base de un ingrediente con presentaciones activas", bundle: .module))
             }
             let inRecipe = copy.recipes.contains { rec in
                 rec.isActive && rec.items.contains { $0.kind == .ingredient && $0.refId == id }
             }
             if inRecipe {
-                throw DomainError.inUse(detail: "El ingrediente está en uso en recetas activas")
+                throw DomainError.inUse(detail: String(localized: "El ingrediente está en uso en recetas activas", bundle: .module))
             }
             ingredient.baseUnit = newBase
         }
@@ -287,7 +287,7 @@ extension KitchenData {
                     }
                 }
                 if inRecipe {
-                    throw DomainError.inUse(detail: "La conversión está en uso en recetas activas")
+                    throw DomainError.inUse(detail: String(localized: "La conversión está en uso en recetas activas", bundle: .module))
                 }
             }
             try copy.validateConversions(newConversions)
@@ -297,7 +297,7 @@ extension KitchenData {
         if let group {
             if let g = group?.trimmingCharacters(in: .whitespacesAndNewlines) {
                 guard g.count <= 50 else {
-                    throw DomainError.invalidValue(detail: "El grupo no puede tener más de 50 caracteres")
+                    throw DomainError.invalidValue(detail: String(localized: "El grupo no puede tener más de 50 caracteres", bundle: .module))
                 }
                 ingredient.group = g.isEmpty ? nil : g
             } else {
@@ -308,7 +308,7 @@ extension KitchenData {
         if let notes {
             if let n = notes?.trimmingCharacters(in: .whitespacesAndNewlines) {
                 guard n.count <= 50 else {
-                    throw DomainError.invalidValue(detail: "Las notas no pueden tener más de 500 caracteres")
+                    throw DomainError.invalidValue(detail: String(localized: "Las notas no pueden tener más de 500 caracteres", bundle: .module))
                 }
                 ingredient.notes = n.isEmpty ? nil : n
             } else {
@@ -330,14 +330,14 @@ extension KitchenData {
         var copy = self
 
         guard let idx = copy.ingredients.firstIndex(where: { $0.id == id && $0.isActive }) else {
-            throw DomainError.notFound(detail: "Ingrediente no encontrado")
+            throw DomainError.notFound(detail: String(localized: "Ingrediente no encontrado", bundle: .module))
         }
 
         let inRecipe = copy.recipes.contains { rec in
             rec.isActive && rec.items.contains { $0.kind == .ingredient && $0.refId == id }
         }
         if inRecipe {
-            throw DomainError.inUse(detail: "El ingrediente está en uso en recetas activas")
+            throw DomainError.inUse(detail: String(localized: "El ingrediente está en uso en recetas activas", bundle: .module))
         }
 
         copy.ingredients[idx].deletedAt = ctx.now
@@ -358,17 +358,17 @@ extension KitchenData {
         var seenUnits = Set<String>()
         for c in conversions {
             if seenUnits.contains(c.unitId) {
-                throw DomainError.invalidReference(detail: "Unidad duplicada en conversiones: \(c.unitId)")
+                throw DomainError.invalidReference(detail: String(localized: "Unidad duplicada en conversiones: \(c.unitId)", bundle: .module))
             }
             seenUnits.insert(c.unitId)
 
             guard let qty = Qty.decimal(c.quantityInBase), qty > 0 else {
-                throw DomainError.invalidReference(detail: "La cantidad debe ser mayor que cero")
+                throw DomainError.invalidReference(detail: String(localized: "La cantidad debe ser mayor que cero", bundle: .module))
             }
 
             let unitExists = SystemUnits.byId[c.unitId] != nil || units.contains(where: { $0.id == c.unitId && $0.isActive })
             guard unitExists else {
-                throw DomainError.invalidReference(detail: "Unidad no encontrada: \(c.unitId)")
+                throw DomainError.invalidReference(detail: String(localized: "Unidad no encontrada: \(c.unitId)", bundle: .module))
             }
         }
     }
@@ -378,20 +378,20 @@ extension KitchenData {
     private static func cleanSupplierArea(_ area: String?) throws -> String? {
         guard let a = area?.trimmingCharacters(in: .whitespacesAndNewlines), !a.isEmpty else { return nil }
         guard a.count <= 100 else {
-            throw DomainError.invalidValue(detail: "La zona o mercado no puede tener más de 100 caracteres")
+            throw DomainError.invalidValue(detail: String(localized: "La zona o mercado no puede tener más de 100 caracteres", bundle: .module))
         }
         return a
     }
 
     private static func validateSupplierCoordinates(latitude: Double?, longitude: Double?) throws {
         if (latitude == nil) != (longitude == nil) {
-            throw DomainError.invalidValue(detail: "La latitud y la longitud van juntas: escribe las dos o ninguna")
+            throw DomainError.invalidValue(detail: String(localized: "La latitud y la longitud van juntas: escribe las dos o ninguna", bundle: .module))
         }
         if let lat = latitude, !(lat >= -90 && lat <= 90) {
-            throw DomainError.invalidValue(detail: "La latitud debe estar entre -90 y 90")
+            throw DomainError.invalidValue(detail: String(localized: "La latitud debe estar entre -90 y 90", bundle: .module))
         }
         if let lon = longitude, !(lon >= -180 && lon <= 180) {
-            throw DomainError.invalidValue(detail: "La longitud debe estar entre -180 y 180")
+            throw DomainError.invalidValue(detail: String(localized: "La longitud debe estar entre -180 y 180", bundle: .module))
         }
     }
 
@@ -410,15 +410,15 @@ extension KitchenData {
         let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
 
         guard !trimmedName.isEmpty else {
-            throw DomainError.invalidValue(detail: "El nombre del proveedor no puede estar vacío")
+            throw DomainError.invalidValue(detail: String(localized: "El nombre del proveedor no puede estar vacío", bundle: .module))
         }
         guard trimmedName.count <= 100 else {
-            throw DomainError.invalidValue(detail: "El nombre del proveedor no puede tener más de 100 caracteres")
+            throw DomainError.invalidValue(detail: String(localized: "El nombre del proveedor no puede tener más de 100 caracteres", bundle: .module))
         }
 
         let trimmedNotes = notes?.trimmingCharacters(in: .whitespacesAndNewlines)
         if let n = trimmedNotes, n.count > 500 {
-            throw DomainError.invalidValue(detail: "Las notas no pueden tener más de 500 caracteres")
+            throw DomainError.invalidValue(detail: String(localized: "Las notas no pueden tener más de 500 caracteres", bundle: .module))
         }
 
         let cleanArea = try Self.cleanSupplierArea(area)
@@ -426,7 +426,7 @@ extension KitchenData {
 
         let clean = trimmedName.normalizedName
         if copy.suppliers.contains(where: { $0.isActive && $0.name.normalizedName == clean }) {
-            throw DomainError.duplicateName(detail: "Ya existe un proveedor con ese nombre")
+            throw DomainError.duplicateName(detail: String(localized: "Ya existe un proveedor con ese nombre", bundle: .module))
         }
 
         let supplier = Supplier(
@@ -461,20 +461,20 @@ extension KitchenData {
         var copy = self
 
         guard let idx = copy.suppliers.firstIndex(where: { $0.id == id && $0.isActive }) else {
-            throw DomainError.notFound(detail: "Proveedor no encontrado")
+            throw DomainError.notFound(detail: String(localized: "Proveedor no encontrado", bundle: .module))
         }
         var supplier = copy.suppliers[idx]
 
         if let newName = name?.trimmingCharacters(in: .whitespacesAndNewlines) {
             guard !newName.isEmpty else {
-                throw DomainError.invalidValue(detail: "El nombre del proveedor no puede estar vacío")
+                throw DomainError.invalidValue(detail: String(localized: "El nombre del proveedor no puede estar vacío", bundle: .module))
             }
             guard newName.count <= 100 else {
-                throw DomainError.invalidValue(detail: "El nombre del proveedor no puede tener más de 100 caracteres")
+                throw DomainError.invalidValue(detail: String(localized: "El nombre del proveedor no puede tener más de 100 caracteres", bundle: .module))
             }
             let clean = newName.normalizedName
             if copy.suppliers.contains(where: { $0.isActive && $0.id != id && $0.name.normalizedName == clean }) {
-                throw DomainError.duplicateName(detail: "Ya existe un proveedor con ese nombre")
+                throw DomainError.duplicateName(detail: String(localized: "Ya existe un proveedor con ese nombre", bundle: .module))
             }
             supplier.name = newName
         }
@@ -482,7 +482,7 @@ extension KitchenData {
         if let notes {
             if let n = notes?.trimmingCharacters(in: .whitespacesAndNewlines) {
                 guard n.count <= 500 else {
-                    throw DomainError.invalidValue(detail: "Las notas no pueden tener más de 500 caracteres")
+                    throw DomainError.invalidValue(detail: String(localized: "Las notas no pueden tener más de 500 caracteres", bundle: .module))
                 }
                 supplier.notes = n.isEmpty ? nil : n
             } else {
@@ -514,7 +514,7 @@ extension KitchenData {
         var copy = self
 
         guard let idx = copy.suppliers.firstIndex(where: { $0.id == id && $0.isActive }) else {
-            throw DomainError.notFound(detail: "Proveedor no encontrado")
+            throw DomainError.notFound(detail: String(localized: "Proveedor no encontrado", bundle: .module))
         }
 
         copy.suppliers[idx].deletedAt = ctx.now
@@ -552,20 +552,20 @@ extension KitchenData {
         var copy = self
 
         guard let ingredient = copy.ingredients.first(where: { $0.id == ingredientId && $0.isActive }) else {
-            throw DomainError.invalidReference(detail: "Ingrediente no encontrado")
+            throw DomainError.invalidReference(detail: String(localized: "Ingrediente no encontrado", bundle: .module))
         }
 
         let trimmedBrand = brand.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmedBrand.isEmpty else {
-            throw DomainError.invalidValue(detail: "La marca no puede estar vacía")
+            throw DomainError.invalidValue(detail: String(localized: "La marca no puede estar vacía", bundle: .module))
         }
         guard trimmedBrand.count <= 100 else {
-            throw DomainError.invalidValue(detail: "La marca no puede tener más de 100 caracteres")
+            throw DomainError.invalidValue(detail: String(localized: "La marca no puede tener más de 100 caracteres", bundle: .module))
         }
 
         if let sid = supplierId, !sid.isEmpty {
             guard copy.suppliers.contains(where: { $0.id == sid && $0.isActive }) else {
-                throw DomainError.invalidReference(detail: "Proveedor no encontrado")
+                throw DomainError.invalidReference(detail: String(localized: "Proveedor no encontrado", bundle: .module))
             }
         }
 
@@ -575,12 +575,12 @@ extension KitchenData {
 
         if let packCount {
             guard packCount >= 1 && packCount <= 10_000 else {
-                throw DomainError.invalidValue(detail: "Las piezas del paquete deben ser entre 1 y 10,000")
+                throw DomainError.invalidValue(detail: String(localized: "Las piezas del paquete deben ser entre 1 y 10,000", bundle: .module))
             }
             guard let packItemQtyStr = packItemQuantity,
                   let itemQty = Qty.decimal(packItemQtyStr),
                   itemQty > 0 else {
-                throw DomainError.invalidValue(detail: "Indica cuánto trae cada pieza")
+                throw DomainError.invalidValue(detail: String(localized: "Indica cuánto trae cada pieza", bundle: .module))
             }
             let convertedItemQty: Decimal
             if let pUnitId = packItemUnitId, !pUnitId.isEmpty {
@@ -593,14 +593,14 @@ extension KitchenData {
                 convertedItemQty = itemQty
             }
             guard convertedItemQty > 0 else {
-                throw DomainError.invalidReference(detail: "La cantidad debe ser mayor que cero")
+                throw DomainError.invalidReference(detail: String(localized: "La cantidad debe ser mayor que cero", bundle: .module))
             }
             finalPackCount = packCount
             finalPackItemQuantity = Qty.text(convertedItemQty)
             finalPackageQuantity = Qty.text(Decimal(packCount) * convertedItemQty)
         } else {
             guard let rawQty = Qty.decimal(packageQuantity), rawQty > 0 else {
-                throw DomainError.invalidReference(detail: "La cantidad debe ser mayor que cero")
+                throw DomainError.invalidReference(detail: String(localized: "La cantidad debe ser mayor que cero", bundle: .module))
             }
 
             let convertedQty: Decimal
@@ -615,7 +615,7 @@ extension KitchenData {
             }
 
             guard convertedQty > 0 else {
-                throw DomainError.invalidReference(detail: "La cantidad debe ser mayor que cero")
+                throw DomainError.invalidReference(detail: String(localized: "La cantidad debe ser mayor que cero", bundle: .module))
             }
 
             finalPackCount = nil
@@ -625,12 +625,12 @@ extension KitchenData {
 
         let trimmedBarcode = barcode?.trimmingCharacters(in: .whitespacesAndNewlines)
         if let b = trimmedBarcode, b.count > 100 {
-            throw DomainError.invalidValue(detail: "El código de barras no puede tener más de 100 caracteres")
+            throw DomainError.invalidValue(detail: String(localized: "El código de barras no puede tener más de 100 caracteres", bundle: .module))
         }
 
         if let price = priceCents {
             guard price >= 0 else {
-                throw DomainError.invalidValue(detail: "El precio no puede ser negativo")
+                throw DomainError.invalidValue(detail: String(localized: "El precio no puede ser negativo", bundle: .module))
             }
         }
 
@@ -684,16 +684,16 @@ extension KitchenData {
         var copy = self
 
         guard let idx = copy.presentations.firstIndex(where: { $0.id == id && $0.isActive }) else {
-            throw DomainError.notFound(detail: "Presentación no encontrada")
+            throw DomainError.notFound(detail: String(localized: "Presentación no encontrada", bundle: .module))
         }
         var presentation = copy.presentations[idx]
 
         if let newBrand = brand?.trimmingCharacters(in: .whitespacesAndNewlines) {
             guard !newBrand.isEmpty else {
-                throw DomainError.invalidValue(detail: "La marca no puede estar vacía")
+                throw DomainError.invalidValue(detail: String(localized: "La marca no puede estar vacía", bundle: .module))
             }
             guard newBrand.count <= 100 else {
-                throw DomainError.invalidValue(detail: "La marca no puede tener más de 100 caracteres")
+                throw DomainError.invalidValue(detail: String(localized: "La marca no puede tener más de 100 caracteres", bundle: .module))
             }
             presentation.brand = newBrand
         }
@@ -701,7 +701,7 @@ extension KitchenData {
         if let supplierId {
             if let sid = supplierId, !sid.isEmpty {
                 guard copy.suppliers.contains(where: { $0.id == sid && $0.isActive }) else {
-                    throw DomainError.invalidReference(detail: "Proveedor no encontrado")
+                    throw DomainError.invalidReference(detail: String(localized: "Proveedor no encontrado", bundle: .module))
                 }
                 presentation.supplierId = sid
             } else {
@@ -711,12 +711,12 @@ extension KitchenData {
 
         func applyPackageQuantity(_ newQtyStr: String) throws {
             guard let rawQty = Qty.decimal(newQtyStr), rawQty > 0 else {
-                throw DomainError.invalidReference(detail: "La cantidad debe ser mayor que cero")
+                throw DomainError.invalidReference(detail: String(localized: "La cantidad debe ser mayor que cero", bundle: .module))
             }
             let convertedQty: Decimal
             if let pUnitId = packageUnitId, !pUnitId.isEmpty {
                 guard let ingredient = copy.ingredients.first(where: { $0.id == presentation.ingredientId && $0.isActive }) else {
-                    throw DomainError.notFound(detail: "Ingrediente no encontrado")
+                    throw DomainError.notFound(detail: String(localized: "Ingrediente no encontrado", bundle: .module))
                 }
                 convertedQty = try copy.costingIndex().convertToBase(
                     quantity: rawQty,
@@ -727,7 +727,7 @@ extension KitchenData {
                 convertedQty = rawQty
             }
             guard convertedQty > 0 else {
-                throw DomainError.invalidReference(detail: "La cantidad debe ser mayor que cero")
+                throw DomainError.invalidReference(detail: String(localized: "La cantidad debe ser mayor que cero", bundle: .module))
             }
             presentation.packageQuantity = Qty.text(convertedQty)
         }
@@ -735,15 +735,15 @@ extension KitchenData {
         if let packCountOpt = packCount {
             if let n = packCountOpt {
                 guard n >= 1 && n <= 10_000 else {
-                    throw DomainError.invalidValue(detail: "Las piezas del paquete deben ser entre 1 y 10,000")
+                    throw DomainError.invalidValue(detail: String(localized: "Las piezas del paquete deben ser entre 1 y 10,000", bundle: .module))
                 }
                 guard let packItemQtyStr = packItemQuantity,
                       let itemQty = Qty.decimal(packItemQtyStr),
                       itemQty > 0 else {
-                    throw DomainError.invalidValue(detail: "Indica cuánto trae cada pieza")
+                    throw DomainError.invalidValue(detail: String(localized: "Indica cuánto trae cada pieza", bundle: .module))
                 }
                 guard let ingredient = copy.ingredients.first(where: { $0.id == presentation.ingredientId && $0.isActive }) else {
-                    throw DomainError.notFound(detail: "Ingrediente no encontrado")
+                    throw DomainError.notFound(detail: String(localized: "Ingrediente no encontrado", bundle: .module))
                 }
                 let convertedItemQty: Decimal
                 if let pUnitId = packItemUnitId, !pUnitId.isEmpty {
@@ -756,7 +756,7 @@ extension KitchenData {
                     convertedItemQty = itemQty
                 }
                 guard convertedItemQty > 0 else {
-                    throw DomainError.invalidReference(detail: "La cantidad debe ser mayor que cero")
+                    throw DomainError.invalidReference(detail: String(localized: "La cantidad debe ser mayor que cero", bundle: .module))
                 }
                 presentation.packCount = n
                 presentation.packItemQuantity = Qty.text(convertedItemQty)
@@ -779,7 +779,7 @@ extension KitchenData {
         if let barcode {
             if let b = barcode?.trimmingCharacters(in: .whitespacesAndNewlines) {
                 guard b.count <= 100 else {
-                    throw DomainError.invalidValue(detail: "El código de barras no puede tener más de 100 caracteres")
+                    throw DomainError.invalidValue(detail: String(localized: "El código de barras no puede tener más de 100 caracteres", bundle: .module))
                 }
                 presentation.barcode = b.isEmpty ? nil : b
             } else {
@@ -802,14 +802,14 @@ extension KitchenData {
         var copy = self
 
         guard let idx = copy.presentations.firstIndex(where: { $0.id == id && $0.isActive }) else {
-            throw DomainError.notFound(detail: "Presentación no encontrada")
+            throw DomainError.notFound(detail: String(localized: "Presentación no encontrada", bundle: .module))
         }
 
         let inRecipe = copy.recipes.contains { rec in
             rec.isActive && rec.items.contains { $0.pinnedPresentationId == id }
         }
         if inRecipe {
-            throw DomainError.inUse(detail: "La presentación está en uso en recetas activas")
+            throw DomainError.inUse(detail: String(localized: "La presentación está en uso en recetas activas", bundle: .module))
         }
 
         copy.presentations[idx].deletedAt = ctx.now
@@ -838,16 +838,16 @@ extension KitchenData {
         var copy = self
 
         guard copy.presentations.contains(where: { $0.id == presentationId && $0.isActive }) else {
-            throw DomainError.notFound(detail: "Presentación no encontrada")
+            throw DomainError.notFound(detail: String(localized: "Presentación no encontrada", bundle: .module))
         }
 
         guard priceCents >= 0 else {
-            throw DomainError.invalidValue(detail: "El precio no puede ser negativo")
+            throw DomainError.invalidValue(detail: String(localized: "El precio no puede ser negativo", bundle: .module))
         }
 
         let trimmedNote = note?.trimmingCharacters(in: .whitespacesAndNewlines)
         if let n = trimmedNote, n.count > 200 {
-            throw DomainError.invalidValue(detail: "La nota no puede tener más de 200 caracteres")
+            throw DomainError.invalidValue(detail: String(localized: "La nota no puede tener más de 200 caracteres", bundle: .module))
         }
 
         let price = PriceRecord(

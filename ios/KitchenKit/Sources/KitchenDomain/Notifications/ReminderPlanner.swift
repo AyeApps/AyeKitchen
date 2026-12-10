@@ -69,7 +69,7 @@ extension KitchenData {
         cal.timeZone = tz
 
         let timeFormatter = DateFormatter()
-        timeFormatter.locale = Locale(identifier: "es_MX")
+        timeFormatter.locale = KitchenLocale.locale
         timeFormatter.timeZone = tz
         timeFormatter.dateFormat = "h:mm a"
         func timeText(_ d: Date) -> String { timeFormatter.string(from: d) }
@@ -107,8 +107,8 @@ extension KitchenData {
                     let adjusted = adjustForQuiet(f)
                     if adjusted > now && adjusted < order.deliveryAt {
                         result.append(LocalReminder(
-                            id: "delivery.\(order.id).day", date: adjusted, title: "Entrega de hoy",
-                            body: "Hoy entregas el pedido de \(name) a las \(deliveryTime)",
+                            id: "delivery.\(order.id).day", date: adjusted, title: String(localized: "Entrega de hoy", bundle: .module),
+                            body: String(localized: "Hoy entregas el pedido de \(name) a las \(deliveryTime)", bundle: .module),
                             category: .delivery, orderId: order.id))
                     }
                 }
@@ -121,8 +121,8 @@ extension KitchenData {
                 let adjusted = adjustForQuiet(eve)
                 if adjusted > now {
                     result.append(LocalReminder(
-                        id: "delivery.\(order.id).eve", date: adjusted, title: "Entrega de mañana",
-                        body: "Mañana entregas el pedido de \(name) a las \(deliveryTime)",
+                        id: "delivery.\(order.id).eve", date: adjusted, title: String(localized: "Entrega de mañana", bundle: .module),
+                        body: String(localized: "Mañana entregas el pedido de \(name) a las \(deliveryTime)", bundle: .module),
                         category: .delivery, orderId: order.id))
                 }
             }
@@ -136,10 +136,12 @@ extension KitchenData {
                     if adjusted > now && adjusted < order.deliveryAt {
                         let names = missing.prefix(3).map(\.ingredientName).joined(separator: ", ")
                         let count = missing.count
-                        let verb = count == 1 ? "te falta 1 ingrediente" : "te faltan \(count) ingredientes"
+                        let body = count == 1
+                            ? String(localized: "Para el pedido de \(name) te falta 1 ingrediente: \(names)", bundle: .module)
+                            : String(localized: "Para el pedido de \(name) te faltan \(String(count)) ingredientes: \(names)", bundle: .module)
                         result.append(LocalReminder(
-                            id: "shortage.\(order.id)", date: adjusted, title: "Faltan ingredientes",
-                            body: "Para el pedido de \(name) \(verb): \(names)",
+                            id: "shortage.\(order.id)", date: adjusted, title: String(localized: "Faltan ingredientes", bundle: .module),
+                            body: body,
                             category: .shortage, orderId: order.id))
                     }
                 }
@@ -153,9 +155,11 @@ extension KitchenData {
                                          matchingPolicy: .nextTime) {
                 let adjusted = adjustForQuiet(monday)
                 if adjusted > now {
-                    let text = low == 1 ? "1 ingrediente está bajo el mínimo" : "\(low) ingredientes están bajo el mínimo"
+                    let text = low == 1
+                        ? String(localized: "1 ingrediente está bajo el mínimo", bundle: .module)
+                        : String(localized: "\(String(low)) ingredientes están bajo el mínimo", bundle: .module)
                     result.append(LocalReminder(
-                        id: "lowstock.weekly", date: adjusted, title: "Inventario bajo",
+                        id: "lowstock.weekly", date: adjusted, title: String(localized: "Inventario bajo", bundle: .module),
                         body: text, category: .lowStock))
                 }
             }

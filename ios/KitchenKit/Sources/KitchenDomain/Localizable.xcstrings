@@ -1,0 +1,24 @@
+{
+  "sourceLanguage" : "es",
+  "strings" : {
+    "kitchen.language" : {
+      "comment" : "Código del idioma en que se muestran los textos. No se traduce: es \"es\" en español y \"en\" en inglés.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "en"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "es"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

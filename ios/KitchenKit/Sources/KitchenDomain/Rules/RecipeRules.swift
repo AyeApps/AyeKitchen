@@ -26,15 +26,15 @@ extension KitchenData {
     ) throws -> Recipe {
         let cleanName = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !cleanName.isEmpty else {
-            throw DomainError.invalidValue(detail: "El nombre no puede estar vacío")
+            throw DomainError.invalidValue(detail: String(localized: "El nombre no puede estar vacío", bundle: .module))
         }
 
         if recipes.contains(where: { $0.isActive && $0.name.normalizedName == cleanName.normalizedName }) {
-            throw DomainError.duplicateName(detail: "Ya existe una receta con ese nombre")
+            throw DomainError.duplicateName(detail: String(localized: "Ya existe una receta con ese nombre", bundle: .module))
         }
 
         guard let yieldQty = Qty.decimal(yieldQuantity) else {
-            throw DomainError.invalidReference(detail: "La cantidad de rendimiento debe ser mayor que cero")
+            throw DomainError.invalidReference(detail: String(localized: "La cantidad de rendimiento debe ser mayor que cero", bundle: .module))
         }
 
         try validateRecipeItemsAndYield(items: items, yieldQuantity: yieldQty)
@@ -43,10 +43,10 @@ extension KitchenData {
         try validateCyclesAndDepth(targetRecipeId: nil, newSubrecipeIds: subrecipeIds)
 
         if let servings = servings, servings < 1 {
-            throw DomainError.invalidValue(detail: "Las porciones deben ser al menos 1")
+            throw DomainError.invalidValue(detail: String(localized: "Las porciones deben ser al menos 1", bundle: .module))
         }
         if let marginPercent = marginPercent, marginPercent < 0 || marginPercent > 1000 {
-            throw DomainError.invalidValue(detail: "El margen debe estar entre 0 y 1000")
+            throw DomainError.invalidValue(detail: String(localized: "El margen debe estar entre 0 y 1000", bundle: .module))
         }
 
         let cleanDescription = description?.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -96,7 +96,7 @@ extension KitchenData {
         ctx: MutationContext
     ) throws -> Recipe {
         guard let idx = recipes.activeIndex(of: id) else {
-            throw DomainError.notFound(detail: "Receta no encontrada")
+            throw DomainError.notFound(detail: String(localized: "Receta no encontrada", bundle: .module))
         }
 
         var recipe = recipes[idx]
@@ -106,10 +106,10 @@ extension KitchenData {
         if let newName = name {
             let trimmed = newName.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !trimmed.isEmpty else {
-                throw DomainError.invalidValue(detail: "El nombre no puede estar vacío")
+                throw DomainError.invalidValue(detail: String(localized: "El nombre no puede estar vacío", bundle: .module))
             }
             if recipes.contains(where: { $0.isActive && $0.id != id && $0.name.normalizedName == trimmed.normalizedName }) {
-                throw DomainError.duplicateName(detail: "Ya existe una receta con ese nombre")
+                throw DomainError.duplicateName(detail: String(localized: "Ya existe una receta con ese nombre", bundle: .module))
             }
             cleanName = trimmed
         }
@@ -118,7 +118,7 @@ extension KitchenData {
         let effectiveYieldQty: Decimal
         if let yq = yieldQuantity {
             guard let parsed = Qty.decimal(yq), parsed > 0 else {
-                throw DomainError.invalidReference(detail: "La cantidad de rendimiento debe ser mayor que cero")
+                throw DomainError.invalidReference(detail: String(localized: "La cantidad de rendimiento debe ser mayor que cero", bundle: .module))
             }
             effectiveYieldQty = parsed
         } else {
@@ -132,20 +132,20 @@ extension KitchenData {
             try validateCyclesAndDepth(targetRecipeId: id, newSubrecipeIds: subrecipeIds)
         } else if yieldQuantity != nil {
             if effectiveYieldQty <= 0 {
-                throw DomainError.invalidReference(detail: "La cantidad de rendimiento debe ser mayor que cero")
+                throw DomainError.invalidReference(detail: String(localized: "La cantidad de rendimiento debe ser mayor que cero", bundle: .module))
             }
         }
 
         // 4. Validar servings y marginPercent si cambian
         if let s = servings, let servingsVal = s, servingsVal < 1 {
-            throw DomainError.invalidValue(detail: "Las porciones deben ser al menos 1")
+            throw DomainError.invalidValue(detail: String(localized: "Las porciones deben ser al menos 1", bundle: .module))
         }
         if let m = marginPercent, let marginVal = m, marginVal < 0 || marginVal > 1000 {
-            throw DomainError.invalidValue(detail: "El margen debe estar entre 0 y 1000")
+            throw DomainError.invalidValue(detail: String(localized: "El margen debe estar entre 0 y 1000", bundle: .module))
         }
         if let p = salePriceCents, let price = p {
             guard price > 0 && price <= 100_000_000 else {
-                throw DomainError.invalidValue(detail: "El precio debe ser mayor a $0")
+                throw DomainError.invalidValue(detail: String(localized: "El precio debe ser mayor a $0", bundle: .module))
             }
         }
 
@@ -224,7 +224,7 @@ extension KitchenData {
         ctx: MutationContext
     ) throws {
         guard let idx = recipes.activeIndex(of: id) else {
-            throw DomainError.notFound(detail: "Receta no encontrada")
+            throw DomainError.notFound(detail: String(localized: "Receta no encontrada", bundle: .module))
         }
 
         let isUsed = recipes.contains { r in
@@ -233,7 +233,7 @@ extension KitchenData {
             }
         }
         if isUsed {
-            throw DomainError.inUse(detail: "La receta está en uso como subreceta en recetas activas")
+            throw DomainError.inUse(detail: String(localized: "La receta está en uso como subreceta en recetas activas", bundle: .module))
         }
 
         recipes[idx].deletedAt = ctx.now
@@ -258,18 +258,18 @@ extension KitchenData {
         ctx: MutationContext
     ) throws -> CostVersion {
         guard let recipe = recipes.active(recipeId) else {
-            throw DomainError.notFound(detail: "Receta no encontrada")
+            throw DomainError.notFound(detail: String(localized: "Receta no encontrada", bundle: .module))
         }
 
         let cleanName = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !cleanName.isEmpty else {
-            throw DomainError.invalidValue(detail: "El nombre no puede estar vacío")
+            throw DomainError.invalidValue(detail: String(localized: "El nombre no puede estar vacío", bundle: .module))
         }
         if cleanName.lowercased() == "base" {
-            throw DomainError.duplicateName(detail: "Ya tienes una versión con ese nombre")
+            throw DomainError.duplicateName(detail: String(localized: "Ya tienes una versión con ese nombre", bundle: .module))
         }
         if costVersions.contains(where: { $0.isActive && $0.recipeId == recipeId && $0.name.normalizedName == cleanName.normalizedName }) {
-            throw DomainError.duplicateName(detail: "Ya tienes una versión con ese nombre")
+            throw DomainError.duplicateName(detail: String(localized: "Ya tienes una versión con ese nombre", bundle: .module))
         }
 
         try validateCostVersionChoices(recipe: recipe, choices: choices)
@@ -299,11 +299,11 @@ extension KitchenData {
         ctx: MutationContext
     ) throws -> CostVersion {
         guard let recipe = recipes.active(recipeId) else {
-            throw DomainError.notFound(detail: "Receta no encontrada")
+            throw DomainError.notFound(detail: String(localized: "Receta no encontrada", bundle: .module))
         }
 
         guard let vIdx = costVersions.firstIndex(where: { $0.id == versionId && $0.recipeId == recipeId && $0.isActive }) else {
-            throw DomainError.notFound(detail: "Versión no encontrada")
+            throw DomainError.notFound(detail: String(localized: "Versión no encontrada", bundle: .module))
         }
 
         var version = costVersions[vIdx]
@@ -311,13 +311,13 @@ extension KitchenData {
         if let newName = name {
             let clean = newName.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !clean.isEmpty else {
-                throw DomainError.invalidValue(detail: "El nombre no puede estar vacío")
+                throw DomainError.invalidValue(detail: String(localized: "El nombre no puede estar vacío", bundle: .module))
             }
             if clean.lowercased() == "base" {
-                throw DomainError.duplicateName(detail: "Ya tienes una versión con ese nombre")
+                throw DomainError.duplicateName(detail: String(localized: "Ya tienes una versión con ese nombre", bundle: .module))
             }
             if costVersions.contains(where: { $0.isActive && $0.recipeId == recipeId && $0.id != versionId && $0.name.normalizedName == clean.normalizedName }) {
-                throw DomainError.duplicateName(detail: "Ya tienes una versión con ese nombre")
+                throw DomainError.duplicateName(detail: String(localized: "Ya tienes una versión con ese nombre", bundle: .module))
             }
             version.name = clean
         }
@@ -339,11 +339,11 @@ extension KitchenData {
         ctx: MutationContext
     ) throws {
         guard recipes.active(recipeId) != nil else {
-            throw DomainError.notFound(detail: "Receta no encontrada")
+            throw DomainError.notFound(detail: String(localized: "Receta no encontrada", bundle: .module))
         }
 
         guard let vIdx = costVersions.firstIndex(where: { $0.id == versionId && $0.recipeId == recipeId && $0.isActive }) else {
-            throw DomainError.notFound(detail: "Versión no encontrada")
+            throw DomainError.notFound(detail: String(localized: "Versión no encontrada", bundle: .module))
         }
 
         costVersions[vIdx].deletedAt = ctx.now
@@ -366,13 +366,13 @@ extension KitchenData {
             switch item.kind {
             case .ingredient:
                 guard let found = ingredients.active(item.refId) else {
-                    throw DomainError.invalidReference(detail: "Ingrediente no encontrado: \(item.refId)")
+                    throw DomainError.invalidReference(detail: String(localized: "Ingrediente no encontrado: \(item.refId)", bundle: .module))
                 }
                 ing = found
                 subrec = nil
             case .recipe:
                 guard let found = recipes.active(item.refId) else {
-                    throw DomainError.invalidReference(detail: "Receta no encontrada: \(item.refId)")
+                    throw DomainError.invalidReference(detail: String(localized: "Receta no encontrada: \(item.refId)", bundle: .module))
                 }
                 subrec = found
                 ing = nil
@@ -381,26 +381,26 @@ extension KitchenData {
             // Paso 2: pinnedPresentationId solo en ingredientes y de ese ingrediente
             if let pinnedId = item.pinnedPresentationId, !pinnedId.isEmpty {
                 if item.kind != .ingredient {
-                    throw DomainError.invalidReference(detail: "pinned_presentation_id solo se permite en líneas de ingrediente")
+                    throw DomainError.invalidReference(detail: String(localized: "pinned_presentation_id solo se permite en líneas de ingrediente", bundle: .module))
                 }
                 guard let pres = presentations.active(pinnedId) else {
-                    throw DomainError.invalidReference(detail: "Presentación fijada no encontrada")
+                    throw DomainError.invalidReference(detail: String(localized: "Presentación fijada no encontrada", bundle: .module))
                 }
                 if pres.ingredientId != item.refId {
-                    throw DomainError.invalidReference(detail: "La presentación no pertenece a este ingrediente o no existe")
+                    throw DomainError.invalidReference(detail: String(localized: "La presentación no pertenece a este ingrediente o no existe", bundle: .module))
                 }
             }
 
             // Paso 3: unitId si viene debe existir
             if let unitId = item.unitId, !unitId.isEmpty {
                 guard index.unitsById[unitId] != nil else {
-                    throw DomainError.invalidReference(detail: "Unidad no encontrada: \(unitId)")
+                    throw DomainError.invalidReference(detail: String(localized: "Unidad no encontrada: \(unitId)", bundle: .module))
                 }
             }
 
             // Paso 4: Cantidad mayor que cero
             guard let qty = Qty.decimal(item.quantity), qty > 0 else {
-                throw DomainError.invalidReference(detail: "La cantidad debe ser mayor que cero")
+                throw DomainError.invalidReference(detail: String(localized: "La cantidad debe ser mayor que cero", bundle: .module))
             }
 
             // Paso 5: Convertibilidad
@@ -413,7 +413,7 @@ extension KitchenData {
 
         // Rendimiento mayor que cero
         guard yieldQuantity > 0 else {
-            throw DomainError.invalidReference(detail: "La cantidad de rendimiento debe ser mayor que cero")
+            throw DomainError.invalidReference(detail: String(localized: "La cantidad de rendimiento debe ser mayor que cero", bundle: .module))
         }
     }
 
@@ -422,7 +422,7 @@ extension KitchenData {
         newSubrecipeIds: [String]
     ) throws {
         if let target = targetRecipeId, newSubrecipeIds.contains(target) {
-            throw DomainError.recipeCycle(detail: "La receta se usaría a sí misma directa o indirectamente")
+            throw DomainError.recipeCycle(detail: String(localized: "La receta se usaría a sí misma directa o indirectamente", bundle: .module))
         }
 
         var adj: [String: [String]] = [:]
@@ -435,10 +435,10 @@ extension KitchenData {
 
         func dfsCycle(nodeId: String, currentPath: [String]) throws {
             if let target = targetRecipeId, nodeId == target {
-                throw DomainError.recipeCycle(detail: "La receta se usaría a sí misma directa o indirectamente")
+                throw DomainError.recipeCycle(detail: String(localized: "La receta se usaría a sí misma directa o indirectamente", bundle: .module))
             }
             if currentPath.contains(nodeId) {
-                throw DomainError.recipeCycle(detail: "Se detectó un ciclo en las subrecetas")
+                throw DomainError.recipeCycle(detail: String(localized: "Se detectó un ciclo en las subrecetas", bundle: .module))
             }
             let nextPath = currentPath + [nodeId]
             for child in adj[nodeId] ?? [] {
@@ -473,7 +473,7 @@ extension KitchenData {
 
         for node in adj.keys {
             if getMaxDepth(node: node) > 10 {
-                throw DomainError.recipeTooDeep(detail: "La receta excede la profundidad máxima permitida de 10 niveles")
+                throw DomainError.recipeTooDeep(detail: String(localized: "La receta excede la profundidad máxima permitida de 10 niveles", bundle: .module))
             }
         }
     }
@@ -487,21 +487,23 @@ extension KitchenData {
 
         for ch in choices {
             if seenIngredients.contains(ch.ingredientId) {
-                throw DomainError.invalidReference(detail: "Ingrediente repetido en las elecciones")
+                throw DomainError.invalidReference(detail: String(localized: "Ingrediente repetido en las elecciones", bundle: .module))
             }
             seenIngredients.insert(ch.ingredientId)
 
             if !recipeIngredientIds.contains(ch.ingredientId) {
-                throw DomainError.invalidReference(detail: "El ingrediente no pertenece a la receta")
+                throw DomainError.invalidReference(detail: String(localized: "El ingrediente no pertenece a la receta", bundle: .module))
             }
 
             guard let pres = presentations.active(ch.presentationId) else {
-                throw DomainError.invalidReference(detail: "Presentación no encontrada")
+                throw DomainError.invalidReference(detail: String(localized: "Presentación no encontrada", bundle: .module))
             }
 
             if pres.ingredientId != ch.ingredientId {
                 let ing = ingredients.active(ch.ingredientId)
-                let detail = (ing != nil) ? "Esa marca no es de \(ing!.name)" : "Esa marca no es de este ingrediente"
+                let detail = (ing != nil)
+                    ? String(localized: "Esa marca no es de \(ing!.name)", bundle: .module)
+                    : String(localized: "Esa marca no es de este ingrediente", bundle: .module)
                 throw DomainError.invalidReference(detail: detail)
             }
         }

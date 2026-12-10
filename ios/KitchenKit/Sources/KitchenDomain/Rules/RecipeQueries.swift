@@ -150,10 +150,10 @@ extension KitchenData {
         }
         var unitNames: [String: String] = [:]
         for u in SystemUnits.all {
-            unitNames[u.id] = u.name
+            unitNames[u.id] = u.displayName
         }
         for u in units {
-            unitNames[u.id] = u.name
+            unitNames[u.id] = u.displayName
         }
 
         return filtered.map { rec in
@@ -204,7 +204,7 @@ extension KitchenData {
         for recipeId: String
     ) throws -> [RecipeUsableSubrecipe] {
         guard recipes.active(recipeId) != nil else {
-            throw DomainError.notFound(detail: "Receta no encontrada")
+            throw DomainError.notFound(detail: String(localized: "Receta no encontrada", bundle: .module))
         }
 
         let activeRecipes = recipes.filter { $0.isActive }
@@ -238,7 +238,7 @@ extension KitchenData {
         for recipeId: String
     ) throws -> [RecipeCostVersionDetail] {
         guard recipes.active(recipeId) != nil else {
-            throw DomainError.notFound(detail: "Receta no encontrada")
+            throw DomainError.notFound(detail: String(localized: "Receta no encontrada", bundle: .module))
         }
 
         let activeVersions = costVersions
@@ -273,11 +273,11 @@ extension KitchenData {
         versionId: String
     ) throws -> RecipeCostVersionDetail {
         guard recipes.active(recipeId) != nil else {
-            throw DomainError.notFound(detail: "Receta no encontrada")
+            throw DomainError.notFound(detail: String(localized: "Receta no encontrada", bundle: .module))
         }
 
         guard let v = costVersions.first(where: { $0.id == versionId && $0.recipeId == recipeId && $0.isActive }) else {
-            throw DomainError.notFound(detail: "Versión no encontrada")
+            throw DomainError.notFound(detail: String(localized: "Versión no encontrada", bundle: .module))
         }
 
         var ingNames: [String: String] = [:]

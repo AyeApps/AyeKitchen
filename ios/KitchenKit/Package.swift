@@ -6,12 +6,16 @@ import PackageDescription
 
 let package = Package(
     name: "KitchenKit",
+    defaultLocalization: "es",
     platforms: [.iOS(.v18), .macOS(.v15)],
     products: [
         .library(name: "KitchenDomain", targets: ["KitchenDomain"]),
     ],
     targets: [
-        .target(name: "KitchenDomain"),
+        .target(
+            name: "KitchenDomain",
+            resources: [.process("Localizable.xcstrings")]
+        ),
         .testTarget(
             name: "KitchenDomainTests",
             dependencies: ["KitchenDomain"],

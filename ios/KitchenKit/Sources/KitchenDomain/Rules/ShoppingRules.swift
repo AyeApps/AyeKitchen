@@ -329,12 +329,12 @@ extension KitchenData {
                 } else {
                     groupId = "none"
                     supplierId = nil
-                    title = "Sin tienda"
+                    title = String(localized: "Sin tienda", bundle: .module)
                 }
             } else {
                 groupId = "no-price"
                 supplierId = nil
-                title = "Sin precio registrado"
+                title = String(localized: "Sin precio registrado", bundle: .module)
             }
 
             if bucketsById[groupId] == nil {
@@ -392,7 +392,7 @@ extension KitchenData {
         var copy = self
 
         guard !purchases.isEmpty else {
-            throw DomainError.invalidValue(detail: "No hay compras que guardar")
+            throw DomainError.invalidValue(detail: String(localized: "No hay compras que guardar", bundle: .module))
         }
 
         let effectiveDate = spentAt ?? ctx.now
@@ -409,15 +409,15 @@ extension KitchenData {
             let hasPres = draft.presentationId != nil
             let hasNew = draft.newBrand != nil
             guard hasPres != hasNew else {
-                throw DomainError.invalidValue(detail: "Elige una marca o agrega una nueva")
+                throw DomainError.invalidValue(detail: String(localized: "Elige una marca o agrega una nueva", bundle: .module))
             }
 
             guard draft.packages >= 1 && draft.packages <= 10_000 else {
-                throw DomainError.invalidValue(detail: "Los paquetes deben ser entre 1 y 10,000")
+                throw DomainError.invalidValue(detail: String(localized: "Los paquetes deben ser entre 1 y 10,000", bundle: .module))
             }
 
             guard draft.packagePriceCents >= 0 else {
-                throw DomainError.invalidValue(detail: "El precio no puede ser negativo")
+                throw DomainError.invalidValue(detail: String(localized: "El precio no puede ser negativo", bundle: .module))
             }
 
             let presentation: Presentation
@@ -436,11 +436,11 @@ extension KitchenData {
                 createdPresentations.append(presentation)
             } else if let pid = draft.presentationId {
                 guard let existing = copy.presentations.active(pid), existing.ingredientId == draft.ingredientId else {
-                    throw DomainError.invalidReference(detail: "Esa marca no es de este ingrediente")
+                    throw DomainError.invalidReference(detail: String(localized: "Esa marca no es de este ingrediente", bundle: .module))
                 }
                 presentation = existing
             } else {
-                throw DomainError.invalidValue(detail: "Elige una marca o agrega una nueva")
+                throw DomainError.invalidValue(detail: String(localized: "Elige una marca o agrega una nueva", bundle: .module))
             }
 
             let priceRecord = try copy.addPrice(

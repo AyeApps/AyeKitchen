@@ -159,26 +159,26 @@ public struct CostingIndex: Sendable {
         // 2. Conversión propia del ingrediente
         if let conv = ingredient.conversions.first(where: { $0.unitId == unitId }) {
             guard let qtyInBase = Qty.decimal(conv.quantityInBase) else {
-                throw DomainError.invalidReference(detail: "Cantidad en base inválida en conversión de ingrediente: \(conv.quantityInBase)")
+                throw DomainError.invalidReference(detail: String(localized: "Cantidad en base inválida en conversión de ingrediente: \(conv.quantityInBase)", bundle: .module))
             }
             return quantity * qtyInBase
         }
 
         // 3 y 4. Buscar en unidades
         guard let unit = unitsById[unitId] else {
-            throw DomainError.invalidReference(detail: "Unidad no encontrada: \(unitId)")
+            throw DomainError.invalidReference(detail: String(localized: "Unidad no encontrada: \(unitId)", bundle: .module))
         }
 
         if unit.baseUnit == ingredient.baseUnit {
             guard let factor = Qty.decimal(unit.factorToBase) else {
-                throw DomainError.invalidReference(detail: "Factor a base inválido en unidad: \(unit.factorToBase)")
+                throw DomainError.invalidReference(detail: String(localized: "Factor a base inválido en unidad: \(unit.factorToBase)", bundle: .module))
             }
             return quantity * factor
         }
 
         // 4. No convertible
         throw DomainError.unitNotConvertible(
-            detail: "Define cuántos \(ingredient.baseUnit.rawValue) tiene 1 \(unit.name) de \(ingredient.name)"
+            detail: String(localized: "Define cuántos \(ingredient.baseUnit.symbol) tiene 1 \(unit.displayName) de \(ingredient.name)", bundle: .module)
         )
     }
 
@@ -194,18 +194,18 @@ public struct CostingIndex: Sendable {
         }
 
         guard let unit = unitsById[unitId] else {
-            throw DomainError.invalidReference(detail: "Unidad no encontrada: \(unitId)")
+            throw DomainError.invalidReference(detail: String(localized: "Unidad no encontrada: \(unitId)", bundle: .module))
         }
 
         if unit.baseUnit == targetBaseUnit {
             guard let factor = Qty.decimal(unit.factorToBase) else {
-                throw DomainError.invalidReference(detail: "Factor a base inválido en unidad: \(unit.factorToBase)")
+                throw DomainError.invalidReference(detail: String(localized: "Factor a base inválido en unidad: \(unit.factorToBase)", bundle: .module))
             }
             return quantity * factor
         }
 
         throw DomainError.unitNotConvertible(
-            detail: "No se puede convertir '\(unit.name)' (\(unit.baseUnit.rawValue)) a '\(targetBaseUnit.rawValue)'"
+            detail: String(localized: "No se puede convertir '\(unit.displayName)' (\(unit.baseUnit.symbol)) a '\(targetBaseUnit.symbol)'", bundle: .module)
         )
     }
 
@@ -423,7 +423,7 @@ public struct CostingIndex: Sendable {
         for item in recipe.items {
             let unitName: String?
             if let unitId = item.unitId {
-                unitName = unitsById[unitId]?.name
+                unitName = unitsById[unitId]?.displayName
             } else {
                 unitName = nil
             }
@@ -467,7 +467,7 @@ public struct CostingIndex: Sendable {
                 if let pres = costRes.presentation {
                     presentationId = pres.id
                     let supplierName = pres.supplierId.flatMap { suppliersById[$0]?.name }
-                    let baseUnitStr = ingredient.baseUnit.rawValue
+                    let baseUnitStr = ingredient.baseUnit.symbol
 
                     let qtyStr: String
                     if let count = pres.packCount, let itemQty = pres.packItemQuantity {
@@ -641,12 +641,12 @@ public struct CostingIndex: Sendable {
         now: Date = Date()
     ) throws -> RecipeCost {
         guard let recipe = recipesById[recipeId] else {
-            throw DomainError.notFound(detail: "Receta no encontrada: \(recipeId)")
+            throw DomainError.notFound(detail: String(localized: "Receta no encontrada: \(recipeId)", bundle: .module))
         }
         var version: CostVersion? = nil
         if let versionId = versionId {
             guard let v = costVersionsById[versionId], v.recipeId == recipeId else {
-                throw DomainError.notFound(detail: "Versión no encontrada: \(versionId)")
+                throw DomainError.notFound(detail: String(localized: "Versión no encontrada: \(versionId)", bundle: .module))
             }
             version = v
         }
@@ -666,7 +666,7 @@ public struct CostingIndex: Sendable {
         var results: [CostVersionComparison] = [
             CostVersionComparison(
                 versionId: nil,
-                name: "Base",
+                name: String(localized: "Base", bundle: .module),
                 batchCostCents: baseCost.batchCostCents,
                 costPerServingCents: baseCost.costPerServingCents,
                 suggestedPriceCents: baseCost.suggestedPriceCents,
@@ -699,7 +699,7 @@ public struct CostingIndex: Sendable {
         now: Date = Date()
     ) throws -> [CostVersionComparison] {
         guard let recipe = recipesById[recipeId] else {
-            throw DomainError.notFound(detail: "Receta no encontrada: \(recipeId)")
+            throw DomainError.notFound(detail: String(localized: "Receta no encontrada: \(recipeId)", bundle: .module))
         }
         return try compareVersions(recipe: recipe, now: now)
     }

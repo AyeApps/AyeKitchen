@@ -53,24 +53,24 @@ extension KitchenData {
         if let name = draft.name {
             let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !trimmed.isEmpty else {
-                throw DomainError.invalidValue(detail: "El nombre del negocio no puede estar vacío")
+                throw DomainError.invalidValue(detail: String(localized: "El nombre del negocio no puede estar vacío", bundle: .module))
             }
             guard trimmed.count <= 80 else {
-                throw DomainError.invalidValue(detail: "El nombre del negocio no puede tener más de 80 caracteres")
+                throw DomainError.invalidValue(detail: String(localized: "El nombre del negocio no puede tener más de 80 caracteres", bundle: .module))
             }
             newSettings.name = trimmed
         }
 
         if let margin = draft.defaultMarginPercent {
             guard (0...1000).contains(margin) else {
-                throw DomainError.invalidValue(detail: "El margen va de 0 % a 1000 %")
+                throw DomainError.invalidValue(detail: String(localized: "El margen va de 0 % a 1000 %", bundle: .module))
             }
             newSettings.defaultMarginPercent = margin
         }
 
         if let staleDays = draft.priceStaleDays {
             guard (1...3650).contains(staleDays) else {
-                throw DomainError.invalidValue(detail: "Los días para considerar un precio viejo van de 1 a 3650")
+                throw DomainError.invalidValue(detail: String(localized: "Los días para considerar un precio viejo van de 1 a 3650", bundle: .module))
             }
             newSettings.priceStaleDays = staleDays
         }
@@ -79,7 +79,7 @@ extension KitchenData {
             let trimmed = currency.trimmingCharacters(in: .whitespacesAndNewlines)
             let isThreeUppercase = trimmed.count == 3 && trimmed.allSatisfy { $0 >= "A" && $0 <= "Z" }
             guard isThreeUppercase else {
-                throw DomainError.invalidValue(detail: "La moneda debe tener 3 letras mayúsculas")
+                throw DomainError.invalidValue(detail: String(localized: "La moneda debe tener 3 letras mayúsculas", bundle: .module))
             }
             newSettings.currency = trimmed
         }
@@ -87,7 +87,7 @@ extension KitchenData {
         if let tz = draft.timezone {
             let trimmed = tz.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !trimmed.isEmpty else {
-                throw DomainError.invalidValue(detail: "La zona horaria no puede estar vacía")
+                throw DomainError.invalidValue(detail: String(localized: "La zona horaria no puede estar vacía", bundle: .module))
             }
             newSettings.timezone = trimmed
         }
@@ -98,7 +98,7 @@ extension KitchenData {
                 newSettings.ownerName = nil
             } else {
                 guard trimmed.count <= 40 else {
-                    throw DomainError.invalidValue(detail: "Tu nombre no puede tener más de 40 caracteres")
+                    throw DomainError.invalidValue(detail: String(localized: "Tu nombre no puede tener más de 40 caracteres", bundle: .module))
                 }
                 newSettings.ownerName = trimmed
             }

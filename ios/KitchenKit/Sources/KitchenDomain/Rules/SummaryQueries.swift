@@ -53,10 +53,10 @@ extension KitchenData {
     /// Genera el resumen mensual del negocio para un año y mes dados.
     public func monthlySummary(year: Int, month: Int) throws -> SummaryMonthly {
         guard (2000...2100).contains(year) else {
-            throw DomainError.invalidValue(detail: "El año debe estar entre 2000 y 2100")
+            throw DomainError.invalidValue(detail: String(localized: "El año debe estar entre 2000 y 2100", bundle: .module))
         }
         guard (1...12).contains(month) else {
-            throw DomainError.invalidValue(detail: "El mes debe estar entre 1 y 12")
+            throw DomainError.invalidValue(detail: String(localized: "El mes debe estar entre 1 y 12", bundle: .module))
         }
 
         let tz = TimeZone(identifier: settings.timezone) ?? TimeZone(identifier: "America/Mexico_City") ?? TimeZone(secondsFromGMT: 0)!
@@ -70,7 +70,7 @@ extension KitchenData {
 
         guard let start = calendar.date(from: startComponents),
               let end = calendar.date(from: endComponents) else {
-            throw DomainError.invalidValue(detail: "Fecha inválida para el resumen")
+            throw DomainError.invalidValue(detail: String(localized: "Fecha inválida para el resumen", bundle: .module))
         }
 
         var incomeCents = 0
