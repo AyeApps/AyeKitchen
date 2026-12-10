@@ -36,7 +36,7 @@ struct ChartPeriod: Identifiable {
 final class UsageLevelsModel {
     static let bulkSeriesId = "bulk"
     static let othersSeriesId = "others"
-    static let othersName = "Otras marcas"
+    static let othersName = String(localized: "Otras marcas")
 
     let ingredientId: String
     private let store: LocalStore
@@ -62,7 +62,7 @@ final class UsageLevelsModel {
     }
 
     private var ingredientName: String {
-        store.data.ingredients.first(where: { $0.id == ingredientId })?.name ?? "ingrediente"
+        store.data.ingredients.first(where: { $0.id == ingredientId })?.name ?? String(localized: "ingrediente")
     }
 
     func select(_ newValue: StockTimelineGranularity) {
@@ -74,9 +74,9 @@ final class UsageLevelsModel {
 
     static func title(for granularity: StockTimelineGranularity) -> String {
         switch granularity {
-        case .day: "Día"
-        case .week: "Semana"
-        case .month: "Mes"
+        case .day: String(localized: "Día")
+        case .week: String(localized: "Semana")
+        case .month: String(localized: "Mes")
         }
     }
 
@@ -90,9 +90,9 @@ final class UsageLevelsModel {
 
     private var rangeDescription: String {
         switch granularity {
-        case .day: "últimos 14 días"
-        case .week: "últimas 12 semanas"
-        case .month: "últimos 12 meses"
+        case .day: String(localized: "últimos 14 días")
+        case .week: String(localized: "últimas 12 semanas")
+        case .month: String(localized: "últimos 12 meses")
         }
     }
 
@@ -161,12 +161,12 @@ final class UsageLevelsModel {
         let parts = series.map { s -> String in
             "\(s.name) \(UsageText.spokenAmount(last.levels[s.id]?.amount ?? 0, baseUnit: baseUnit))"
         }
-        return "Nivel de \(accessibilityPrefix). Al cierre del último periodo: \(parts.joined(separator: ", "))."
+        return String(localized: "Nivel de \(accessibilityPrefix). Al cierre del último periodo: \(parts.joined(separator: ", ")).")
     }
 
     func useSummary() -> String {
         let total = periods.reduce(Decimal(0)) { $0 + $1.totalUse }
-        return "Uso en pedidos de \(accessibilityPrefix). En total \(UsageText.spokenAmount(total, baseUnit: baseUnit))."
+        return String(localized: "Uso en pedidos de \(accessibilityPrefix). En total \(UsageText.spokenAmount(total, baseUnit: baseUnit)).")
     }
 
     // MARK: Construcción
@@ -270,7 +270,7 @@ final class UsageLevelsModel {
             let sameMonth = calendar.component(.month, from: start) == calendar.component(.month, from: end)
             let first = sameMonth ? format(start, template: "d", calendar: calendar)
                                   : format(start, template: "d MMM", calendar: calendar)
-            return "\(first) al \(format(end, template: "d MMM", calendar: calendar))"
+            return String(localized: "\(first) al \(format(end, template: "d MMM", calendar: calendar))")
         }
     }
 }
@@ -290,7 +290,7 @@ struct UsageLevelsChart: View {
         _model = State(initialValue: UsageLevelsModel(ingredientId: ingredientId, store: store, now: now))
     }
 
-    private var unit: String { model.baseUnit.rawValue }
+    private var unit: String { model.baseUnit.symbol }
     private var isLarge: Bool { dynamicTypeSize.isAccessibilitySize }
 
     var body: some View {
@@ -331,7 +331,7 @@ struct UsageLevelsChart: View {
                 SelectionCard(model: model, period: period, isLarge: isLarge)
             }
 
-            panelTitle("Nivel (\(unit))")
+            panelTitle(String(localized: "Nivel (\(unit))"))
             levelChart
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(model.levelSummary())
@@ -342,7 +342,7 @@ struct UsageLevelsChart: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
 
-            panelTitle("Uso en pedidos (\(unit))")
+            panelTitle(String(localized: "Uso en pedidos (\(unit))"))
             useChart
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(model.useSummary())
@@ -350,13 +350,13 @@ struct UsageLevelsChart: View {
             Button {
                 showTable.toggle()
             } label: {
-                Label(showTable ? "Ocultar tabla" : "Ver como tabla",
+                Label(showTable ? String(localized: "Ocultar tabla") : String(localized: "Ver como tabla"),
                       systemImage: showTable ? "chevron.up" : "tablecells")
                     .font(.subheadline.weight(.semibold))
             }
             .buttonStyle(.plain)
             .foregroundStyle(.tint)
-            .accessibilityHint(showTable ? "Oculta la tabla de datos" : "Muestra los mismos datos en una tabla")
+            .accessibilityHint(showTable ? String(localized: "Oculta la tabla de datos") : String(localized: "Muestra los mismos datos en una tabla"))
 
             if showTable {
                 UsageLevelsTable(model: model)
@@ -573,7 +573,8 @@ private struct SelectionCard: View {
     @ViewBuilder
     private func row(_ series: ChartSeries, unit: BaseUnit) -> some View {
         let level = period.levels[series.id]
-        let levelText = UsageText.amount(level?.amount ?? 0, baseUnit: unit) + ((level?.isApproximate ?? false) ? " aprox." : "")
+        let levelAmount = UsageText.amount(level?.amount ?? 0, baseUnit: unit)
+        let levelText = (level?.isApproximate ?? false) ? String(localized: "\(levelAmount) aprox.") : levelAmount
         let useText = UsageText.amount(period.uses[series.id] ?? 0, baseUnit: unit)
 
         HStack(alignment: .firstTextBaseline, spacing: Spacing.sm) {
@@ -607,11 +608,11 @@ private struct UsageLevelsTable: View {
         ScrollView(.horizontal, showsIndicators: true) {
             Grid(alignment: .leading, horizontalSpacing: Spacing.lg, verticalSpacing: Spacing.sm) {
                 GridRow {
-                    header("Periodo")
-                    header("Uso total")
+                    header(String(localized: "Periodo"))
+                    header(String(localized: "Uso total"))
                     ForEach(model.series) { series in
-                        header("\(series.name): nivel")
-                        header("\(series.name): uso")
+                        header(String(localized: "\(series.name): nivel"))
+                        header(String(localized: "\(series.name): uso"))
                     }
                 }
                 Divider()
@@ -621,7 +622,8 @@ private struct UsageLevelsTable: View {
                         cell(UsageText.amount(period.totalUse, baseUnit: unit))
                         ForEach(model.series) { series in
                             let level = period.levels[series.id]
-                            cell(UsageText.amount(level?.amount ?? 0, baseUnit: unit) + ((level?.isApproximate ?? false) ? " aprox." : ""))
+                            let levelAmount = UsageText.amount(level?.amount ?? 0, baseUnit: unit)
+                            cell((level?.isApproximate ?? false) ? String(localized: "\(levelAmount) aprox.") : levelAmount)
                             cell(UsageText.amount(period.uses[series.id] ?? 0, baseUnit: unit))
                         }
                     }

@@ -124,7 +124,7 @@ struct SupplierFormView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: Spacing.xl) {
-                    KitchenTextField(label: "Nombre", text: $model.name)
+                    KitchenTextField(label: String(localized: "Nombre"), text: $model.name)
 
                     VStack(alignment: .leading, spacing: Spacing.sm) {
                         Text("Tipo")
@@ -138,7 +138,7 @@ struct SupplierFormView: View {
                     }
 
                     VStack(alignment: .leading, spacing: Spacing.xs) {
-                        KitchenTextField(label: "Zona o mercado", text: $model.area)
+                        KitchenTextField(label: String(localized: "Zona o mercado"), text: $model.area)
                         Text("Ej. Mercado de la Cruz")
                             .font(.footnote)
                             .foregroundStyle(.inkMuted)
@@ -175,7 +175,7 @@ struct SupplierFormView: View {
             }
             .keyboardDismissable()
             .background(.canvasBackground)
-            .navigationTitle(model.isEditing ? "Editar tienda o puesto" : "Nueva tienda o puesto")
+            .navigationTitle(model.isEditing ? String(localized: "Editar tienda o puesto") : String(localized: "Nueva tienda o puesto"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -249,7 +249,7 @@ struct SupplierFormView: View {
                 location.requestLocationOnce()
             } label: {
                 Label(
-                    location.state == .requesting ? "Buscando tu ubicación…" : "Usar mi ubicación",
+                    location.state == .requesting ? String(localized: "Buscando tu ubicación…") : String(localized: "Usar mi ubicación"),
                     systemImage: "location"
                 )
             }
@@ -293,7 +293,7 @@ struct SupplierFormView: View {
             )),
             interactionModes: []
         ) {
-            Marker(displayName.isEmpty ? "Tienda o puesto" : displayName, coordinate: coordinate)
+            Marker(displayName.isEmpty ? String(localized: "Tienda o puesto") : displayName, coordinate: coordinate)
         }
         .frame(height: 160)
         .clipShape(.rect(cornerRadius: Radius.card))
@@ -325,7 +325,7 @@ struct SupplierFormView: View {
         } else {
             item = MKMapItem(placemark: MKPlacemark(coordinate: coordinate))
         }
-        item.name = name.isEmpty ? "Tienda o puesto" : name
+        item.name = name.isEmpty ? String(localized: "Tienda o puesto") : name
         item.openInMaps()
     }
 }

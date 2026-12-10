@@ -73,7 +73,7 @@ struct IngredientBrandsSection: View {
                 BrandFormView(mode: .create(ingredientId: ingredientId), store: store)
             }
             .confirmationDialog(
-                "¿Borrar \(presentationToDelete?.brand ?? "esta marca")?",
+                "¿Borrar \(presentationToDelete?.brand ?? String(localized: "esta marca"))?",
                 isPresented: $showingDeleteConfirmation,
                 titleVisibility: .visible
             ) {
@@ -115,9 +115,9 @@ struct IngredientBrandsSection: View {
                 let price = Money.format(cents: cents)
                 let base: String = {
                     if let age = ageDescription(days: presentation.priceAgeDays) {
-                        return "\(price) por \(pkgStr) · \(age)"
+                        return String(localized: "\(price) por \(pkgStr) · \(age)")
                     } else {
-                        return "\(price) por \(pkgStr)"
+                        return String(localized: "\(price) por \(pkgStr)")
                     }
                 }()
                 if let costPerBase = presentation.costPerBaseUnit,
@@ -127,7 +127,7 @@ struct IngredientBrandsSection: View {
                     return base
                 }
             } else {
-                return "por \(pkgStr)"
+                return String(localized: "por \(pkgStr)")
             }
         }()
 
@@ -167,12 +167,12 @@ struct IngredientBrandsSection: View {
     private func chipsView(for presentation: CatalogPresentation) -> some View {
         HStack(spacing: Spacing.xs) {
             if presentation.latestPriceCents == nil {
-                Chip("Falta precio", tone: .warning)
+                Chip(String(localized: "Falta precio"), tone: .warning)
             } else if presentation.priceIsStale {
-                Chip("Precio viejo", tone: .warning)
+                Chip(String(localized: "Precio viejo"), tone: .warning)
             }
             if presentation.isCurrent {
-                Chip("La que usamos", tone: .inProgress)
+                Chip(String(localized: "La que usamos"), tone: .inProgress)
             }
         }
     }
@@ -180,11 +180,11 @@ struct IngredientBrandsSection: View {
     private func ageDescription(days: Int?) -> String? {
         guard let days else { return nil }
         if days <= 0 {
-            return "hoy"
+            return String(localized: "hoy")
         } else if days == 1 {
-            return "hace 1 día"
+            return String(localized: "hace 1 día")
         } else {
-            return "hace \(days) días"
+            return String(localized: "hace \(days) días")
         }
     }
 
@@ -196,7 +196,7 @@ struct IngredientBrandsSection: View {
             presentationToDelete = nil
         } catch let domainError as DomainError {
             if domainError.code == "IN_USE" {
-                deleteErrorMessage = "Una receta usa esta marca. Cámbiala en la receta antes de borrarla."
+                deleteErrorMessage = String(localized: "Una receta usa esta marca. Cámbiala en la receta antes de borrarla.")
             } else {
                 deleteErrorMessage = domainError.detail
             }

@@ -81,7 +81,7 @@ struct SuppliersView: View {
                     }
 
                     ToolbarItem(placement: .topBarTrailing) {
-                        AddToolbarButton(label: "Agregar tienda o puesto") {
+                        AddToolbarButton(label: String(localized: "Agregar tienda o puesto")) {
                             showingAddForm = true
                         }
                     }
@@ -93,7 +93,7 @@ struct SuppliersView: View {
                     SupplierFormView(supplier: supplier, store: store)
                 }
                 .confirmationDialog(
-                    "¿Borrar \(supplierToDelete?.name ?? "esta tienda")?",
+                    "¿Borrar \(supplierToDelete?.name ?? String(localized: "esta tienda"))?",
                     isPresented: $showingDeleteConfirmation,
                     titleVisibility: .visible
                 ) {

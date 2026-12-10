@@ -18,28 +18,28 @@ nonisolated enum InventoryFormat {
     static func nonNegativeOnHand(_ quantity: String, baseUnit: BaseUnit) -> (text: String, isNegative: Bool) {
         let dec = Qty.decimal(quantity) ?? 0
         if dec < 0 {
-            return ("0 \(baseUnit.rawValue)", true)
+            return ("0 \(baseUnit.symbol)", true)
         }
-        return ("\(Quantity.format(quantity)) \(baseUnit.rawValue)", false)
+        return ("\(Quantity.format(quantity)) \(baseUnit.symbol)", false)
     }
 
     /// Cambio con signo: "+2,000 g", "−250 g", "0 g".
     static func signedChange(_ quantity: String, baseUnit: BaseUnit) -> String {
         let dec = Qty.decimal(quantity) ?? 0
         if dec > 0 {
-            return "+\(Quantity.format(quantity)) \(baseUnit.rawValue)"
+            return "+\(Quantity.format(quantity)) \(baseUnit.symbol)"
         } else if dec < 0 {
-            return "−\(Quantity.format(Qty.text(-dec))) \(baseUnit.rawValue)"
+            return "−\(Quantity.format(Qty.text(-dec))) \(baseUnit.symbol)"
         } else {
-            return "0 \(baseUnit.rawValue)"
+            return "0 \(baseUnit.symbol)"
         }
     }
 
-    /// Texto relativo en español para la fecha del último conteo.
+    /// Texto relativo en el idioma actual para la fecha del último conteo.
     static func relativeDateText(from date: Date, relativeTo now: Date = Date()) -> String {
         let elapsed = now.timeIntervalSince(date)
         if elapsed < 60 && elapsed >= -10 {
-            return "hace un momento"
+            return String(localized: "hace un momento")
         }
         let formatter = RelativeDateTimeFormatter()
         formatter.locale = KitchenLocale.locale
@@ -121,14 +121,14 @@ struct SourceLine: Identifiable, Equatable, Sendable {
 }
 
 extension StockSourceReason {
-    /// Nombre en español; un motivo desconocido se muestra como "Otro".
+    /// Nombre para mostrar; un motivo desconocido se muestra como "Otro".
     var displayName: String {
         switch self {
-        case .givenExtra: "Me dieron de más"
-        case .leftover: "Me sobró"
-        case .waste: "Merma"
-        case .used: "Lo usé"
-        default: "Otro"
+        case .givenExtra: String(localized: "Me dieron de más")
+        case .leftover: String(localized: "Me sobró")
+        case .waste: String(localized: "Merma")
+        case .used: String(localized: "Lo usé")
+        default: String(localized: "Otro")
         }
     }
 
@@ -150,18 +150,18 @@ extension StockSourceReason {
 
         var title: String {
             switch self {
-            case .purchase: "Registrar compra"
-            case .count: "Contar lo que tienes"
-            case .adjust: "Ajustes"
+            case .purchase: String(localized: "Registrar compra")
+            case .count: String(localized: "Contar lo que tienes")
+            case .adjust: String(localized: "Ajustes")
             }
         }
 
         /// Línea de ayuda bajo el título de la hoja.
         var helpText: String {
             switch self {
-            case .purchase: "Registra lo que surtiste: por paquetes de una marca guardada, o a granel por cantidad."
-            case .count: "Escribe lo que hay de cada uno. Lo que no escribas se queda como estaba. La app guarda la diferencia."
-            case .adjust: "Corrige lo que tienes sin contar: merma, algo que sobró o faltó, o lo que usaste fuera de la app."
+            case .purchase: String(localized: "Registra lo que surtiste: por paquetes de una marca guardada, o a granel por cantidad.")
+            case .count: String(localized: "Escribe lo que hay de cada uno. Lo que no escribas se queda como estaba. La app guarda la diferencia.")
+            case .adjust: String(localized: "Corrige lo que tienes sin contar: merma, algo que sobró o faltó, o lo que usaste fuera de la app.")
             }
         }
     }
@@ -475,29 +475,31 @@ extension StockSourceReason {
 
     /// "Total: 2,500 g", o "Total: —" si todavía no hay nada válido.
     var countTotalText: String {
-        guard let ingredient, let total = countTotalInBase else { return "Total: —" }
-        return "Total: \(Quantity.format(Qty.text(total))) \(ingredient.baseUnit.rawValue)"
+        guard let ingredient, let total = countTotalInBase else { return String(localized: "Total: —") }
+        return String(localized: "Total: \(Quantity.format(Qty.text(total))) \(ingredient.baseUnit.symbol)")
     }
 
     func rowName(_ row: CountRow) -> String {
-        guard let id = row.presentationId, let pres = presentation(withId: id) else { return "A granel o sin marca" }
+        guard let id = row.presentationId, let pres = presentation(withId: id) else { return String(localized: "A granel o sin marca") }
         return "\(pres.brand) · \(packageText(for: pres))"
     }
 
     func rowBrandName(_ row: CountRow) -> String {
-        brandName(forId: row.presentationId) ?? "A granel o sin marca"
+        brandName(forId: row.presentationId) ?? String(localized: "A granel o sin marca")
     }
 
     func rowExpectedText(_ row: CountRow) -> String {
         guard let ingredient else { return "" }
-        let amount = "\(Quantity.format(Qty.text(max(row.expected, 0)))) \(ingredient.baseUnit.rawValue)"
-        var text = "Deberías tener \(amount)"
+        let amount = "\(Quantity.format(Qty.text(max(row.expected, 0)))) \(ingredient.baseUnit.symbol)"
+        var text = String(localized: "Deberías tener \(amount)")
         if let packs = rowExpectedPackages(row), let size = packageSize(row) {
             let packsText = Quantity.format(Qty.text(Self.rounded(packs, scale: 2)))
-            let sizeText = "\(Quantity.format(Qty.text(size))) \(ingredient.baseUnit.rawValue)"
-            text += " (\(packsText) \(packs == 1 ? "paquete" : "paquetes") de \(sizeText))"
+            let sizeText = "\(Quantity.format(Qty.text(size))) \(ingredient.baseUnit.symbol)"
+            text = packs == 1
+                ? String(localized: "Deberías tener \(amount) (\(packsText) paquete de \(sizeText))")
+                : String(localized: "Deberías tener \(amount) (\(packsText) paquetes de \(sizeText))")
         }
-        return row.isApproximate ? "\(text) (aprox.)" : text
+        return row.isApproximate ? String(localized: "\(text) (aprox.)") : text
     }
 
     /// Diferencia de una fila escrita (escrito menos esperado); nulo si no está escrita.
@@ -508,7 +510,7 @@ extension StockSourceReason {
 
     func rowDifferenceText(_ row: CountRow) -> String? {
         guard let ingredient, let diff = rowDifference(row) else { return nil }
-        if diff == 0 { return "Igual" }
+        if diff == 0 { return String(localized: "Igual") }
         return InventoryFormat.signedChange(Qty.text(diff), baseUnit: ingredient.baseUnit)
     }
 
@@ -517,11 +519,14 @@ extension StockSourceReason {
         guard let ingredient, let parts = countParts(row),
               parts.packs != nil || parts.loose != nil,
               case .value(let total) = countValue(row) else { return nil }
-        let unit = ingredient.baseUnit.rawValue
+        let unit = ingredient.baseUnit.symbol
         func fmt(_ d: Decimal) -> String { "\(Quantity.format(Qty.text(d))) \(unit)" }
         var pieces: [String] = []
         if let packs = parts.packs, let size = packageSize(row) {
-            pieces.append("\(Quantity.format(Qty.text(packs))) \(packs == 1 ? "paquete" : "paquetes") de \(fmt(size))")
+            let packsText = Quantity.format(Qty.text(packs))
+            pieces.append(packs == 1
+                ? String(localized: "\(packsText) paquete de \(fmt(size))")
+                : String(localized: "\(packsText) paquetes de \(fmt(size))"))
         }
         if let loose = parts.loose { pieces.append(fmt(loose)) }
         if parts.packs == nil { return pieces.first }
@@ -530,9 +535,9 @@ extension StockSourceReason {
 
     private func spokenUnit(_ unit: BaseUnit) -> String {
         switch unit {
-        case .g: "gramos"
-        case .ml: "mililitros"
-        case .pz: "piezas"
+        case .g: String(localized: "gramos")
+        case .ml: String(localized: "mililitros")
+        case .pz: String(localized: "piezas")
         }
     }
 
@@ -540,24 +545,34 @@ extension StockSourceReason {
         guard let ingredient else { return "" }
         let unit = spokenUnit(ingredient.baseUnit)
         var parts = [rowBrandName(row)]
-        parts.append("deberías tener \(Quantity.format(Qty.text(max(row.expected, 0)))) \(unit)")
+        parts.append(String(localized: "deberías tener \(Quantity.format(Qty.text(max(row.expected, 0)))) \(unit)"))
         if case .value(let v) = countValue(row), let diff = rowDifference(row) {
             if let cp = countParts(row), let packs = cp.packs {
-                var have = "hay \(Quantity.format(Qty.text(packs))) \(packs == 1 ? "paquete" : "paquetes")"
-                if let loose = cp.loose { have += " más \(Quantity.format(Qty.text(loose))) \(unit)" }
-                parts.append(have)
-                parts.append("\(Quantity.format(Qty.text(v))) \(unit) en total")
+                let packsText = Quantity.format(Qty.text(packs))
+                if let loose = cp.loose {
+                    let looseText = Quantity.format(Qty.text(loose))
+                    parts.append(packs == 1
+                        ? String(localized: "hay \(packsText) paquete más \(looseText) \(unit)")
+                        : String(localized: "hay \(packsText) paquetes más \(looseText) \(unit)"))
+                } else {
+                    parts.append(packs == 1
+                        ? String(localized: "hay \(packsText) paquete")
+                        : String(localized: "hay \(packsText) paquetes"))
+                }
+                parts.append(String(localized: "\(Quantity.format(Qty.text(v))) \(unit) en total"))
             } else {
-                parts.append("hay \(Quantity.format(Qty.text(v))) \(unit)")
+                parts.append(String(localized: "hay \(Quantity.format(Qty.text(v))) \(unit)"))
             }
             if diff == 0 {
-                parts.append("sin diferencia")
+                parts.append(String(localized: "sin diferencia"))
             } else {
                 let mag = Quantity.format(Qty.text(diff < 0 ? -diff : diff))
-                parts.append("diferencia \(diff > 0 ? "más" : "menos") \(mag)")
+                parts.append(diff > 0
+                    ? String(localized: "diferencia más \(mag)")
+                    : String(localized: "diferencia menos \(mag)"))
             }
         } else {
-            parts.append("sin contar")
+            parts.append(String(localized: "sin contar"))
         }
         return parts.joined(separator: ", ")
     }
@@ -576,12 +591,12 @@ extension StockSourceReason {
 
     /// Etiqueta del menú de fuente: "Hershey's · 500 g" (con el esperado si se conoce).
     func adjustSourceLabel(_ id: String?) -> String {
-        let name = brandName(forId: id) ?? "A granel o sin marca"
+        let name = brandName(forId: id) ?? String(localized: "A granel o sin marca")
         guard let ingredient,
               let entry = store.data.stockBySource(ingredientId: ingredientId).first(where: { $0.presentationId == id }) else {
             return name
         }
-        return "\(name) · \(Quantity.format(Qty.text(max(entry.expected, 0)))) \(ingredient.baseUnit.rawValue)"
+        return "\(name) · \(Quantity.format(Qty.text(max(entry.expected, 0)))) \(ingredient.baseUnit.symbol)"
     }
 
     // MARK: Pedidos en proceso (I65)
@@ -625,7 +640,7 @@ extension StockSourceReason {
             guard !presentationIds.isEmpty, total > 0 else { continue }
             var names: [String] = []
             for pid in presentationIds {
-                let name = brandName(forId: pid) ?? (pid == nil ? "A granel o sin marca" : "Marca borrada")
+                let name = brandName(forId: pid) ?? (pid == nil ? String(localized: "A granel o sin marca") : String(localized: "Marca borrada"))
                 if !names.contains(name) { names.append(name) }
             }
             result.append(InProcessOrderNotice(
@@ -651,7 +666,7 @@ extension StockSourceReason {
     }
 
     private var baseUnitLabel: String {
-        ingredient?.baseUnit.rawValue ?? ""
+        ingredient?.baseUnit.symbol ?? ""
     }
 
     func inProcessQuantityText(_ quantity: Decimal) -> String {
@@ -661,9 +676,11 @@ extension StockSourceReason {
     /// "Pedido de Ana · entrega 12 dic · 250 g · ya descontado".
     func inProcessLineText(_ notice: InProcessOrderNotice) -> String {
         let date = notice.deliveryAt.formatted(.dateTime.day().month(.abbreviated).locale(KitchenLocale.locale))
-        var text = "Pedido de \(notice.customerName) · entrega \(date) · \(inProcessQuantityText(notice.quantity)) · "
-        text += notice.isConsumed ? "ya descontado" : "aún no descontado"
-        if notice.brandNames.count == 1, notice.brandNames[0] != "A granel o sin marca" {
+        let quantity = inProcessQuantityText(notice.quantity)
+        var text = notice.isConsumed
+            ? String(localized: "Pedido de \(notice.customerName) · entrega \(date) · \(quantity) · ya descontado")
+            : String(localized: "Pedido de \(notice.customerName) · entrega \(date) · \(quantity) · aún no descontado")
+        if notice.brandNames.count == 1, notice.brandNames[0] != String(localized: "A granel o sin marca") {
             text += " · \(notice.brandNames[0])"
         }
         return text
@@ -672,13 +689,13 @@ extension StockSourceReason {
     var inProcessConsumedSentence: String? {
         let total = inProcessConsumedTotal
         guard total > 0 else { return nil }
-        return "Ya descontamos \(inProcessQuantityText(total)) de tu inventario para esos pedidos. Si siguen separados en tu cocina, no los cuentes: se verían como extra."
+        return String(localized: "Ya descontamos \(inProcessQuantityText(total)) de tu inventario para esos pedidos. Si siguen separados en tu cocina, no los cuentes: se verían como extra.")
     }
 
     var inProcessPendingSentence: String? {
         let total = inProcessPendingTotal
         guard total > 0 else { return nil }
-        return "\(inProcessQuantityText(total)) son para pedidos que todavía no descuentas. Cuéntalos normal; se descuentan cuando descuentes el pedido."
+        return String(localized: "\(inProcessQuantityText(total)) son para pedidos que todavía no descuentas. Cuéntalos normal; se descuentan cuando descuentes el pedido.")
     }
 
     // MARK: Origen de la diferencia (I58)
@@ -766,23 +783,23 @@ extension StockSourceReason {
     /// "Te sobran 20 g" / "Te faltan 20 g"; nulo si no hay diferencia.
     var differenceSummaryText: String? {
         guard let ingredient, differenceSign != 0 else { return nil }
-        let amount = "\(Quantity.format(Qty.text(differenceMagnitude))) \(ingredient.baseUnit.rawValue)"
-        return differenceSign > 0 ? "Te sobran \(amount)" : "Te faltan \(amount)"
+        let amount = "\(Quantity.format(Qty.text(differenceMagnitude))) \(ingredient.baseUnit.symbol)"
+        return differenceSign > 0 ? String(localized: "Te sobran \(amount)") : String(localized: "Te faltan \(amount)")
     }
 
     /// "Sin explicar: 5 g" o "Todo explicado".
     var unexplainedText: String {
         guard let ingredient else { return "" }
-        if unexplainedMagnitude == 0 { return "Todo explicado" }
-        return "Sin explicar: \(Quantity.format(Qty.text(unexplainedMagnitude))) \(ingredient.baseUnit.rawValue)"
+        if unexplainedMagnitude == 0 { return String(localized: "Todo explicado") }
+        return String(localized: "Sin explicar: \(Quantity.format(Qty.text(unexplainedMagnitude))) \(ingredient.baseUnit.symbol)")
     }
 
     var sourcesWarningText: String? {
         if sourcesExceedDifference {
-            return "Lo que explicas pasa de la diferencia. Baja alguna cantidad."
+            return String(localized: "Lo que explicas pasa de la diferencia. Baja alguna cantidad.")
         }
         if sourcesHaveInvalid {
-            return "Revisa las cantidades de los orígenes: deben ser mayores que cero."
+            return String(localized: "Revisa las cantidades de los orígenes: deben ser mayores que cero.")
         }
         return nil
     }
@@ -860,14 +877,14 @@ extension StockSourceReason {
             return nil
         }
         let total = Decimal(packages) * pkgQty
-        return "= \(Quantity.format(Qty.text(total))) \(ingredient.baseUnit.rawValue)"
+        return "= \(Quantity.format(Qty.text(total))) \(ingredient.baseUnit.symbol)"
     }
 
     var expectedOnHandText: String {
         guard let ingredient else { return "0" }
         let current = store.data.stockOnHand(ingredientId: ingredientId)
         let shown = max(current, 0)
-        return "\(Quantity.format(Qty.text(shown))) \(ingredient.baseUnit.rawValue)"
+        return "\(Quantity.format(Qty.text(shown))) \(ingredient.baseUnit.symbol)"
     }
 
     /// Cantidad del ajuste en unidad base con el signo que se guardaría, o nulo si no es válida.
@@ -883,7 +900,7 @@ extension StockSourceReason {
             presentationId: adjustPresentationId
         )) != nil else { return nil }
         let after = max(copy.stockOnHand(ingredientId: ingredientId), 0)
-        return "\(Quantity.format(Qty.text(after))) \(ingredient.baseUnit.rawValue)"
+        return "\(Quantity.format(Qty.text(after))) \(ingredient.baseUnit.symbol)"
     }
 
     /// Merma y uso fuera de la app siempre restan; solo el ajuste elige dirección.
@@ -892,9 +909,9 @@ extension StockSourceReason {
     }
 
     var commentPlaceholder: String {
-        if adjustKind == .waste { return "¿Qué pasó? Ej. se cayó, se humedeció" }
-        if adjustKind == .externalUse { return "¿Para qué lo usaste?" }
-        return "¿Por qué ajustas? Ej. conteo general, error al registrar"
+        if adjustKind == .waste { return String(localized: "¿Qué pasó? Ej. se cayó, se humedeció") }
+        if adjustKind == .externalUse { return String(localized: "¿Para qué lo usaste?") }
+        return String(localized: "¿Por qué ajustas? Ej. conteo general, error al registrar")
     }
 
     private var parsedTotalCents: Int? {

@@ -9,7 +9,7 @@ enum SupplierSelection: Hashable, Sendable {
 
     var displayName: String {
         switch self {
-        case .none: "Sin tienda"
+        case .none: String(localized: "Sin tienda")
         case .existing(_, let name): name
         }
     }

@@ -124,7 +124,7 @@ private struct InventoryStockRow: View {
                     }
 
                     if item.isBelowMin {
-                        Chip("Bajo el mínimo", tone: .warning)
+                        Chip(String(localized: "Bajo el mínimo"), tone: .warning)
                     }
                 }
                 .padding(.vertical, Spacing.xs)
@@ -156,7 +156,7 @@ private struct InventoryStockRow: View {
                     Spacer()
 
                     if item.isBelowMin {
-                        Chip("Bajo el mínimo", tone: .warning)
+                        Chip(String(localized: "Bajo el mínimo"), tone: .warning)
                     }
                 }
                 .padding(.vertical, Spacing.xs)
@@ -168,14 +168,14 @@ private struct InventoryStockRow: View {
 
     private func accessibilityLabelText(onHand: (text: String, isNegative: Bool)) -> String {
         if !item.isTracked {
-            return "\(item.ingredientName), sin inventario"
+            return String(localized: "\(item.ingredientName), sin inventario")
         }
-        var parts = [item.ingredientName, "tienes \(onHand.text)"]
+        var parts = [item.ingredientName, String(localized: "tienes \(onHand.text)")]
         if item.isBelowMin {
-            parts.append("bajo el mínimo")
+            parts.append(String(localized: "bajo el mínimo"))
         }
         if onHand.isNegative {
-            parts.append("registraste más salidas que compras")
+            parts.append(String(localized: "registraste más salidas que compras"))
         }
         return parts.joined(separator: ", ")
     }

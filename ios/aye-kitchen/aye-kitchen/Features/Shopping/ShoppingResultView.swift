@@ -146,11 +146,11 @@ struct ShoppingResultView: View {
         let e = result.expenses.count
         let p = result.priceRecords.count
 
-        let compras = m == 1 ? "1 compra" : "\(m) compras"
-        let gastos = e == 1 ? "1 gasto en Finanzas" : "\(e) gastos en Finanzas"
-        let precios = p == 1 ? "1 precio nuevo" : "\(p) precios nuevos"
+        let compras = m == 1 ? String(localized: "1 compra") : String(localized: "\(m) compras")
+        let gastos = e == 1 ? String(localized: "1 gasto en Finanzas") : String(localized: "\(e) gastos en Finanzas")
+        let precios = p == 1 ? String(localized: "1 precio nuevo") : String(localized: "\(p) precios nuevos")
 
-        return "Guardamos \(compras), \(gastos) y \(precios)."
+        return String(localized: "Guardamos \(compras), \(gastos) y \(precios).")
     }
 }
 

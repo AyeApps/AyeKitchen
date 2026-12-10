@@ -216,11 +216,11 @@ final class PackageSizeInput {
         guard !trimmed.isEmpty else { return nil }
         guard let pieces = piecesDecimal else { return nil }
         if !isPiecesInteger {
-            return "Las piezas tienen que ser un número entero."
+            return String(localized: "Las piezas tienen que ser un número entero.")
         }
         let count = (pieces as NSDecimalNumber).intValue
         if count < 1 || count > 10_000 {
-            return "Las piezas del paquete deben ser entre 1 y 10,000."
+            return String(localized: "Las piezas del paquete deben ser entre 1 y 10,000.")
         }
         return nil
     }
@@ -273,7 +273,7 @@ final class PackageSizeInput {
 
     var totalInBaseText: String? {
         guard let total = totalInBase else { return nil }
-        return "\(Quantity.format(Qty.text(total))) \(baseUnit.rawValue)"
+        return "\(Quantity.format(Qty.text(total))) \(baseUnit.symbol)"
     }
 
     // MARK: - Métodos de cambio y carga
@@ -486,11 +486,11 @@ struct PackageSizeField: View {
     private var bulkExampleText: String {
         switch input.baseUnit {
         case .g:
-            "Por ejemplo, una caja de 10 bolsas de 1 kg."
+            String(localized: "Por ejemplo, una caja de 10 bolsas de 1 kg.")
         case .ml:
-            "Por ejemplo, una reja de 24 botes de 900 ml."
+            String(localized: "Por ejemplo, una reja de 24 botes de 900 ml.")
         case .pz:
-            "Por ejemplo, una caja de 12 paquetes de 30 piezas."
+            String(localized: "Por ejemplo, una caja de 12 paquetes de 30 piezas.")
         }
     }
 
@@ -531,19 +531,19 @@ struct PackageSizeField: View {
                         lineWidth: isQuantityInvalidBorder ? 2 : 1.5
                     )
             }
-            .accessibilityLabel(input.isBulk ? "¿Cuántas trae?" : "Cantidad del paquete")
+            .accessibilityLabel(input.isBulk ? String(localized: "¿Cuántas trae?") : String(localized: "Cantidad del paquete"))
     }
 
     private var unitMenu: some View {
         Menu {
             ForEach(input.availableUnits) { unit in
-                Button("\(unit.name) (\(unit.abbreviation))") {
+                Button("\(unit.displayName) (\(unit.displayAbbreviation))") {
                     input.selectUnit(unit)
                 }
             }
         } label: {
             HStack(spacing: Spacing.xs) {
-                Text(input.selectedUnit?.abbreviation ?? "Unidad")
+                Text(input.selectedUnit?.displayAbbreviation ?? String(localized: "Unidad"))
                     .font(.body.weight(.bold))
                     .foregroundStyle(.inkPrimary)
                 Spacer()
@@ -559,7 +559,7 @@ struct PackageSizeField: View {
                     .strokeBorder(Color.borderInput, lineWidth: 1.5)
             }
         }
-        .accessibilityLabel(input.isBulk ? "Unidad de empaque: \(input.selectedUnit?.abbreviation ?? "")" : "Unidad: \(input.selectedUnit?.abbreviation ?? "")")
+        .accessibilityLabel(input.isBulk ? String(localized: "Unidad de empaque: \(input.selectedUnit?.displayAbbreviation ?? "")") : String(localized: "Unidad: \(input.selectedUnit?.displayAbbreviation ?? "")"))
     }
 
     private var packItemQuantityInput: some View {
@@ -583,13 +583,13 @@ struct PackageSizeField: View {
     private var packItemUnitMenu: some View {
         Menu {
             ForEach(input.availablePackItemUnits) { unit in
-                Button("\(unit.name) (\(unit.abbreviation))") {
+                Button("\(unit.displayName) (\(unit.displayAbbreviation))") {
                     input.selectedPackItemUnit = unit
                 }
             }
         } label: {
             HStack(spacing: Spacing.xs) {
-                Text(input.selectedPackItemUnit?.abbreviation ?? "Unidad")
+                Text(input.selectedPackItemUnit?.displayAbbreviation ?? String(localized: "Unidad"))
                     .font(.body.weight(.bold))
                     .foregroundStyle(.inkPrimary)
                 Spacer()
@@ -605,7 +605,7 @@ struct PackageSizeField: View {
                     .strokeBorder(Color.borderInput, lineWidth: 1.5)
             }
         }
-        .accessibilityLabel("Unidad de cada pieza: \(input.selectedPackItemUnit?.abbreviation ?? "")")
+        .accessibilityLabel("Unidad de cada pieza: \(input.selectedPackItemUnit?.displayAbbreviation ?? "")")
     }
 }
 

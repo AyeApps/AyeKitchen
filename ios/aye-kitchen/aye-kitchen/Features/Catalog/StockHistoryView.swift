@@ -210,28 +210,28 @@ struct StockMovementRow: View {
                 if let pres = data.presentations.first(where: { $0.id == presId && $0.isActive }) {
                     brand = pres.brand
                 } else {
-                    brand = "Marca borrada"
+                    brand = String(localized: "Marca borrada")
                 }
             } else {
-                brand = "A granel"
+                brand = String(localized: "A granel")
             }
-            return "\(source.reason.displayName) · \(brand) · \(Quantity.format(source.quantity)) \(baseUnit.rawValue)"
+            return "\(source.reason.displayName) · \(brand) · \(Quantity.format(source.quantity)) \(baseUnit.symbol)"
         }
     }
 
     private func brandLabel(forId id: String?) -> String {
-        guard let id else { return "A granel" }
+        guard let id else { return String(localized: "A granel") }
         if let pres = data.presentations.first(where: { $0.id == id && $0.isActive }) {
             return pres.brand
         }
-        return "Marca borrada"
+        return String(localized: "Marca borrada")
     }
 
     /// K14: lo contado por fuente en un conteo, una línea cada una.
     private var countedLineTexts: [String] {
         guard movement.kind == .count, let counts = movement.counts else { return [] }
         return counts.map { counted in
-            "Contado · \(brandLabel(forId: counted.presentationId)) · \(Quantity.format(counted.quantity)) \(baseUnit.rawValue)"
+            String(localized: "Contado · \(brandLabel(forId: counted.presentationId)) · \(Quantity.format(counted.quantity)) \(baseUnit.symbol)")
         }
     }
 
@@ -265,30 +265,30 @@ struct StockMovementRow: View {
             if let presId = movement.presentationId,
                let pres = data.presentations.first(where: { $0.id == presId }) {
                 if let pkgs = movement.packages {
-                    return "Compra · \(pkgs) × \(pres.brand)"
+                    return String(localized: "Compra · \(pkgs) × \(pres.brand)")
                 }
-                return "Compra · \(pres.brand)"
+                return String(localized: "Compra · \(pres.brand)")
             }
-            return "Compra"
+            return String(localized: "Compra")
         case .orderUse:
             if let orderId = movement.orderId,
                let order = data.orders.first(where: { $0.id == orderId }) {
-                return "Pedido de \(order.customerName)"
+                return String(localized: "Pedido de \(order.customerName)")
             }
-            return "Pedido"
+            return String(localized: "Pedido")
         case .externalUse:
-            return "Lo usé para otra cosa"
+            return String(localized: "Lo usé para otra cosa")
         case .waste:
-            return "Se echó a perder"
+            return String(localized: "Se echó a perder")
         case .adjustment:
-            return "Ajuste"
+            return String(localized: "Ajuste")
         case .count:
             if let counted = movement.countedQuantity {
-                return "Conteo: \(Quantity.format(counted)) \(baseUnit.rawValue)"
+                return String(localized: "Conteo: \(Quantity.format(counted)) \(baseUnit.symbol)")
             }
-            return "Conteo"
+            return String(localized: "Conteo")
         default:
-            return "Movimiento"
+            return String(localized: "Movimiento")
         }
     }
 
@@ -310,7 +310,7 @@ struct StockMovementRow: View {
             }
         case .orderUse:
             if let uses = movement.uses, !uses.isEmpty {
-                let recipes = uses.map { "\($0.recipeName) \(Quantity.format($0.quantity)) \(baseUnit.rawValue)" }
+                let recipes = uses.map { "\($0.recipeName) \(Quantity.format($0.quantity)) \(baseUnit.symbol)" }
                 parts.append(recipes.joined(separator: " · "))
             }
             if let presId = movement.presentationId {

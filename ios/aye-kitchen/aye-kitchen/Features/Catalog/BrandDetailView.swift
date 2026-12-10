@@ -73,7 +73,7 @@ struct BrandDetailView: View {
                             .monospacedDigit()
                             .foregroundStyle(.inkPrimary)
                         if presentation.priceIsStale {
-                            Chip("Precio viejo", tone: .warning)
+                            Chip(String(localized: "Precio viejo"), tone: .warning)
                         }
                     }
                 } else {
@@ -84,7 +84,7 @@ struct BrandDetailView: View {
                             .foregroundStyle(.inkPrimary)
                         Spacer()
                         if presentation.priceIsStale {
-                            Chip("Precio viejo", tone: .warning)
+                            Chip(String(localized: "Precio viejo"), tone: .warning)
                         }
                     }
                 }
@@ -107,7 +107,7 @@ struct BrandDetailView: View {
 
     private func packageStoreAndAgeText(for presentation: CatalogPresentation) -> String {
         var parts: [String] = []
-        let pkg = "por \(packageText(for: presentation))"
+        let pkg = String(localized: "por \(packageText(for: presentation))")
         parts.append(pkg)
 
         if let store = presentation.supplierName, !store.isEmpty {
@@ -119,7 +119,7 @@ struct BrandDetailView: View {
         }
 
         if let pricePerPiece = presentation.pricePerPackItemCents {
-            parts.append("\(Money.format(cents: pricePerPiece)) cada pieza")
+            parts.append(String(localized: "\(Money.format(cents: pricePerPiece)) cada pieza"))
         }
 
         return parts.joined(separator: " · ")
@@ -127,7 +127,7 @@ struct BrandDetailView: View {
 
     private func packageAndStoreText(for presentation: CatalogPresentation) -> String {
         var parts: [String] = []
-        let pkg = "por \(packageText(for: presentation))"
+        let pkg = String(localized: "por \(packageText(for: presentation))")
         parts.append(pkg)
 
         if let store = presentation.supplierName, !store.isEmpty {
@@ -140,11 +140,11 @@ struct BrandDetailView: View {
     private func ageDescription(days: Int?) -> String? {
         guard let days else { return nil }
         if days <= 0 {
-            return "hoy"
+            return String(localized: "hoy")
         } else if days == 1 {
-            return "hace 1 día"
+            return String(localized: "hace 1 día")
         } else {
-            return "hace \(days) días"
+            return String(localized: "hace \(days) días")
         }
     }
 
@@ -241,11 +241,11 @@ struct BrandDetailView: View {
         let diffCents = currentCents - previousCents
 
         if diffCents > 0 {
-            return "Subió \(Money.format(cents: diffCents))"
+            return String(localized: "Subió \(Money.format(cents: diffCents))")
         } else if diffCents < 0 {
-            return "Bajó \(Money.format(cents: abs(diffCents)))"
+            return String(localized: "Bajó \(Money.format(cents: abs(diffCents)))")
         } else {
-            return "Igual"
+            return String(localized: "Igual")
         }
     }
 
@@ -276,7 +276,7 @@ struct RecordPriceSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: Spacing.xl) {
                     KitchenTextField(
-                        label: "Precio",
+                        label: String(localized: "Precio"),
                         text: $model.priceText,
                         keyboard: .decimalPad
                     )
@@ -306,7 +306,7 @@ struct RecordPriceSheet: View {
                     }
 
                     KitchenTextField(
-                        label: "Nota",
+                        label: String(localized: "Nota"),
                         text: $model.noteText
                     )
 

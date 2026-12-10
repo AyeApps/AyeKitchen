@@ -58,7 +58,7 @@ struct CatalogView: View {
                         }
                         .accessibilityLabel("Filtrar y ordenar")
 
-                        AddToolbarButton(label: "Agregar ingrediente") {
+                        AddToolbarButton(label: String(localized: "Agregar ingrediente")) {
                             showingNewIngredient = true
                         }
                     }
@@ -77,7 +77,7 @@ struct CatalogView: View {
                     IngredientFormView(mode: .create)
                 }
                 .confirmationDialog(
-                    "¿Borrar \(ingredientToDelete?.name ?? "este ingrediente")?",
+                    "¿Borrar \(ingredientToDelete?.name ?? String(localized: "este ingrediente"))?",
                     isPresented: $showingDeleteConfirmation,
                     titleVisibility: .visible
                 ) {
@@ -132,12 +132,12 @@ struct CatalogView: View {
                 case .all:
                     EmptyView()
                 case .store(let storeId):
-                    let storeName = model.suppliers.first(where: { $0.id == storeId })?.name ?? "Tienda"
+                    let storeName = model.suppliers.first(where: { $0.id == storeId })?.name ?? String(localized: "Tienda")
                     CatalogFilterCapsule(title: storeName) {
                         model.filter.store = .all
                     }
                 case .noStore:
-                    CatalogFilterCapsule(title: "Sin tienda") {
+                    CatalogFilterCapsule(title: String(localized: "Sin tienda")) {
                         model.filter.store = .all
                     }
                 }
@@ -154,24 +154,24 @@ struct CatalogView: View {
                 case .all:
                     EmptyView()
                 case .withoutPrice:
-                    CatalogFilterCapsule(title: "Sin precio") {
+                    CatalogFilterCapsule(title: String(localized: "Sin precio")) {
                         model.filter.price = .all
                     }
                 case .stale:
-                    CatalogFilterCapsule(title: "Precio viejo") {
+                    CatalogFilterCapsule(title: String(localized: "Precio viejo")) {
                         model.filter.price = .all
                     }
                 case .range(let minCents, let maxCents):
                     let priceTitle: String = {
                         switch (minCents, maxCents) {
                         case let (.some(min), .some(max)):
-                            return "\(formatCentsShort(min)) a \(formatCentsShort(max))"
+                            return String(localized: "\(formatCentsShort(min)) a \(formatCentsShort(max))")
                         case let (.some(min), .none):
-                            return "Desde \(formatCentsShort(min))"
+                            return String(localized: "Desde \(formatCentsShort(min))")
                         case let (.none, .some(max)):
-                            return "Hasta \(formatCentsShort(max))"
+                            return String(localized: "Hasta \(formatCentsShort(max))")
                         case (.none, .none):
-                            return "Entre…"
+                            return String(localized: "Entre…")
                         }
                     }()
                     CatalogFilterCapsule(title: priceTitle) {
@@ -309,9 +309,9 @@ struct CatalogView: View {
             if let cents = brand.latestPriceCents {
                 let formattedPrice = Money.format(cents: cents)
                 let package = packageText(for: brand)
-                return "\(formattedPrice) por \(package)"
+                return String(localized: "\(formattedPrice) por \(package)")
             } else {
-                return "Sin precio"
+                return String(localized: "Sin precio")
             }
         }()
 
@@ -350,7 +350,7 @@ struct CatalogView: View {
     private func ingredientSubtitle(for ingredient: CatalogIngredient) -> some View {
         let brandsCount = ingredient.brandsCount
         if brandsCount > 0 {
-            let countText = brandsCount == 1 ? "1 marca" : "\(brandsCount) marcas"
+            let countText = brandsCount == 1 ? String(localized: "1 marca") : String(localized: "\(brandsCount) marcas")
             let brandDetail: String? = {
                 guard let currentBrand = ingredient.currentBrand,
                       let costPerBaseUnit = currentBrand.costPerBaseUnit,
@@ -358,7 +358,7 @@ struct CatalogView: View {
                 else {
                     return nil
                 }
-                return "Usamos \(currentBrand.brand) · \(formattedPrice)"
+                return String(localized: "Usamos \(currentBrand.brand) · \(formattedPrice)")
             }()
 
             if let brandDetail {
@@ -394,7 +394,7 @@ struct CatalogView: View {
             ingredientToDelete = nil
         } catch let domainError as DomainError {
             if domainError.code == "IN_USE" {
-                deleteErrorMessage = "No se puede borrar: una receta lo usa."
+                deleteErrorMessage = String(localized: "No se puede borrar: una receta lo usa.")
             } else {
                 deleteErrorMessage = domainError.detail
             }

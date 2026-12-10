@@ -4,8 +4,8 @@ import KitchenDomain
 
 /// Textos compartidos de "Por marca y a granel" e "Historial de uso".
 enum UsageText {
-    static let bulkName = "A granel o sin marca"
-    static let deletedBrandName = "Marca borrada"
+    static let bulkName = String(localized: "A granel o sin marca")
+    static let deletedBrandName = String(localized: "Marca borrada")
 
     static func brandName(_ presentationId: String?, data: KitchenData) -> String {
         guard let presentationId else { return bulkName }
@@ -17,21 +17,21 @@ enum UsageText {
     /// Cantidad positiva con su unidad base ("500 ml"). Nunca negativa.
     static func amount(_ value: Decimal, baseUnit: BaseUnit) -> String {
         let nonNegative = value < 0 ? Decimal(0) : value
-        return "\(Quantity.format(Qty.text(nonNegative))) \(baseUnit.rawValue)"
+        return "\(Quantity.format(Qty.text(nonNegative))) \(baseUnit.symbol)"
     }
 
     static func spokenAmount(_ value: Decimal, baseUnit: BaseUnit) -> String {
         let nonNegative = value < 0 ? Decimal(0) : value
-        let unit: String = switch baseUnit {
-        case .g: "gramos"
-        case .ml: "mililitros"
-        case .pz: "piezas"
+        let quantity = Quantity.format(Qty.text(nonNegative))
+        return switch baseUnit {
+        case .g: String(localized: "\(quantity) gramos")
+        case .ml: String(localized: "\(quantity) mililitros")
+        case .pz: String(localized: "\(quantity) piezas")
         }
-        return "\(Quantity.format(Qty.text(nonNegative))) \(unit)"
     }
 
     static func orders(_ count: Int) -> String {
-        count == 1 ? "1 pedido" : "\(count) pedidos"
+        count == 1 ? String(localized: "1 pedido") : String(localized: "\(count) pedidos")
     }
 
     static func dateTime(_ date: Date) -> String {
@@ -218,9 +218,9 @@ struct IngredientBrandUsageDetailView: View {
 
     private func orderTitle(_ orderId: String?) -> String {
         guard let orderId, let order = store.data.orders.first(where: { $0.id == orderId && $0.deletedAt == nil }) else {
-            return "Pedido"
+            return String(localized: "Pedido")
         }
-        return "Pedido de \(order.customerName)"
+        return String(localized: "Pedido de \(order.customerName)")
     }
 
     var body: some View {

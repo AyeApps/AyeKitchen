@@ -41,7 +41,7 @@ struct InventoryUnitPicker: View {
                         }
                     } label: {
                         HStack(spacing: Spacing.xs) {
-                            Text(isInMore ? (selectedUnit.map(unitDisplayLabel) ?? "Más unidades") : "Más unidades")
+                            Text(isInMore ? (selectedUnit.map(unitDisplayLabel) ?? String(localized: "Más unidades")) : String(localized: "Más unidades"))
                                 .font(.subheadline.weight(.semibold))
                             Image(systemName: "chevron.down")
                                 .font(.caption2.weight(.bold))
@@ -197,7 +197,7 @@ struct StockMovementSheet: View {
 
     private func brandMenu(selection: Binding<String?>, includeNone: Bool) -> some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
-            Text(includeNone ? "Marca (opcional)" : "Marca")
+            Text(includeNone ? String(localized: "Marca (opcional)") : String(localized: "Marca"))
                 .font(.subheadline.weight(.bold))
                 .foregroundStyle(.inkPrimary)
 
@@ -233,7 +233,7 @@ struct StockMovementSheet: View {
                 }
             } label: {
                 HStack(spacing: Spacing.sm) {
-                    Text(selectedName ?? "Sin marca")
+                    Text(selectedName ?? String(localized: "Sin marca"))
                         .font(.body)
                         .foregroundStyle(.inkPrimary)
                         .multilineTextAlignment(.leading)
@@ -245,7 +245,7 @@ struct StockMovementSheet: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .contentShape(Rectangle())
             }
-            .accessibilityLabel(selectedName.map { "Marca: \($0)" } ?? "Marca: sin marca")
+            .accessibilityLabel(selectedName.map { String(localized: "Marca: \($0)") } ?? String(localized: "Marca: sin marca"))
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 18)
             .frame(minHeight: 56)
@@ -298,7 +298,7 @@ struct StockMovementSheet: View {
         } else {
             VStack(alignment: .leading, spacing: Spacing.md) {
                 KitchenTextField(
-                    label: "Cantidad",
+                    label: String(localized: "Cantidad"),
                     text: $model.quantityText,
                     keyboard: .decimalPad
                 )
@@ -326,13 +326,13 @@ struct StockMovementSheet: View {
         )
 
         KitchenTextField(
-            label: "¿Cuánto pagaste en total?",
+            label: String(localized: "¿Cuánto pagaste en total?"),
             text: $model.totalPriceText,
             keyboard: .decimalPad
         )
 
         KitchenTextField(
-            label: "Nota",
+            label: String(localized: "Nota"),
             text: $model.noteText
         )
 
@@ -386,7 +386,7 @@ struct StockMovementSheet: View {
 
         VStack(alignment: .leading, spacing: Spacing.md) {
             KitchenTextField(
-                label: "Cantidad",
+                label: String(localized: "Cantidad"),
                 text: $model.quantityText,
                 keyboard: .decimalPad
             )
@@ -406,7 +406,7 @@ struct StockMovementSheet: View {
         }
 
         KitchenTextField(
-            label: "Comentario",
+            label: String(localized: "Comentario"),
             text: $model.noteText
         )
 
@@ -521,7 +521,7 @@ struct StockMovementSheet: View {
         .onChange(of: model.differenceSign) { model.syncSourcesToDifference() }
 
         KitchenTextField(
-            label: "Nota",
+            label: String(localized: "Nota"),
             text: $model.noteText
         )
     }
@@ -532,7 +532,7 @@ struct StockMovementSheet: View {
         if !notices.isEmpty {
             let shown = Array(notices.prefix(3))
             let lines = shown.map { model.inProcessLineText($0) }
-            let title = "Pedidos en proceso usan este ingrediente"
+            let title = String(localized: "Pedidos en proceso usan este ingrediente")
             VStack(alignment: .leading, spacing: Spacing.sm) {
                 HStack(alignment: .firstTextBaseline, spacing: Spacing.sm) {
                     Image(systemName: "info.circle")
@@ -580,7 +580,7 @@ struct StockMovementSheet: View {
         var parts: [String] = [title]
         parts.append(contentsOf: lines)
         if total > 3 {
-            parts.append("y \(total - 3) más")
+            parts.append(String(localized: "y \(total - 3) más"))
         }
         if let sentence = model.inProcessConsumedSentence {
             parts.append(sentence)
@@ -658,7 +658,7 @@ struct StockMovementSheet: View {
     @ViewBuilder
     private func sourceLineRow(_ line: Binding<SourceLine>) -> some View {
         let current = line.wrappedValue
-        let brandLabel = model.brandName(forId: current.presentationId) ?? "A granel o sin marca"
+        let brandLabel = model.brandName(forId: current.presentationId) ?? String(localized: "A granel o sin marca")
 
         VStack(alignment: .leading, spacing: Spacing.sm) {
             Picker("Motivo", selection: line.reason) {
@@ -696,7 +696,7 @@ struct StockMovementSheet: View {
 
             let amountControls = VStack(alignment: .leading, spacing: Spacing.sm) {
                 KitchenTextField(
-                    label: "Cantidad",
+                    label: String(localized: "Cantidad"),
                     text: line.quantityText,
                     keyboard: .decimalPad
                 )
@@ -751,15 +751,15 @@ struct StockMovementSheet: View {
                     model.setRowEqualToExpected(rowId: current.id)
                 }
             } label: {
-                Text(hasInput ? "Borrar" : "Igual")
+                Text(hasInput ? String(localized: "Borrar") : String(localized: "Igual"))
                     .font(.subheadline.weight(.semibold))
                     .frame(minWidth: 44, minHeight: 44)
                     .contentShape(.rect)
             }
             .tint(Color.accentColor)
             .accessibilityLabel(hasInput
-                ? "Borrar lo escrito de \(model.rowBrandName(current))"
-                : "Dejar \(model.rowBrandName(current)) igual a lo esperado")
+                ? String(localized: "Borrar lo escrito de \(model.rowBrandName(current))")
+                : String(localized: "Dejar \(model.rowBrandName(current)) igual a lo esperado"))
 
             if dynamicTypeSize.isAccessibilitySize {
                 VStack(alignment: .leading, spacing: Spacing.xs) {
@@ -780,7 +780,7 @@ struct StockMovementSheet: View {
 
             let looseControls = VStack(alignment: .leading, spacing: Spacing.sm) {
                 CountAmountField(
-                    label: isBrand ? "Más suelto" : "Hay",
+                    label: isBrand ? String(localized: "Más suelto") : String(localized: "Hay"),
                     prompt: model.loosePlaceholder(current),
                     text: row.quantityText
                 )
@@ -875,7 +875,7 @@ struct StockMovementSheet: View {
             }
             .accessibilityLabel("Medio paquete más")
 
-            Text(current.packagesText == "1" ? "paquete" : "paquetes")
+            Text(current.packagesText == "1" ? String(localized: "paquete") : String(localized: "paquetes"))
                 .font(.subheadline)
                 .foregroundStyle(.inkMuted)
         }

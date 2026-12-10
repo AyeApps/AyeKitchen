@@ -146,7 +146,7 @@ struct ShoppingSetupView: View {
 
     private var bottomActionBar: some View {
         let count = model.selectedOrderIds.count
-        let title = count == 1 ? "Ver lo que falta (1 pedido)" : "Ver lo que falta (\(count) pedidos)"
+        let title = count == 1 ? String(localized: "Ver lo que falta (1 pedido)") : String(localized: "Ver lo que falta (\(count) pedidos)")
 
         return VStack(spacing: 0) {
             Divider()
@@ -167,7 +167,7 @@ struct ShoppingSetupView: View {
         order.items.map { item in
             let qty = Quantity.format(item.quantity)
             if item.soldBy == .unit, let unit = item.unitLabel {
-                return "\(qty) \(unit.rawValue) × \(item.recipeName)"
+                return "\(qty) \(unit.symbol) × \(item.recipeName)"
             }
             return "\(qty) × \(item.recipeName)"
         }

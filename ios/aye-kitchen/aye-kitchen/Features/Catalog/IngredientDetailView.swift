@@ -48,15 +48,15 @@ struct IngredientDetailView: View {
                             ForEach(ingredient.conversions, id: \.unitId) { conversion in
                                 let unit = store.data.costingIndex().unitsById[conversion.unitId]
                                 if ConversionDisplay.isPerPiece(ingredient.baseUnit) {
-                                    let unitAbbr = unit?.abbreviation ?? conversion.unitId
+                                    let unitAbbr = unit?.displayAbbreviation ?? conversion.unitId
                                     let shown = ConversionDisplay.shownAmount(quantityInBase: conversion.quantityInBase, baseUnit: ingredient.baseUnit)
                                     let formatted = Quantity.format(shown ?? conversion.quantityInBase)
                                     Text("1 pieza = \(formatted) \(unitAbbr)")
                                         .font(.body)
                                         .foregroundStyle(.inkPrimary)
                                 } else {
-                                    let unitName = unit?.name ?? conversion.unitId
-                                    Text("1 \(unitName) = \(Quantity.format(conversion.quantityInBase)) \(ingredient.baseUnit.rawValue)")
+                                    let unitName = unit?.displayName ?? conversion.unitId
+                                    Text("1 \(unitName) = \(Quantity.format(conversion.quantityInBase)) \(ingredient.baseUnit.symbol)")
                                         .font(.body)
                                         .foregroundStyle(.inkPrimary)
                                 }

@@ -267,7 +267,7 @@ struct ShoppingListView: View {
         .listRowBackground(Color.surfaceCard)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(rowAccessibilityLabel(for: item, purchase: purchase))
-        .accessibilityAction(named: isChecked ? "Editar compra" : "Palomear compra") {
+        .accessibilityAction(named: isChecked ? String(localized: "Editar compra") : String(localized: "Palomear compra")) {
             Haptics.selection()
             activeItemForEntry = item
         }
@@ -295,7 +295,7 @@ struct ShoppingListView: View {
     @ViewBuilder
     private func suggestionBlock(for item: ShoppingItem, suggested: PurchaseOption) -> some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
-            let suggestionLine = "\(suggested.packages) × \(suggested.price.brand) \(Quantity.format(suggested.coveredQuantity)) \(item.baseUnit.rawValue) · \(Money.format(cents: suggested.totalCents))"
+            let suggestionLine = "\(suggested.packages) × \(suggested.price.brand) \(Quantity.format(suggested.coveredQuantity)) \(item.baseUnit.symbol) · \(Money.format(cents: suggested.totalCents))"
 
             if dynamicTypeSize.isAccessibilitySize {
                 VStack(alignment: .leading, spacing: Spacing.xs) {
@@ -304,7 +304,7 @@ struct ShoppingListView: View {
                         .monospacedDigit()
                         .foregroundStyle(.inkSecondary)
                     if suggested.price.isStale {
-                        Chip("Precio viejo", tone: .warning)
+                        Chip(String(localized: "Precio viejo"), tone: .warning)
                     }
                 }
             } else {
@@ -314,7 +314,7 @@ struct ShoppingListView: View {
                         .monospacedDigit()
                         .foregroundStyle(.inkSecondary)
                     if suggested.price.isStale {
-                        Chip("Precio viejo", tone: .warning)
+                        Chip(String(localized: "Precio viejo"), tone: .warning)
                     }
                 }
             }
@@ -395,8 +395,8 @@ struct ShoppingListView: View {
             DisclosureGroup(isExpanded: $isCoveredExpanded) {
                 ForEach(model.list.covered) { need in
                     let onHand = model.store.data.stockOnHand(ingredientId: need.id)
-                    let neededStr = "\(Quantity.format(need.gross)) \(need.baseUnit.rawValue)"
-                    let haveStr = "\(Quantity.format(Qty.text(onHand))) \(need.baseUnit.rawValue)"
+                    let neededStr = "\(Quantity.format(need.gross)) \(need.baseUnit.symbol)"
+                    let haveStr = "\(Quantity.format(Qty.text(onHand))) \(need.baseUnit.symbol)"
                     Text("\(need.ingredientName): necesitas \(neededStr), tienes \(haveStr)")
                         .font(.subheadline)
                         .foregroundStyle(.inkSecondary)
@@ -413,7 +413,7 @@ struct ShoppingListView: View {
 
     private var bottomBar: some View {
         let count = model.purchases.count
-        let finishLabel = "Terminar compra (\(count))"
+        let finishLabel = String(localized: "Terminar compra (\(count))")
 
         return VStack(spacing: 0) {
             Divider()
@@ -455,45 +455,46 @@ struct ShoppingListView: View {
     // MARK: - Textos y accesibilidad
 
     private func missingDescription(for item: ShoppingItem) -> String {
-        let base = "Te faltan \(Quantity.format(item.missing)) \(item.baseUnit.rawValue)"
+        let amount = "\(Quantity.format(item.missing)) \(item.baseUnit.symbol)"
         if let waste = item.wastePercent {
-            return "\(base) (incluye \(waste)% de merma)"
+            return String(localized: "Te faltan \(amount) (incluye \(waste)% de merma)")
         }
-        return base
+        return String(localized: "Te faltan \(amount)")
     }
 
     private func capturedSummary(for purchase: ShoppingPurchaseDraft) -> String {
         let brand = model.brandName(for: purchase)
         let total = purchase.packages * purchase.packagePriceCents
-        return "Compraste \(purchase.packages) × \(brand) a \(Money.format(cents: purchase.packagePriceCents)) = \(Money.format(cents: total))"
+        return String(localized: "Compraste \(purchase.packages) × \(brand) a \(Money.format(cents: purchase.packagePriceCents)) = \(Money.format(cents: total))")
     }
 
     private func cheapestCallout(option: PurchaseOption, perUnitText: String, baseUnit: BaseUnit) -> String {
-        let unitWord: String = switch baseUnit {
-        case .g: "kilo"
-        case .ml: "litro"
-        case .pz: "pieza"
-        }
         let brandPart: String
         if let sup = option.price.supplierName, !sup.isEmpty {
-            brandPart = "\(option.price.brand) en \(sup)"
+            brandPart = String(localized: "\(option.price.brand) en \(sup)")
         } else {
             brandPart = option.price.brand
         }
-        let leftoverText = "\(Quantity.format(option.leftover)) \(baseUnit.rawValue)"
-        return "Más barato por \(unitWord): \(brandPart) (\(perUnitText)), pero compras \(leftoverText) de más"
+        let leftoverText = "\(Quantity.format(option.leftover)) \(baseUnit.symbol)"
+        return switch baseUnit {
+        case .g: String(localized: "Más barato por kilo: \(brandPart) (\(perUnitText)), pero compras \(leftoverText) de más")
+        case .ml: String(localized: "Más barato por litro: \(brandPart) (\(perUnitText)), pero compras \(leftoverText) de más")
+        case .pz: String(localized: "Más barato por pieza: \(brandPart) (\(perUnitText)), pero compras \(leftoverText) de más")
+        }
     }
 
     private func rowAccessibilityLabel(for item: ShoppingItem, purchase: ShoppingPurchaseDraft?) -> String {
         if let purchase {
-            return "\(item.ingredientName), \(capturedSummary(for: purchase)), palomeado"
+            return String(localized: "\(item.ingredientName), \(capturedSummary(for: purchase)), palomeado")
         }
         let missing = missingDescription(for: item)
         if let suggested = item.suggested {
-            let pkgWord = suggested.packages == 1 ? "paquete" : "paquetes"
-            return "\(item.ingredientName), \(missing), sugerido \(suggested.packages) \(pkgWord) \(suggested.price.brand) por \(Money.format(cents: suggested.totalCents)), sin palomear"
+            let total = Money.format(cents: suggested.totalCents)
+            return suggested.packages == 1
+                ? String(localized: "\(item.ingredientName), \(missing), sugerido \(suggested.packages) paquete \(suggested.price.brand) por \(total), sin palomear")
+                : String(localized: "\(item.ingredientName), \(missing), sugerido \(suggested.packages) paquetes \(suggested.price.brand) por \(total), sin palomear")
         }
-        return "\(item.ingredientName), \(missing), sin precio registrado, sin palomear"
+        return String(localized: "\(item.ingredientName), \(missing), sin precio registrado, sin palomear")
     }
 }
 

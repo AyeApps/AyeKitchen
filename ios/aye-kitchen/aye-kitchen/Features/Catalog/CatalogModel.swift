@@ -7,11 +7,11 @@ extension BaseUnit {
     var buyingUnitDescription: String {
         switch self {
         case .g:
-            "Se pesa (g)"
+            String(localized: "Se pesa (g)")
         case .ml:
-            "Es líquido (ml)"
+            String(localized: "Es líquido (ml)")
         case .pz:
-            "Se cuenta (piezas)"
+            String(localized: "Se cuenta (piezas)")
         }
     }
 }
@@ -113,7 +113,7 @@ struct CatalogSection: Identifiable, Sendable {
             result.sort { $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending }
 
             if !others.isEmpty {
-                result.append(CatalogSection(id: "__otros__", title: "Otros", items: others))
+                result.append(CatalogSection(id: "__otros__", title: String(localized: "Otros"), items: others))
             }
 
             return result

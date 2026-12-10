@@ -65,8 +65,8 @@ import Observation
 
         let sampleFormatted = Quantity.format(Qty.text(sampleAmount))
         let grossFormatted = Quantity.format(Qty.text(rounded))
-        let unit = ingredient.baseUnit.rawValue
-        return "Para usar \(sampleFormatted) \(unit) compras \(grossFormatted) \(unit)."
+        let unit = ingredient.baseUnit.symbol
+        return String(localized: "Para usar \(sampleFormatted) \(unit) compras \(grossFormatted) \(unit).")
     }
 
     var canSave: Bool {
@@ -133,7 +133,7 @@ struct InventorySettingsSheet: View {
                 VStack(alignment: .leading, spacing: Spacing.xl) {
                     VStack(alignment: .leading, spacing: Spacing.md) {
                         KitchenTextField(
-                            label: "Avísame si tengo menos de",
+                            label: String(localized: "Avísame si tengo menos de"),
                             text: $model.minStockText,
                             keyboard: .decimalPad
                         )
@@ -151,7 +151,7 @@ struct InventorySettingsSheet: View {
 
                     VStack(alignment: .leading, spacing: Spacing.sm) {
                         KitchenTextField(
-                            label: "Merma al preparar (%)",
+                            label: String(localized: "Merma al preparar (%)"),
                             text: $model.wastePercentText,
                             keyboard: .numberPad
                         )

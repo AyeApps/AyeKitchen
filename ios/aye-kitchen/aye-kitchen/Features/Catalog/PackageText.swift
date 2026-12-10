@@ -18,9 +18,9 @@ public func packageText(for presentation: CatalogPresentation) -> String {
        let packItemQuantity = presentation.packItemQuantity {
         let countStr = Quantity.format("\(packCount)")
         let itemQtyStr = Quantity.format(packItemQuantity)
-        return "\(countStr) × \(itemQtyStr) \(presentation.baseUnit.rawValue)"
+        return "\(countStr) × \(itemQtyStr) \(presentation.baseUnit.symbol)"
     } else {
         let pkgQty = Quantity.format(presentation.packageQuantity)
-        return "\(pkgQty) \(presentation.baseUnit.rawValue)"
+        return "\(pkgQty) \(presentation.baseUnit.symbol)"
     }
 }

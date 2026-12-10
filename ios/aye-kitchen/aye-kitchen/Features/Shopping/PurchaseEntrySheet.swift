@@ -54,7 +54,7 @@ struct PurchaseEntrySheet: View {
             if let pres = presentationsById[pid] {
                 pkgDesc = packageText(for: pres)
             } else {
-                pkgDesc = "\(Quantity.format(option.price.packageQuantity)) \(item.baseUnit.rawValue)"
+                pkgDesc = "\(Quantity.format(option.price.packageQuantity)) \(item.baseUnit.symbol)"
             }
             let title: String
             if let sup = option.price.supplierName, !sup.isEmpty {
@@ -230,7 +230,7 @@ struct PurchaseEntrySheet: View {
     private var newBrandSection: some View {
         VStack(alignment: .leading, spacing: Spacing.lg) {
             KitchenTextField(
-                label: "Marca",
+                label: String(localized: "Marca"),
                 text: $newBrandName,
                 capitalization: .words
             )
@@ -300,7 +300,7 @@ struct PurchaseEntrySheet: View {
     private var packageUnitPicker: some View {
         Picker("Unidad del paquete", selection: $selectedPackageUnitId) {
             ForEach(compatibleUnits) { unit in
-                Text(unit.abbreviation).tag(unit.id)
+                Text(unit.displayAbbreviation).tag(unit.id)
             }
         }
         .pickerStyle(.menu)
@@ -338,7 +338,7 @@ struct PurchaseEntrySheet: View {
     private var priceSection: some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
             KitchenTextField(
-                label: "Precio de un paquete",
+                label: String(localized: "Precio de un paquete"),
                 text: $priceText,
                 keyboard: .decimalPad
             )

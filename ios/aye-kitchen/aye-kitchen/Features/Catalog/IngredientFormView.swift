@@ -9,8 +9,8 @@ enum IngredientFormMode: Sendable, Equatable {
 
     var title: String {
         switch self {
-        case .create: "Nuevo ingrediente"
-        case .edit: "Editar ingrediente"
+        case .create: String(localized: "Nuevo ingrediente")
+        case .edit: String(localized: "Editar ingrediente")
         }
     }
 }
@@ -199,8 +199,8 @@ struct IngredientFormDraft: Codable, Equatable {
                 let index = store.data.costingIndex()
                 self.conversions = ingredient.conversions.map {
                     let unit = index.unitsById[$0.unitId]
-                    let uName = unit?.name ?? $0.unitId
-                    let uAbbr = unit?.abbreviation ?? $0.unitId
+                    let uName = unit?.displayName ?? $0.unitId
+                    let uAbbr = unit?.displayAbbreviation ?? $0.unitId
                     let shown = ConversionDisplay.shownAmount(quantityInBase: $0.quantityInBase, baseUnit: ingredient.baseUnit)
                     let shownText = Quantity.format(shown ?? $0.quantityInBase)
                     return FormConversion(
@@ -272,8 +272,8 @@ struct IngredientFormDraft: Codable, Equatable {
 
         for convDraft in draft.conversions {
             let unit = availableUnits.first(where: { $0.id == convDraft.unitId })
-            let uName = unit?.name ?? convDraft.unitId
-            let uAbbr = unit?.abbreviation ?? convDraft.unitId
+            let uName = unit?.displayName ?? convDraft.unitId
+            let uAbbr = unit?.displayAbbreviation ?? convDraft.unitId
 
             let originalInBase: String?
             let originalShown: String?
@@ -413,8 +413,8 @@ struct IngredientFormDraft: Codable, Equatable {
                 FormConversion(
                     id: unit.id,
                     unitId: unit.id,
-                    unitName: unit.name,
-                    unitAbbreviation: unit.abbreviation,
+                    unitName: unit.displayName,
+                    unitAbbreviation: unit.displayAbbreviation,
                     quantityText: formattedText,
                     isInvalid: false,
                     originalQuantityInBase: nil,
@@ -459,8 +459,8 @@ struct IngredientFormDraft: Codable, Equatable {
                 FormConversion(
                     id: unit.id,
                     unitId: unit.id,
-                    unitName: unit.name,
-                    unitAbbreviation: unit.abbreviation,
+                    unitName: unit.displayName,
+                    unitAbbreviation: unit.displayAbbreviation,
                     quantityText: formattedText,
                     isInvalid: false,
                     originalQuantityInBase: nil,
@@ -489,19 +489,19 @@ struct IngredientFormDraft: Codable, Equatable {
     var baseUnitHelpText: String {
         switch baseUnit {
         case .g:
-            "Harina, azúcar, mantequilla, queso. En tus recetas usas g, kg o tazas."
+            String(localized: "Harina, azúcar, mantequilla, queso. En tus recetas usas g, kg o tazas.")
         case .ml:
-            "Leche, aceite, crema, vainilla. En tus recetas usas ml, litros o cucharadas."
+            String(localized: "Leche, aceite, crema, vainilla. En tus recetas usas ml, litros o cucharadas.")
         case .pz:
-            "Huevos, latas, tortillas: lo que cuentas uno por uno."
+            String(localized: "Huevos, latas, tortillas: lo que cuentas uno por uno.")
         }
     }
 
     var saveButtonTitle: String {
         if hasSavedIngredientWithoutPrice {
-            return "Listo"
+            return String(localized: "Listo")
         }
-        return "Guardar"
+        return String(localized: "Guardar")
     }
 
     var isSaveDisabled: Bool {
@@ -524,8 +524,8 @@ struct IngredientFormDraft: Codable, Equatable {
             FormConversion(
                 id: unit.id,
                 unitId: unit.id,
-                unitName: unit.name,
-                unitAbbreviation: unit.abbreviation,
+                unitName: unit.displayName,
+                unitAbbreviation: unit.displayAbbreviation,
                 quantityText: "",
                 isInvalid: false,
                 originalQuantityInBase: nil,
@@ -558,7 +558,7 @@ struct IngredientFormDraft: Codable, Equatable {
         }
 
         if hasInvalidQuantity {
-            errorMessage = "Revisa las cantidades marcadas en las equivalencias."
+            errorMessage = String(localized: "Revisa las cantidades marcadas en las equivalencias.")
             return nil
         }
 
@@ -580,7 +580,7 @@ struct IngredientFormDraft: Codable, Equatable {
             isPackageQuantityInvalid = !qtyValid
 
             if !priceValid || !qtyValid {
-                errorMessage = "Revisa el precio y el tamaño del paquete."
+                errorMessage = String(localized: "Revisa el precio y el tamaño del paquete.")
                 return nil
             }
 
@@ -685,7 +685,7 @@ struct IngredientFormDraft: Codable, Equatable {
                             DraftStore.shared.discard(draftKey)
                         }
                         onIngredientCreated?(createdIngredient)
-                        errorMessage = "Guardamos el ingrediente, pero no el precio. Agrégalo desde Marcas en el ingrediente."
+                        errorMessage = String(localized: "Guardamos el ingrediente, pero no el precio. Agrégalo desde Marcas en el ingrediente.")
                         return nil
                     }
                 } else {
@@ -726,11 +726,11 @@ struct IngredientFormDraft: Codable, Equatable {
     private func handleDomainError(_ error: DomainError) {
         switch error.code {
         case "DUPLICATE_NAME":
-            errorMessage = "Ya tienes un ingrediente con ese nombre."
+            errorMessage = String(localized: "Ya tienes un ingrediente con ese nombre.")
         case "IN_USE":
-            errorMessage = "No se puede: ya tiene marcas o una receta lo usa con esa medida."
+            errorMessage = String(localized: "No se puede: ya tiene marcas o una receta lo usa con esa medida.")
         case "INVALID_REFERENCE":
-            errorMessage = "Una de las unidades ya no existe. Vuelve a abrir el formulario."
+            errorMessage = String(localized: "Una de las unidades ya no existe. Vuelve a abrir el formulario.")
         default:
             errorMessage = error.detail
         }
@@ -1026,12 +1026,12 @@ struct IngredientFormView: View {
     private var autofilledConversionsName: String? {
         guard model.conversions.contains(where: { model.isConversionSuggested($0) }) else { return nil }
         let trimmed = model.name.trimmingCharacters(in: .whitespacesAndNewlines)
-        return trimmed.isEmpty ? "este ingrediente" : trimmed
+        return trimmed.isEmpty ? String(localized: "este ingrediente") : trimmed
     }
 
     private var nameField: some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
-            KitchenTextField(label: "Nombre", text: $model.name)
+            KitchenTextField(label: String(localized: "Nombre"), text: $model.name)
 
             if model.isCreateMode, model.appliedSuggestion != nil {
                 Text("Llenamos el grupo, cómo se mide y las equivalencias con valores comunes. Cámbialos si los tuyos son distintos; para más precisión, pésalo en tu báscula.")
@@ -1175,7 +1175,7 @@ struct IngredientFormView: View {
 
         return VStack(alignment: .leading, spacing: Spacing.xs) {
             KitchenTextField(
-                label: "Grupo",
+                label: String(localized: "Grupo"),
                 text: $model.group,
                 capitalization: .words
             )
@@ -1239,8 +1239,8 @@ struct IngredientFormView: View {
     @ViewBuilder
     private func conversionRow(for conversion: Binding<FormConversion>) -> some View {
         let isPerPiece = ConversionDisplay.isPerPiece(model.baseUnit)
-        let leftLabel = isPerPiece ? "1 pieza =" : "1 \(conversion.wrappedValue.unitName) ="
-        let rightLabel = isPerPiece ? conversion.wrappedValue.unitAbbreviation : model.baseUnit.rawValue
+        let leftLabel = isPerPiece ? String(localized: "1 pieza =") : String(localized: "1 \(conversion.wrappedValue.unitName) =")
+        let rightLabel = isPerPiece ? conversion.wrappedValue.unitAbbreviation : model.baseUnit.symbol
         let isSuggested = model.isConversionSuggested(conversion.wrappedValue)
 
         if dynamicTypeSize.isAccessibilitySize {
@@ -1320,7 +1320,7 @@ struct IngredientFormView: View {
     private var brandField: some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
             KitchenTextField(
-                label: "Marca",
+                label: String(localized: "Marca"),
                 text: $model.brandText
             )
             Text("Ej. Selecta, Lala…")
@@ -1413,11 +1413,11 @@ struct UnitPickerSheet: View {
                             dismiss()
                         } label: {
                             HStack {
-                                Text(unit.name)
+                                Text(unit.displayName)
                                     .font(.body)
                                     .foregroundStyle(.inkPrimary)
                                 Spacer()
-                                Text(unit.abbreviation)
+                                Text(unit.displayAbbreviation)
                                     .font(.subheadline)
                                     .foregroundStyle(.inkMuted)
                             }

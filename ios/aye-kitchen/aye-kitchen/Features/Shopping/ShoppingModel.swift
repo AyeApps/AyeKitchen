@@ -12,9 +12,9 @@ enum ShoppingRangeChoice: String, Codable, CaseIterable, Identifiable, Sendable 
 
     var label: String {
         switch self {
-        case .week: "7 días"
-        case .twoWeeks: "14 días"
-        case .custom: "Elegir"
+        case .week: String(localized: "7 días")
+        case .twoWeeks: String(localized: "14 días")
+        case .custom: String(localized: "Elegir")
         }
     }
 
@@ -174,11 +174,11 @@ final class ShoppingModel {
            let pres = store.data.presentations.first(where: { $0.id == presId }) {
             return pres.brand
         }
-        return "Marca"
+        return String(localized: "Marca")
     }
 
     func ingredientName(for ingredientId: String) -> String {
-        store.data.ingredients.first(where: { $0.id == ingredientId })?.name ?? "Ingrediente"
+        store.data.ingredients.first(where: { $0.id == ingredientId })?.name ?? String(localized: "Ingrediente")
     }
 
     /// Construye un `ShoppingItem` de respaldo cuando una compra ya está en el carrito pero salió de la lista.

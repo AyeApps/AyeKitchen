@@ -10,8 +10,8 @@ enum BrandFormMode: Sendable, Equatable {
 
     var title: String {
         switch self {
-        case .create: "Nueva marca"
-        case .edit: "Editar marca"
+        case .create: String(localized: "Nueva marca")
+        case .edit: String(localized: "Editar marca")
         }
     }
 }
@@ -226,7 +226,7 @@ enum BrandFormMode: Sendable, Equatable {
             }
         } catch let domainError as DomainError {
             if domainError.code == "INVALID_REFERENCE" {
-                errorMessage = "Esa tienda o unidad ya no existe. Vuelve a abrir el formulario."
+                errorMessage = String(localized: "Esa tienda o unidad ya no existe. Vuelve a abrir el formulario.")
             } else {
                 errorMessage = domainError.detail
             }
@@ -312,7 +312,7 @@ struct BrandFormView: View {
 
     private var brandField: some View {
         KitchenTextField(
-            label: "Marca",
+            label: String(localized: "Marca"),
             text: $model.brandText
         )
     }
@@ -328,7 +328,7 @@ struct BrandFormView: View {
     private var priceField: some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
             KitchenTextField(
-                label: "Precio",
+                label: String(localized: "Precio"),
                 text: $model.priceText,
                 keyboard: .decimalPad
             )

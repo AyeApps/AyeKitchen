@@ -231,7 +231,9 @@ struct IngredientInventorySection: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(
-            "\(name), \(UsageText.spokenAmount(row.expected, baseUnit: baseUnit))" + (row.isApproximate ? ", aproximado" : "")
+            row.isApproximate
+                ? String(localized: "\(name), \(UsageText.spokenAmount(row.expected, baseUnit: baseUnit)), aproximado")
+                : "\(name), \(UsageText.spokenAmount(row.expected, baseUnit: baseUnit))"
         )
     }
 
@@ -259,7 +261,7 @@ struct IngredientInventorySection: View {
     @ViewBuilder
     private func settingsRows(stock: IngredientStock) -> some View {
         if let minStock = stock.minStock {
-            let minText = "Mínimo: \(Quantity.format(minStock)) \(stock.baseUnit.rawValue)"
+            let minText = String(localized: "Mínimo: \(Quantity.format(minStock)) \(stock.baseUnit.symbol)")
 
             Group {
                 if dynamicTypeSize.isAccessibilitySize {
@@ -270,7 +272,7 @@ struct IngredientInventorySection: View {
                             .foregroundStyle(.inkPrimary)
 
                         if stock.isBelowMin {
-                            Chip("Bajo el mínimo", tone: .warning)
+                            Chip(String(localized: "Bajo el mínimo"), tone: .warning)
                         }
                     }
                 } else {
@@ -283,7 +285,7 @@ struct IngredientInventorySection: View {
                         Spacer()
 
                         if stock.isBelowMin {
-                            Chip("Bajo el mínimo", tone: .warning)
+                            Chip(String(localized: "Bajo el mínimo"), tone: .warning)
                         }
                     }
                 }

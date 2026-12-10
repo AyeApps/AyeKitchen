@@ -56,7 +56,7 @@ struct ShoppingSummarySheet: View {
             }
 
             let key = supplierId ?? "__none__"
-            let title = supplierName ?? "Sin tienda"
+            let title = supplierName ?? String(localized: "Sin tienda")
             let line = PurchaseLine(
                 id: purchase.ingredientId,
                 ingredientName: ingredientName,

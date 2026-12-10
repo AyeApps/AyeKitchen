@@ -53,7 +53,7 @@ private struct PriceComparisonRow: View {
     var body: some View {
         let titleText = brandAndStoreTitle
         let unitPriceText = Money.formatPerUnit(costPerBaseUnit: price.pricePerBaseUnit, baseUnit: baseUnit)
-        let packageDetail = "Paquete de \(Quantity.format(price.packageQuantity)) \(baseUnit.rawValue) a \(Money.format(cents: price.priceCents))"
+        let packageDetail = String(localized: "Paquete de \(Quantity.format(price.packageQuantity)) \(baseUnit.symbol) a \(Money.format(cents: price.priceCents))")
         let ageText = staleAgeText
 
         Group {
@@ -135,11 +135,11 @@ private struct PriceComparisonRow: View {
     private var staleAgeText: String? {
         guard price.isStale, let days = price.ageDays else { return nil }
         if days <= 0 {
-            return "hoy"
+            return String(localized: "hoy")
         } else if days == 1 {
-            return "hace 1 día"
+            return String(localized: "hace 1 día")
         } else {
-            return "hace \(days) días"
+            return String(localized: "hace \(days) días")
         }
     }
 
@@ -147,10 +147,10 @@ private struct PriceComparisonRow: View {
     private var chipsView: some View {
         HStack(spacing: Spacing.xs) {
             if isCheapest {
-                Chip("Más barato", tone: .success)
+                Chip(String(localized: "Más barato"), tone: .success)
             }
             if price.isStale {
-                Chip("Precio viejo", tone: .warning)
+                Chip(String(localized: "Precio viejo"), tone: .warning)
             }
         }
     }
@@ -162,10 +162,10 @@ private struct PriceComparisonRow: View {
         }
         parts.append(packageDetail)
         if isCheapest {
-            parts.append("más barato")
+            parts.append(String(localized: "más barato"))
         }
         if price.isStale {
-            parts.append("precio viejo")
+            parts.append(String(localized: "precio viejo"))
             if let ageText {
                 parts.append(ageText)
             }
