@@ -52,40 +52,18 @@ public struct IngredientSuggestion: Sendable, Hashable {
 public enum IngredientSuggestions {
     /// Sugerencia para un nombre escrito por la persona, o nulo si no se reconoce.
     /// Reglas en el spec K9 (`docs/agy/2026-11-18/K9-sugerencias-por-nombre.md`).
-    public static func match(name: String) -> IngredientSuggestion? {
+    /// Con `language` "en" busca en la tabla en inglés (K18) y devuelve el grupo en inglés;
+    /// cualquier otro valor usa la tabla en español.
+    public static func match(name: String, language: String = KitchenLocale.language) -> IngredientSuggestion? {
         let rawKey = KitchenData.catalogGroupKey(name)
         guard !rawKey.isEmpty else { return nil }
 
-        // Coincidencia exacta con la clave tal cual (gana sobre cualquier otra por regla 5)
-        if let exact = exactNameLookup[rawKey] {
-            return exact.suggestion
+        if language == "en" {
+            // El teclado del iPhone escribe el apóstrofo tipográfico; la tabla usa el simple.
+            let key = rawKey.replacingOccurrences(of: "\u{2019}", with: "'")
+            return englishIndex.match(key, variants: englishPluralVariants(for: key))
         }
-
-        let variants = pluralVariants(for: rawKey)
-        var bestCandidate: Candidate?
-
-        for variant in variants {
-            for item in indexedTable {
-                let isMatch = (variant == item.key) || variant.hasPrefix(item.key + " ")
-                if isMatch {
-                    let candidate = Candidate(
-                        suggestion: item.suggestion,
-                        suggestionIndex: item.suggestionIndex,
-                        length: item.key.count,
-                        isExactRawMatch: false
-                    )
-                    if let best = bestCandidate {
-                        if candidate.isBetterThan(best) {
-                            bestCandidate = candidate
-                        }
-                    } else {
-                        bestCandidate = candidate
-                    }
-                }
-            }
-        }
-
-        return bestCandidate?.suggestion
+        return spanishIndex.match(rawKey, variants: pluralVariants(for: rawKey))
     }
 
     // MARK: - Estructuras y funciones privadas para búsqueda (K9)
@@ -113,31 +91,64 @@ public enum IngredientSuggestions {
         }
     }
 
-    private static let indexedTable: [IndexedName] = {
-        var list: [IndexedName] = []
-        for (index, suggestion) in all.enumerated() {
-            for name in suggestion.names {
-                let key = KitchenData.catalogGroupKey(name)
-                if !key.isEmpty {
-                    list.append(IndexedName(key: key, suggestionIndex: index, suggestion: suggestion))
-                }
-            }
-        }
-        return list
-    }()
+    /// Una tabla lista para buscar por nombre.
+    private struct NameIndex: Sendable {
+        let names: [IndexedName]
+        let exact: [String: IngredientSuggestion]
 
-    private static let exactNameLookup: [String: (index: Int, suggestion: IngredientSuggestion)] = {
-        var map: [String: (index: Int, suggestion: IngredientSuggestion)] = [:]
-        for (index, suggestion) in all.enumerated() {
-            for name in suggestion.names {
-                let key = KitchenData.catalogGroupKey(name)
-                if !key.isEmpty && map[key] == nil {
-                    map[key] = (index: index, suggestion: suggestion)
+        init(_ table: [IngredientSuggestion]) {
+            var list: [IndexedName] = []
+            var map: [String: IngredientSuggestion] = [:]
+            for (index, suggestion) in table.enumerated() {
+                for name in suggestion.names {
+                    let key = KitchenData.catalogGroupKey(name)
+                    if !key.isEmpty {
+                        list.append(IndexedName(key: key, suggestionIndex: index, suggestion: suggestion))
+                        if map[key] == nil {
+                            map[key] = suggestion
+                        }
+                    }
                 }
             }
+            names = list
+            exact = map
         }
-        return map
-    }()
+
+        func match(_ rawKey: String, variants: [String]) -> IngredientSuggestion? {
+            // Coincidencia exacta con la clave tal cual (gana sobre cualquier otra por regla 5)
+            if let suggestion = exact[rawKey] {
+                return suggestion
+            }
+
+            var bestCandidate: Candidate?
+
+            for variant in variants {
+                for item in names {
+                    let isMatch = (variant == item.key) || variant.hasPrefix(item.key + " ")
+                    if isMatch {
+                        let candidate = Candidate(
+                            suggestion: item.suggestion,
+                            suggestionIndex: item.suggestionIndex,
+                            length: item.key.count,
+                            isExactRawMatch: false
+                        )
+                        if let best = bestCandidate {
+                            if candidate.isBetterThan(best) {
+                                bestCandidate = candidate
+                            }
+                        } else {
+                            bestCandidate = candidate
+                        }
+                    }
+                }
+            }
+
+            return bestCandidate?.suggestion
+        }
+    }
+
+    private static let spanishIndex = NameIndex(all)
+    private static let englishIndex = NameIndex(english)
 
     private static func pluralVariants(for key: String) -> [String] {
         let words = key.components(separatedBy: " ").filter { !$0.isEmpty }
