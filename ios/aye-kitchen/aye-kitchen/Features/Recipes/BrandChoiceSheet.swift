@@ -69,7 +69,7 @@ struct BrandChoiceSheet: View {
                     } else {
                         VStack(alignment: .leading, spacing: Spacing.md) {
                             brandsList
-                            addBrandButton(title: "Agregar otra marca")
+                            addBrandButton(title: String(localized: "Agregar otra marca"))
                         }
                     }
 
@@ -127,7 +127,7 @@ struct BrandChoiceSheet: View {
                 .font(.body)
                 .foregroundStyle(.inkMuted)
 
-            addBrandButton(title: "Agregar marca")
+            addBrandButton(title: String(localized: "Agregar marca"))
         }
         .padding(.vertical, Spacing.md)
     }
@@ -165,11 +165,11 @@ struct BrandChoiceSheet: View {
     }
 
     private var firstRowTitle: String {
-        isBaseVersion ? "La que usamos por defecto" : "Como en la base"
+        isBaseVersion ? String(localized: "La que usamos por defecto") : String(localized: "Como en la base")
     }
 
     private var firstRowSubtitle: String {
-        isBaseVersion ? "Usa la marca vigente del ingrediente" : "Usa la marca que tiene la receta"
+        isBaseVersion ? String(localized: "Usa la marca vigente del ingrediente") : String(localized: "Usa la marca que tiene la receta")
     }
 
     private var firstChoiceRow: some View {
@@ -287,9 +287,9 @@ struct BrandChoiceSheet: View {
         let pkgStr = packageText(for: p)
         let packageSummary: String = {
             if let cents = p.latestPriceCents {
-                return "\(Money.format(cents: cents)) por \(pkgStr)"
+                return String(localized: "\(Money.format(cents: cents)) por \(pkgStr)")
             } else {
-                return "Sin precio registrado por \(pkgStr)"
+                return String(localized: "Sin precio registrado por \(pkgStr)")
             }
         }()
 

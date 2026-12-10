@@ -8,6 +8,13 @@ enum RecipeItemPickerTab: String, CaseIterable, Identifiable, Sendable {
     case myRecipes = "Mis recetas"
 
     var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .ingredients: String(localized: "Ingredientes")
+        case .myRecipes: String(localized: "Mis recetas")
+        }
+    }
 }
 
 @Observable
@@ -55,17 +62,17 @@ final class RecipeItemPickerModel {
 
     static func ingredientSubtitle(for baseUnit: BaseUnit) -> String {
         switch baseUnit {
-        case .g: "Por peso (g)"
-        case .ml: "Por volumen (ml)"
-        case .pz: "Por pieza"
+        case .g: String(localized: "Por peso (g)")
+        case .ml: String(localized: "Por volumen (ml)")
+        case .pz: String(localized: "Por pieza")
         }
     }
 
     static func recipeSubtitle(for yieldUnit: BaseUnit) -> String {
         switch yieldUnit {
-        case .g: "Rinde en gramos"
-        case .ml: "Rinde en mililitros"
-        case .pz: "Rinde en piezas"
+        case .g: String(localized: "Rinde en gramos")
+        case .ml: String(localized: "Rinde en mililitros")
+        case .pz: String(localized: "Rinde en piezas")
         }
     }
 }

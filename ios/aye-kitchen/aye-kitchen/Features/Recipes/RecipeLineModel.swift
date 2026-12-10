@@ -48,30 +48,43 @@ enum LineTarget: Hashable, Sendable, Identifiable {
 
 func unitDisplayLabel(for unit: KitchenUnit) -> String {
     if unit.abbreviation == "tz" {
-        return "taza"
+        return String(localized: "taza")
     }
-    return unit.abbreviation
+    return unit.displayAbbreviation
 }
 
 func unitDisplayPlural(for unit: KitchenUnit, qty: String) -> String {
     let isSingle = (Quantity.parse(qty) == "1")
     let lower = unit.abbreviation.lowercased()
     if lower == "tz" {
-        return isSingle ? "taza" : "tazas"
+        return isSingle ? String(localized: "taza") : String(localized: "tazas")
     } else if lower == "cda" {
-        return isSingle ? "cda" : "cdas"
+        return isSingle ? String(localized: "cda") : String(localized: "cdas")
     } else if lower == "cdta" {
-        return isSingle ? "cdta" : "cdtas"
+        return isSingle ? String(localized: "cdta") : String(localized: "cdtas")
     } else if lower == "pz" {
-        return isSingle ? "pz" : "pzs"
+        return isSingle ? String(localized: "pz") : String(localized: "pzs")
     } else if lower == "doc" {
-        return isSingle ? "docena" : "docenas"
+        return isSingle ? String(localized: "docena") : String(localized: "docenas")
     }
-    return unit.abbreviation
+    return unit.displayAbbreviation
 }
 
 func equivalenceQuestionText(ingredientName: String, baseUnit: BaseUnit, unitName: String) -> String {
     let lowerName = ingredientName.lowercased()
+
+    // En inglés no hay artículo que calcular: cada caso es una frase completa aparte.
+    if KitchenLocale.language == "en" {
+        switch baseUnit {
+        case .g:
+            return String(localized: "Compras \(lowerName) por gramos. ¿Cuánto pesa 1 \(unitName) de \(lowerName)? Solo te lo preguntamos una vez.")
+        case .ml:
+            return String(localized: "Compras \(lowerName) por mililitros. ¿Cuánto mide 1 \(unitName) de \(lowerName)? Solo te lo preguntamos una vez.")
+        case .pz:
+            return String(localized: "Compras \(lowerName) por piezas. ¿Cuánto es 1 pieza de \(lowerName) en \(unitName)? Solo te lo preguntamos una vez.")
+        }
+    }
+
     let article: String
     if lowerName.hasPrefix("el ") || lowerName.hasPrefix("la ") || lowerName.hasPrefix("los ") || lowerName.hasPrefix("las ") {
         article = ""
@@ -280,10 +293,12 @@ final class RecipeLineModel {
         if let cents = p.latestPriceCents {
             let priceFormatted = Money.format(cents: cents)
             let pkgStr = packageText(for: p)
-            let label = (p.id == pinnedPresentationId) ? "marca fijada" : "el precio más reciente"
-            return "\(priceFormatted) por \(pkgStr) · \(label)"
+            if p.id == pinnedPresentationId {
+                return String(localized: "\(priceFormatted) por \(pkgStr) · marca fijada")
+            }
+            return String(localized: "\(priceFormatted) por \(pkgStr) · el precio más reciente")
         }
-        return "Sin precio registrado"
+        return String(localized: "Sin precio registrado")
     }
 
     // MARK: - Resumen de equivalencia y costo estimado
@@ -327,9 +342,9 @@ final class RecipeLineModel {
         let unitLabel = unitDisplayPlural(for: unit, qty: quantityText)
 
         if let inBase = quantityInBase {
-            let baseUnitStr = target.baseUnit.rawValue
+            let baseUnitStr = target.baseUnit.symbol
             let formattedBase = Quantity.format("\(inBase)")
-            if unit.abbreviation == baseUnitStr {
+            if unit.abbreviation == target.baseUnit.rawValue {
                 return "\(formattedQty) \(baseUnitStr)"
             } else {
                 return "\(formattedQty) \(unitLabel) = \(formattedBase) \(baseUnitStr)"
@@ -359,16 +374,16 @@ final class RecipeLineModel {
 
     func saveLine() throws -> RecipeEditorLine {
         guard let parsedQty = Quantity.parse(quantityText) else {
-            throw DomainError.invalidValue(detail: "Cantidad no válida")
+            throw DomainError.invalidValue(detail: String(localized: "Cantidad no válida"))
         }
         guard let selectedUnit else {
-            throw DomainError.invalidValue(detail: "Unidad no válida")
+            throw DomainError.invalidValue(detail: String(localized: "Unidad no válida"))
         }
 
         if case .ingredient(let ing) = target, !isUnitConvertible {
             guard let eqShown = Quantity.parse(equivalenceQuantity),
                   let inBase = ConversionDisplay.quantityInBase(fromShown: eqShown, baseUnit: ing.baseUnit) else {
-                throw DomainError.invalidValue(detail: "Falta responder la pregunta de equivalencia")
+                throw DomainError.invalidValue(detail: String(localized: "Falta responder la pregunta de equivalencia"))
             }
             isSavingEquivalence = true
             defer { isSavingEquivalence = false }
@@ -394,7 +409,7 @@ final class RecipeLineModel {
             refName: target.name,
             quantity: parsedQty,
             unitId: selectedUnit.id,
-            unitName: selectedUnit.name,
+            unitName: selectedUnit.displayName,
             pinnedPresentationId: pinnedPresentationId,
             pinnedBrandName: brandName
         )

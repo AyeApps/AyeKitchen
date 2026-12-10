@@ -35,7 +35,7 @@ struct RecipeItemPicker: View {
             VStack(spacing: Spacing.md) {
                 Picker("Categoría", selection: $model.tab) {
                     ForEach(RecipeItemPickerTab.allCases) { tab in
-                        Text(tab.rawValue).tag(tab)
+                        Text(tab.title).tag(tab)
                     }
                 }
                 .pickerStyle(.segmented)
@@ -103,7 +103,7 @@ struct RecipeItemPicker: View {
                 .listRowBackground(Color.surfaceCard)
 
                 if model.ingredients.isEmpty {
-                    emptyState(text: "No se encontraron ingredientes.")
+                    emptyState(text: String(localized: "No se encontraron ingredientes."))
                 } else {
                     ForEach(model.ingredients) { ingredient in
                         Button {
@@ -127,7 +127,7 @@ struct RecipeItemPicker: View {
                 }
             case .myRecipes:
                 if model.usableSubrecipes.isEmpty {
-                    emptyState(text: "No hay subrecetas disponibles.")
+                    emptyState(text: String(localized: "No hay subrecetas disponibles."))
                 } else {
                     TipView(RecipeSubrecipeTip())
                         .tipBackground(.surfaceCard)
@@ -171,9 +171,9 @@ struct RecipeItemPicker: View {
     private var newIngredientButtonTitle: String {
         let trimmed = model.searchText.trimmingCharacters(in: .whitespaces)
         if trimmed.isEmpty {
-            return "Nuevo ingrediente"
+            return String(localized: "Nuevo ingrediente")
         } else {
-            return "Crear \"\(trimmed)\""
+            return String(localized: "Crear \"\(trimmed)\"")
         }
     }
 

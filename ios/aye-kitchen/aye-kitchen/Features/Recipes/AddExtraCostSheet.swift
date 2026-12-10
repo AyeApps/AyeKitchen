@@ -40,12 +40,12 @@ struct AddExtraCostSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: Spacing.xl) {
                     KitchenTextField(
-                        label: "¿Qué es?",
+                        label: String(localized: "¿Qué es?"),
                         text: $name
                     )
 
                     KitchenTextField(
-                        label: "¿Cuánto cuesta?",
+                        label: String(localized: "¿Cuánto cuesta?"),
                         text: $amountText,
                         keyboard: .decimalPad
                     )

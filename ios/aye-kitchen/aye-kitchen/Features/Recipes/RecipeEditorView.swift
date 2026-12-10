@@ -95,7 +95,7 @@ struct RecipeEditorView: View {
         NavigationStack {
             editorContent
                 .background(.canvasBackground)
-                .navigationTitle(model.isEditing ? "Editar receta" : "Nueva receta")
+                .navigationTitle(model.isEditing ? String(localized: "Editar receta") : String(localized: "Nueva receta"))
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
@@ -224,8 +224,8 @@ struct RecipeEditorView: View {
 
                 if model.omittedItemsCount > 0 {
                     let note = model.omittedItemsCount == 1
-                        ? "Quitamos un ingrediente que ya no existe."
-                        : "Quitamos \(model.omittedItemsCount) ingredientes que ya no existen."
+                        ? String(localized: "Quitamos un ingrediente que ya no existe.")
+                        : String(localized: "Quitamos \(model.omittedItemsCount) ingredientes que ya no existen.")
                     Text(note)
                         .font(.footnote)
                         .foregroundStyle(.inkMuted)
@@ -238,7 +238,7 @@ struct RecipeEditorView: View {
     private var nameAndDescriptionSection: some View {
         VStack(alignment: .leading, spacing: Spacing.lg) {
             KitchenTextField(
-                label: "Nombre",
+                label: String(localized: "Nombre"),
                 text: $model.name
             )
 
@@ -331,18 +331,18 @@ struct RecipeEditorView: View {
 
     private var yieldPrefixText: String {
         switch model.yieldUnit {
-        case .pz: "Salen"
-        case .g: "Pesa en total"
-        case .ml: "Da en total"
+        case .pz: String(localized: "Salen")
+        case .g: String(localized: "Pesa en total")
+        case .ml: String(localized: "Da en total")
         }
     }
 
     private var yieldUnitWord: String {
         let parsed = Quantity.parse(model.yieldQuantity) ?? "2"
         let baseName: String = switch model.yieldUnit {
-        case .pz: "pieza"
-        case .g: "gramo"
-        case .ml: "mililitro"
+        case .pz: String(localized: "pieza")
+        case .g: String(localized: "gramo")
+        case .ml: String(localized: "mililitro")
         }
         return UnitName.forQuantity(parsed, name: baseName)
     }
@@ -420,12 +420,12 @@ struct RecipeEditorView: View {
     }
 
     private var portionsPrefixText: String {
-        model.isPerPieceMode ? "Cada pieza en" : "En total"
+        model.isPerPieceMode ? String(localized: "Cada pieza en") : String(localized: "En total")
     }
 
     private var portionsUnitWord: String {
         let count = model.isPerPieceMode ? (model.servingsPerPiece ?? 1) : (model.servings ?? 1)
-        return count == 1 ? "porción" : "porciones"
+        return count == 1 ? String(localized: "porción") : String(localized: "porciones")
     }
 
     private var servingsButtonsRow: some View {
@@ -518,7 +518,7 @@ struct RecipeEditorView: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(model.isPerPieceMode ? "Porciones por pieza" : "Porciones en total")
+        .accessibilityLabel(model.isPerPieceMode ? String(localized: "Porciones por pieza") : String(localized: "Porciones en total"))
         .accessibilityValue("\(currentServingsValue)")
         .accessibilityAdjustableAction { direction in
             switch direction {
@@ -562,8 +562,10 @@ struct RecipeEditorView: View {
         VStack(spacing: Spacing.xs) {
             if model.hasServings {
                 let total = model.totalServings ?? 1
-                let unitWord = total == 1 ? "porción" : "porciones"
-                Text("= \(total) \(unitWord)")
+                let totalText = total == 1
+                    ? String(localized: "= \(total) porción")
+                    : String(localized: "= \(total) porciones")
+                Text(totalText)
                     .font(.title3.weight(.heavy))
                     .foregroundStyle(.tint)
                     .contentTransition(.numericText())
@@ -606,38 +608,42 @@ struct RecipeEditorView: View {
         }
 
         let baseName: String = switch model.yieldUnit {
-        case .pz: "pieza"
-        case .g: "gramo"
-        case .ml: "mililitro"
+        case .pz: String(localized: "pieza")
+        case .g: String(localized: "gramo")
+        case .ml: String(localized: "mililitro")
         }
 
-        let verb = yieldDecimal == 1 ? "Te sale" : "Te salen"
+        let isSingle = yieldDecimal == 1
         let totalQtyUnit = UnitName.withQuantity(parsedYield, name: baseName)
+        let onlyTotalText = isSingle
+            ? String(localized: "Te sale \(totalQtyUnit).")
+            : String(localized: "Te salen \(totalQtyUnit).")
 
         guard model.hasServings else {
-            return "\(verb) \(totalQtyUnit)."
+            return onlyTotalText
         }
 
         if model.isPerPieceMode, let pieces = model.integerYieldPieces, let spp = model.servingsPerPiece {
             if pieces == 1 {
-                let portionsText = spp == 1 ? "1 porción" : "\(spp) porciones"
-                return "\(verb) \(totalQtyUnit) que partes en \(portionsText)."
+                return spp == 1
+                    ? String(localized: "Te sale \(totalQtyUnit) que partes en 1 porción.")
+                    : String(localized: "Te sale \(totalQtyUnit) que partes en \(spp) porciones.")
             } else if spp == 1 {
-                return "\(verb) \(totalQtyUnit), una porción cada una."
+                return String(localized: "Te salen \(totalQtyUnit), una porción cada una.")
             } else {
                 let total = pieces * spp
-                return "\(verb) \(totalQtyUnit); cada una la partes en \(spp) porciones: \(total) porciones en total."
+                return String(localized: "Te salen \(totalQtyUnit); cada una la partes en \(spp) porciones: \(total) porciones en total.")
             }
         }
 
         guard let servings = model.totalServings else {
-            return "\(verb) \(totalQtyUnit)."
+            return onlyTotalText
         }
 
-        let portionsText = servings == 1 ? "1 porción" : "\(servings) porciones"
-
-        if model.yieldUnit == .pz && yieldDecimal == 1 {
-            return "\(verb) \(totalQtyUnit) que partes en \(portionsText)."
+        if model.yieldUnit == .pz && isSingle {
+            return servings == 1
+                ? String(localized: "Te sale \(totalQtyUnit) que partes en 1 porción.")
+                : String(localized: "Te sale \(totalQtyUnit) que partes en \(servings) porciones.")
         }
 
         let perServing = yieldDecimal / Decimal(servings)
@@ -650,9 +656,17 @@ struct RecipeEditorView: View {
         let perServingText = "\(formattedPerServingNumber) \(perServingUnit)"
 
         if model.yieldUnit == .pz {
-            return "\(verb) \(totalQtyUnit) en \(portionsText) (\(perServingText) por porción)."
+            return servings == 1
+                ? String(localized: "Te salen \(totalQtyUnit) en 1 porción (\(perServingText) por porción).")
+                : String(localized: "Te salen \(totalQtyUnit) en \(servings) porciones (\(perServingText) por porción).")
+        } else if isSingle {
+            return servings == 1
+                ? String(localized: "Te sale \(totalQtyUnit) en 1 porción (unos \(perServingText) por porción).")
+                : String(localized: "Te sale \(totalQtyUnit) en \(servings) porciones (unos \(perServingText) por porción).")
         } else {
-            return "\(verb) \(totalQtyUnit) en \(portionsText) (unos \(perServingText) por porción)."
+            return servings == 1
+                ? String(localized: "Te salen \(totalQtyUnit) en 1 porción (unos \(perServingText) por porción).")
+                : String(localized: "Te salen \(totalQtyUnit) en \(servings) porciones (unos \(perServingText) por porción).")
         }
     }
 

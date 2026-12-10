@@ -8,9 +8,9 @@ struct FixedCostsHelpSheet: View {
         NavigationStack {
             List {
                 Section {
-                    paragraph("Son gastos de la receta que no son ingredientes: la caja, la base de cartón, la vela, el gas o la luz del horno.")
-                    paragraph("Pon cuánto te cuesta cada uno por tanda. Se suman a lo que te cuesta la receta y se toman en cuenta en el precio que te sugerimos.")
-                    paragraph("Ejemplo: caja $25 y gas $10 → la receta te cuesta $35 más.")
+                    paragraph(String(localized: "Son gastos de la receta que no son ingredientes: la caja, la base de cartón, la vela, el gas o la luz del horno."))
+                    paragraph(String(localized: "Pon cuánto te cuesta cada uno por tanda. Se suman a lo que te cuesta la receta y se toman en cuenta en el precio que te sugerimos."))
+                    paragraph(String(localized: "Ejemplo: caja $25 y gas $10 → la receta te cuesta $35 más."))
                 }
             }
             .listStyle(.insetGrouped)

@@ -151,7 +151,7 @@ struct RecipeLineSheet: View {
                         }
                     } label: {
                         HStack(spacing: 4) {
-                            Text(model.isUnitInMore ? (model.selectedUnit.map(unitDisplayLabel) ?? "Más") : "Más")
+                            Text(model.isUnitInMore ? (model.selectedUnit.map(unitDisplayLabel) ?? String(localized: "Más")) : String(localized: "Más"))
                                 .font(.subheadline.weight(.semibold))
                             Image(systemName: "chevron.down")
                                 .font(.caption2.weight(.bold))
@@ -168,16 +168,18 @@ struct RecipeLineSheet: View {
 
     private var equivalenceCard: some View {
         let basePlural: String = switch model.target.baseUnit {
-        case .g: "gramos"
-        case .ml: "mililitros"
-        case .pz: "piezas"
+        case .g: String(localized: "gramos")
+        case .ml: String(localized: "mililitros")
+        case .pz: String(localized: "piezas")
         }
-        let unitName = model.selectedUnit.map(unitDisplayLabel) ?? "unidad"
+        let unitName = model.selectedUnit.map(unitDisplayLabel) ?? String(localized: "unidad")
         let isPerPiece = ConversionDisplay.isPerPiece(model.target.baseUnit)
 
-        let leftLabel = isPerPiece ? "1 pieza =" : "1 \(unitName) ="
+        let leftLabel = isPerPiece ? String(localized: "1 pieza =") : String(localized: "1 \(unitName) =")
         let rightLabel = isPerPiece ? unitName : basePlural
-        let accessibilityLabelText = isPerPiece ? "Equivalencia en \(unitName)" : "Equivalencia en \(basePlural)"
+        let accessibilityLabelText = isPerPiece
+            ? String(localized: "Equivalencia en \(unitName)")
+            : String(localized: "Equivalencia en \(basePlural)")
 
         return HStack(alignment: .top, spacing: Spacing.md) {
             Image(systemName: "info.circle")
@@ -254,7 +256,7 @@ struct RecipeLineSheet: View {
                         }
 
                         ForEach(model.presentations) { p in
-                            let priceText = p.latestPriceCents != nil ? Money.format(cents: p.latestPriceCents!) : "sin precio"
+                            let priceText = p.latestPriceCents != nil ? Money.format(cents: p.latestPriceCents!) : String(localized: "sin precio")
                             Button("\(p.brand) (\(priceText))") {
                                 model.pinnedPresentationId = p.id
                             }
@@ -312,7 +314,7 @@ struct RecipeLineSheet: View {
                     ProgressView()
                         .tint(.accentInk)
                 } else {
-                    Text(model.existingLine != nil ? "Guardar cambios" : "Agregar a la receta")
+                    Text(model.existingLine != nil ? String(localized: "Guardar cambios") : String(localized: "Agregar a la receta"))
                 }
             }
             .buttonStyle(.kitchenPrimary)

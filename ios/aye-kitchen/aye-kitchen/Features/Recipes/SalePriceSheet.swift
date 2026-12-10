@@ -40,11 +40,23 @@ struct SalePriceSheet: View {
     private var unitOptionTitle: String {
         switch recipe.yieldUnit {
         case .pz:
-            return "Por pieza"
+            return String(localized: "Por pieza")
         case .g:
-            return "Por g"
+            return String(localized: "Por g")
         case .ml:
-            return "Por ml"
+            return String(localized: "Por ml")
+        }
+    }
+
+    private var priceFieldLabel: String {
+        guard soldBy != .batch else { return String(localized: "Precio por tanda") }
+        switch recipe.yieldUnit {
+        case .pz:
+            return String(localized: "Precio por pieza")
+        case .g:
+            return String(localized: "Precio por g")
+        case .ml:
+            return String(localized: "Precio por ml")
         }
     }
 
@@ -85,7 +97,7 @@ struct SalePriceSheet: View {
 
                     VStack(alignment: .leading, spacing: Spacing.xs) {
                         KitchenTextField(
-                            label: soldBy == .batch ? "Precio por tanda" : "Precio \(unitOptionTitle.lowercased())",
+                            label: priceFieldLabel,
                             text: $priceText,
                             keyboard: .decimalPad
                         )

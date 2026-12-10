@@ -250,18 +250,18 @@ struct RecipeDetailView: View {
 
     private func yieldDescription(recipe: Recipe) -> String {
         let baseName: String = switch recipe.yieldUnit {
-        case .pz: "pieza"
-        case .g: "gramo"
-        case .ml: "mililitro"
+        case .pz: String(localized: "pieza")
+        case .g: String(localized: "gramo")
+        case .ml: String(localized: "mililitro")
         }
         let qty = Quantity.format(recipe.yieldQuantity)
         let unitWord = UnitName.forQuantity(recipe.yieldQuantity, name: baseName)
-        var text = "Rinde \(qty) \(unitWord)"
-        if let servings = recipe.servings {
-            let servingsWord = servings == 1 ? "1 porción" : "\(servings) porciones"
-            text += " · \(servingsWord)"
+        guard let servings = recipe.servings else {
+            return String(localized: "Rinde \(qty) \(unitWord)")
         }
-        return text
+        return servings == 1
+            ? String(localized: "Rinde \(qty) \(unitWord) · 1 porción")
+            : String(localized: "Rinde \(qty) \(unitWord) · \(servings) porciones")
     }
 
     // MARK: - Selector de versión
@@ -435,9 +435,9 @@ struct RecipeDetailView: View {
 
             let profitText: String = {
                 if let pct = profit.percent {
-                    return "Ganas \(Money.format(cents: profit.profitCents)) (\(pct) %)"
+                    return String(localized: "Ganas \(Money.format(cents: profit.profitCents)) (\(pct) %)")
                 } else {
-                    return "Ganas \(Money.format(cents: profit.profitCents))"
+                    return String(localized: "Ganas \(Money.format(cents: profit.profitCents))")
                 }
             }()
 
@@ -478,13 +478,13 @@ struct RecipeDetailView: View {
     private func customPriceConfiguredView(recipe: Recipe, customPrice: RecipeSalePrice) -> some View {
         let isBatch = customPrice.soldBy == .batch
         let activeProfit = isBatch ? customPrice.batch : customPrice.perUnit
-        let activeUnitLabel = isBatch ? "por tanda" : unitPhrase(for: recipe.yieldUnit)
+        let activeUnitLabel = isBatch ? String(localized: "por tanda") : unitPhrase(for: recipe.yieldUnit)
 
         let yieldDecimal = Qty.decimal(recipe.yieldQuantity) ?? 1
         let yieldsMultiple = yieldDecimal > 1
 
         let otherProfit = isBatch ? customPrice.perUnit : customPrice.batch
-        let otherUnitLabel = isBatch ? unitPhrase(for: recipe.yieldUnit) : "por tanda"
+        let otherUnitLabel = isBatch ? unitPhrase(for: recipe.yieldUnit) : String(localized: "por tanda")
 
         return Group {
             if dynamicTypeSize.isAccessibilitySize {
@@ -556,9 +556,9 @@ struct RecipeDetailView: View {
             if yieldsMultiple {
                 let otherGainText: String = {
                     if otherProfit.profitCents < 0 {
-                        return "pierdes \(Money.format(cents: abs(otherProfit.profitCents)))"
+                        return String(localized: "pierdes \(Money.format(cents: abs(otherProfit.profitCents)))")
                     } else {
-                        return "ganas \(Money.format(cents: otherProfit.profitCents))"
+                        return String(localized: "ganas \(Money.format(cents: otherProfit.profitCents))")
                     }
                 }()
 
@@ -572,9 +572,9 @@ struct RecipeDetailView: View {
 
     private func unitPhrase(for unit: BaseUnit) -> String {
         switch unit {
-        case .pz: "por pieza"
-        case .g: "por g"
-        case .ml: "por ml"
+        case .pz: String(localized: "por pieza")
+        case .g: String(localized: "por g")
+        case .ml: String(localized: "por ml")
         }
     }
 
@@ -635,7 +635,7 @@ struct RecipeDetailView: View {
             VStack(alignment: .leading, spacing: Spacing.sm) {
                 if !cost.complete {
                     HStack(alignment: .top, spacing: Spacing.sm) {
-                        Chip("Falta precio", tone: .warning)
+                        Chip(String(localized: "Falta precio"), tone: .warning)
                         Text("A esta receta le faltan precios: lo que te cuesta puede ser más.")
                             .font(.subheadline.weight(.medium))
                             .foregroundStyle(.inkPrimary)
@@ -648,7 +648,7 @@ struct RecipeDetailView: View {
                 if cost.hasStalePrices {
                     let staleDays = session.me?.workspace.priceStaleDays ?? 30
                     HStack(alignment: .top, spacing: Spacing.sm) {
-                        Chip("Precio viejo", tone: .warning)
+                        Chip(String(localized: "Precio viejo"), tone: .warning)
                         Text("Algunos precios tienen más de \(staleDays) días.")
                             .font(.subheadline.weight(.medium))
                             .foregroundStyle(.inkPrimary)
@@ -781,7 +781,7 @@ struct CostLineRow: View {
     private var chipsLayout: some View {
         HStack(spacing: Spacing.xs) {
             if line.priceIsStale {
-                Chip("Precio viejo", tone: .warning)
+                Chip(String(localized: "Precio viejo"), tone: .warning)
             }
             brandSourceChip
         }
@@ -791,9 +791,9 @@ struct CostLineRow: View {
     private var brandSourceChip: some View {
         switch line.brandSource {
         case .version:
-            Chip("Esta versión", tone: .inProgress)
+            Chip(String(localized: "Esta versión"), tone: .inProgress)
         case .recipe:
-            Chip("Fijada", tone: .neutral)
+            Chip(String(localized: "Fijada"), tone: .neutral)
         case .current, .none:
             EmptyView()
         }
@@ -828,7 +828,7 @@ struct CostLineRow: View {
             return qtyUnit
         case .recipe:
             let qtyUnit = UnitName.withQuantity(line.quantity, name: line.unitName)
-            return "Tu receta · \(qtyUnit)"
+            return String(localized: "Tu receta · \(qtyUnit)")
         }
     }
 
@@ -836,7 +836,7 @@ struct CostLineRow: View {
     private var trailingView: some View {
         HStack(spacing: Spacing.xs) {
             if line.missingPrice {
-                Chip("Falta precio", tone: .warning)
+                Chip(String(localized: "Falta precio"), tone: .warning)
             } else {
                 VStack(alignment: dynamicTypeSize.isAccessibilitySize ? .leading : .trailing, spacing: 2) {
                     Text(Money.format(cents: line.costCents))

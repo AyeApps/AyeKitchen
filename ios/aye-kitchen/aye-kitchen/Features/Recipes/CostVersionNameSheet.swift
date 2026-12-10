@@ -8,15 +8,15 @@ enum CostVersionNameMode: Sendable {
 
     var title: String {
         switch self {
-        case .create: "Nueva versión"
-        case .rename: "Cambiar nombre"
+        case .create: String(localized: "Nueva versión")
+        case .rename: String(localized: "Cambiar nombre")
         }
     }
 
     var actionButtonTitle: String {
         switch self {
-        case .create: "Crear versión"
-        case .rename: "Guardar cambios"
+        case .create: String(localized: "Crear versión")
+        case .rename: String(localized: "Guardar cambios")
         }
     }
 }
@@ -61,7 +61,7 @@ struct CostVersionNameSheet: View {
                 VStack(alignment: .leading, spacing: Spacing.section) {
                     VStack(alignment: .leading, spacing: Spacing.xs) {
                         KitchenTextField(
-                            label: "Nombre de la versión",
+                            label: String(localized: "Nombre de la versión"),
                             text: $name
                         )
 
@@ -127,7 +127,7 @@ struct CostVersionNameSheet: View {
                 dismiss()
             } catch let domainError as DomainError {
                 if case .duplicateName = domainError {
-                    errorMessage = "Ya tienes una versión con ese nombre"
+                    errorMessage = String(localized: "Ya tienes una versión con ese nombre")
                 } else {
                     errorMessage = domainError.localizedDescription
                 }

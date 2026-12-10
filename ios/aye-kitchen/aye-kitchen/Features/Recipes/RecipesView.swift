@@ -28,7 +28,7 @@ struct RecipesView: View {
                 }
                 .toolbar {
                     ToolbarItem(placement: .topBarTrailing) {
-                        AddToolbarButton(label: "Nueva receta") {
+                        AddToolbarButton(label: String(localized: "Nueva receta")) {
                             showingNewRecipe = true
                         }
                     }
@@ -54,7 +54,7 @@ struct RecipesView: View {
                                 recipeToDelete = nil
                             } catch let domainError as DomainError {
                                 if case .inUse = domainError {
-                                    deleteErrorMessage = "No se puede borrar: otra receta la usa como parte de ella."
+                                    deleteErrorMessage = String(localized: "No se puede borrar: otra receta la usa como parte de ella.")
                                 } else {
                                     deleteErrorMessage = domainError.localizedDescription
                                 }
@@ -158,7 +158,7 @@ struct RecipeRow: View {
             Spacer()
 
             if !item.complete {
-                Chip("Falta precio", tone: .warning)
+                Chip(String(localized: "Falta precio"), tone: .warning)
             }
         }
         .padding(.vertical, Spacing.xs)

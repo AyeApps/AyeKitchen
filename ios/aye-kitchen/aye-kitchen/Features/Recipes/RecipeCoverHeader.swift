@@ -28,8 +28,8 @@ struct RecipeCoverHeader: View {
 
     private var accessibilityText: String {
         images.count > 1
-            ? "Foto de la receta, \(currentIndex + 1) de \(images.count)"
-            : "Foto de la receta"
+            ? String(localized: "Foto de la receta, \(currentIndex + 1) de \(images.count)")
+            : String(localized: "Foto de la receta")
     }
 
     var body: some View {

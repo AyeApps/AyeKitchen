@@ -71,15 +71,15 @@ func userFacingRecipeError(_ error: Error) -> String {
     if let domainError = error as? DomainError {
         switch domainError {
         case .duplicateName:
-            return "Ya tienes una receta con ese nombre."
+            return String(localized: "Ya tienes una receta con ese nombre.")
         case .unitNotConvertible(let detail):
-            return detail.isEmpty ? "Esa unidad no se puede convertir." : detail
+            return detail.isEmpty ? String(localized: "Esa unidad no se puede convertir.") : detail
         case .recipeCycle:
-            return "Esa receta ya usa a esta. Una receta no puede llevarse a sí misma."
+            return String(localized: "Esa receta ya usa a esta. Una receta no puede llevarse a sí misma.")
         case .recipeTooDeep:
-            return "Hay demasiadas recetas una dentro de otra (máximo 10)."
+            return String(localized: "Hay demasiadas recetas una dentro de otra (máximo 10).")
         case .invalidReference(let detail):
-            return detail.isEmpty ? "Uno de los ingredientes o marcas ya no existe." : detail
+            return detail.isEmpty ? String(localized: "Uno de los ingredientes o marcas ya no existe.") : detail
         default:
             return domainError.localizedDescription
         }
@@ -193,10 +193,10 @@ final class RecipeEditorModel {
     var servingsCounterSubtitle: String {
         if isPerPieceMode {
             let count = servingsPerPiece ?? 1
-            return count == 1 ? "1 porción" : "\(count) porciones"
+            return count == 1 ? String(localized: "1 porción") : String(localized: "\(count) porciones")
         } else {
             let count = servings ?? 1
-            return count == 1 ? "1 porción" : "\(count) porciones"
+            return count == 1 ? String(localized: "1 porción") : String(localized: "\(count) porciones")
         }
     }
 
@@ -275,7 +275,7 @@ final class RecipeEditorModel {
                 case .recipe:
                     refName = store.data.recipes.first(where: { $0.id == it.refId })?.name ?? ""
                 }
-                let unitName = it.unitId.flatMap { uid in units.first(where: { $0.id == uid })?.name }
+                let unitName = it.unitId.flatMap { uid in units.first(where: { $0.id == uid })?.displayName }
                 let brandName = it.pinnedPresentationId.flatMap { pid in
                     store.data.presentations.first(where: { $0.id == pid })?.brand
                 }
@@ -488,7 +488,7 @@ final class RecipeEditorModel {
             switch draftItem.kind {
             case .ingredient:
                 if let ing = store.data.ingredients.first(where: { $0.id == draftItem.refId && $0.isActive }) {
-                    let unitName = draftItem.unitId.flatMap { uid in allUnits.first(where: { $0.id == uid })?.name }
+                    let unitName = draftItem.unitId.flatMap { uid in allUnits.first(where: { $0.id == uid })?.displayName }
                     let brandName: String?
                     let pinnedPresentationId: String?
                     if let pid = draftItem.pinnedPresentationId,
@@ -517,7 +517,7 @@ final class RecipeEditorModel {
                 if case .edit(let recipeId) = mode, draftItem.refId == recipeId {
                     omitted += 1
                 } else if let rec = store.data.recipes.first(where: { $0.id == draftItem.refId && $0.isActive }) {
-                    let unitName = draftItem.unitId.flatMap { uid in allUnits.first(where: { $0.id == uid })?.name }
+                    let unitName = draftItem.unitId.flatMap { uid in allUnits.first(where: { $0.id == uid })?.displayName }
                     restoredLines.append(RecipeEditorLine(
                         kind: .recipe,
                         refId: rec.id,
@@ -586,10 +586,10 @@ final class RecipeEditorModel {
 
         let cleanName = name.trimmingCharacters(in: .whitespaces)
         guard !cleanName.isEmpty else {
-            throw DomainError.invalidValue(detail: "El nombre es obligatorio")
+            throw DomainError.invalidValue(detail: String(localized: "El nombre es obligatorio"))
         }
         guard let parsedYield = Quantity.parse(yieldQuantity) else {
-            throw DomainError.invalidValue(detail: "El rendimiento debe ser un número mayor a 0")
+            throw DomainError.invalidValue(detail: String(localized: "El rendimiento debe ser un número mayor a 0"))
         }
 
         let domainItems = items.map {
