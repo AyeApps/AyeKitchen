@@ -563,64 +563,64 @@
     },
     "%@ · %@" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ · %2$@"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ · %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · %2$@"
           }
         }
       }
     },
     "%@ · %@, y %lld más" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ · %2$@, y %3$lld más"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ · %@, and %lld more"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · %2$@, y %3$lld más"
           }
         }
       }
     },
     "%@ · %@: %@" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ · %2$@: %3$@"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ · %@: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · %2$@: %3$@"
           }
         }
       }
     },
     "%@ (%@)" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ (%2$@)"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ (%@)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ (%2$@)"
           }
         }
       }
@@ -637,80 +637,80 @@
     },
     "%@ %@ · %@" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ %2$@ · %3$@"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ %@ · %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ %2$@ · %3$@"
           }
         }
       }
     },
     "%@ %@ en total" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ %2$@ en total"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ %@ total"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ %2$@ en total"
           }
         }
       }
     },
     "%@ → %@ %@" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ → %2$@ %3$@"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ → %@ %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ → %2$@ %3$@"
           }
         }
       }
     },
     "%@ a %@" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ a %2$@"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ to %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ a %2$@"
           }
         }
       }
     },
     "%@ al %@" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ al %2$@"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ to %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ al %2$@"
           }
         }
       }
@@ -757,16 +757,16 @@
     },
     "%@ en %@" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ en %2$@"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ at %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ en %2$@"
           }
         }
       }
@@ -803,32 +803,32 @@
     },
     "%@ paquete de %@" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ paquete de %2$@"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ package of %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ paquete de %2$@"
           }
         }
       }
     },
     "%@ paquetes de %@" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ paquetes de %2$@"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ packages of %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ paquetes de %2$@"
           }
         }
       }
@@ -845,64 +845,64 @@
     },
     "%@ por %@" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ por %2$@"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ for %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ por %2$@"
           }
         }
       }
     },
     "%@ por %@ · %@" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ por %2$@ · %3$@"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ for %@ · %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ por %2$@ · %3$@"
           }
         }
       }
     },
     "%@ por %@ · el precio más reciente" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ por %2$@ · el precio más reciente"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ for %@ · most recent price"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ por %2$@ · el precio más reciente"
           }
         }
       }
     },
     "%@ por %@ · marca fijada" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ por %2$@ · marca fijada"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ for %@ · pinned brand"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ por %2$@ · marca fijada"
           }
         }
       }
@@ -939,160 +939,160 @@
     },
     "%@ tanda × %@" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ tanda × %2$@"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ batch × %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ tanda × %2$@"
           }
         }
       }
     },
     "%@ tandas × %@" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ tandas × %2$@"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ batches × %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ tandas × %2$@"
           }
         }
       }
     },
     "%@, %@" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@, %2$@"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@, %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@"
           }
         }
       }
     },
     "%@, %@, %@" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@, %2$@, %3$@"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@, %@, %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@, %3$@"
           }
         }
       }
     },
     "%@, %@, %@, último uso %@" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@, %2$@, %3$@, último uso %4$@"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@, %@, %@, last used %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@, %3$@, último uso %4$@"
           }
         }
       }
     },
     "%@, %@, aproximado" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@, %2$@, aproximado"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@, %@, approximate"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@, aproximado"
           }
         }
       }
     },
     "%@, %@, palomeado" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@, %2$@, palomeado"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@, %@, checked off"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@, palomeado"
           }
         }
       }
     },
     "%@, %@, sin precio registrado, sin palomear" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@, %2$@, sin precio registrado, sin palomear"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@, %@, no price saved, not checked off"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@, sin precio registrado, sin palomear"
           }
         }
       }
     },
     "%@, %@, sugerido %lld paquete %@ por %@, sin palomear" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@, %2$@, sugerido %3$lld paquete %4$@ por %5$@, sin palomear"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@, %@, suggested %lld package of %@ for %@, not checked off"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@, sugerido %3$lld paquete %4$@ por %5$@, sin palomear"
           }
         }
       }
     },
     "%@, %@, sugerido %lld paquetes %@ por %@, sin palomear" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@, %2$@, sugerido %3$lld paquetes %4$@ por %5$@, sin palomear"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@, %@, suggested %lld packages of %@ for %@, not checked off"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@, sugerido %3$lld paquetes %4$@ por %5$@, sin palomear"
           }
         }
       }
@@ -1109,32 +1109,32 @@
     },
     "%@, para %@, %@, de %@" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@, para %2$@, %3$@, de %4$@"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@, for %@, %@, from %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, para %2$@, %3$@, de %4$@"
           }
         }
       }
     },
     "%@, para %@, %@, de %@, cambiada" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@, para %2$@, %3$@, de %4$@, cambiada"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@, for %@, %@, from %@, changed"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, para %2$@, %3$@, de %4$@, cambiada"
           }
         }
       }
@@ -1161,48 +1161,48 @@
     },
     "%@, te faltan %@ %@" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@, te faltan %2$@ %3$@"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@, you need %@ %@ more"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, te faltan %2$@ %3$@"
           }
         }
       }
     },
     "%@: de %@ a %@, diferencia %@%@" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@: de %2$@ a %3$@, diferencia %4$@%5$@"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@: from %@ to %@, difference %@%@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@: de %2$@ a %3$@, diferencia %4$@%5$@"
           }
         }
       }
     },
     "%@: necesitas %@, tienes %@" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@: necesitas %2$@, tienes %3$@"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@: you need %@, you have %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@: necesitas %2$@, tienes %3$@"
           }
         }
       }
@@ -1219,16 +1219,16 @@
     },
     "%@: te faltan %@ %@" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@: te faltan %2$@ %3$@"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@: you need %@ %@ more"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@: te faltan %2$@ %3$@"
           }
         }
       }
@@ -1325,32 +1325,32 @@
     },
     "%lld de %lld" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$lld de %2$lld"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld of %lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld de %2$lld"
           }
         }
       }
     },
     "%lld entregados · %lld pendientes" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$lld entregados · %2$lld pendientes"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld delivered · %lld pending"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld entregados · %2$lld pendientes"
           }
         }
       }
@@ -1597,16 +1597,16 @@
     },
     "1 %@ = %@ %@" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "1 %1$@ = %2$@ %3$@"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "1 %@ = %@ %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "1 %1$@ = %2$@ %3$@"
           }
         }
       }
@@ -1723,16 +1723,16 @@
     },
     "1 pieza = %@ %@" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "1 pieza = %1$@ %2$@"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "1 piece = %@ %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "1 pieza = %1$@ %2$@"
           }
         }
       }
@@ -1769,16 +1769,16 @@
     },
     "1 tanda = %@ %@" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "1 tanda = %1$@ %2$@"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "1 batch = %@ %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "1 tanda = %1$@ %2$@"
           }
         }
       }
@@ -2367,16 +2367,16 @@
     },
     "Antes: %@ (%@%@)" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Antes: %1$@ (%2$@%3$@)"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Before: %@ (%@%@)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Antes: %1$@ (%2$@%3$@)"
           }
         }
       }
@@ -3253,16 +3253,16 @@
     },
     "Cliente: %@, teléfono: %@" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Cliente: %1$@, teléfono: %2$@"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Customer: %@, phone: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Cliente: %1$@, teléfono: %2$@"
           }
         }
       }
@@ -3419,16 +3419,16 @@
     },
     "Compra · %lld × %@" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Compra · %1$lld × %2$@"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Purchase · %lld × %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Compra · %1$lld × %2$@"
           }
         }
       }
@@ -3455,64 +3455,64 @@
     },
     "Compras %@ por gramos. ¿Cuánto pesa 1 %@ de %@? Solo te lo preguntamos una vez." : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Compras %1$@ por gramos. ¿Cuánto pesa 1 %2$@ de %3$@? Solo te lo preguntamos una vez."
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "You buy %@ by the gram. How much does 1 %@ of %@ weigh? We'll only ask once."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Compras %1$@ por gramos. ¿Cuánto pesa 1 %2$@ de %3$@? Solo te lo preguntamos una vez."
           }
         }
       }
     },
     "Compras %@ por mililitros. ¿Cuánto mide 1 %@ de %@? Solo te lo preguntamos una vez." : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Compras %1$@ por mililitros. ¿Cuánto mide 1 %2$@ de %3$@? Solo te lo preguntamos una vez."
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "You buy %@ by the milliliter. How much is 1 %@ of %@? We'll only ask once."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Compras %1$@ por mililitros. ¿Cuánto mide 1 %2$@ de %3$@? Solo te lo preguntamos una vez."
           }
         }
       }
     },
     "Compras %@ por piezas. ¿Cuánto es 1 pieza de %@ en %@? Solo te lo preguntamos una vez." : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Compras %1$@ por piezas. ¿Cuánto es 1 pieza de %2$@ en %3$@? Solo te lo preguntamos una vez."
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "You buy %@ by the piece. How much is 1 piece of %@ in %@? We'll only ask once."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Compras %1$@ por piezas. ¿Cuánto es 1 pieza de %2$@ en %3$@? Solo te lo preguntamos una vez."
           }
         }
       }
     },
     "Compraste %lld × %@ a %@ = %@" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Compraste %1$lld × %2$@ a %3$@ = %4$@"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "You bought %lld × %@ at %@ = %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Compraste %1$lld × %2$@ a %3$@ = %4$@"
           }
         }
       }
@@ -3609,16 +3609,16 @@
     },
     "Contado · %@ · %@ %@" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Contado · %1$@ · %2$@ %3$@"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Counted · %@ · %@ %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Contado · %1$@ · %2$@ %3$@"
           }
         }
       }
@@ -3665,16 +3665,16 @@
     },
     "Conteo: %@ %@" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Conteo: %1$@ %2$@"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Count: %@ %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Conteo: %1$@ %2$@"
           }
         }
       }
@@ -4001,48 +4001,48 @@
     },
     "Deberías tener %@ (%@ paquete de %@)" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Deberías tener %1$@ (%2$@ paquete de %3$@)"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "You should have %@ (%@ package of %@)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Deberías tener %1$@ (%2$@ paquete de %3$@)"
           }
         }
       }
     },
     "Deberías tener %@ (%@ paquetes de %@)" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Deberías tener %1$@ (%2$@ paquetes de %3$@)"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "You should have %@ (%@ packages of %@)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Deberías tener %1$@ (%2$@ paquetes de %3$@)"
           }
         }
       }
     },
     "deberías tener %@ %@" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "deberías tener %1$@ %2$@"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "you should have %@ %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "deberías tener %1$@ %2$@"
           }
         }
       }
@@ -4069,16 +4069,16 @@
     },
     "del %@ a las %@" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "del %1$@ a las %2$@"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "from %@ at %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "del %1$@ a las %2$@"
           }
         }
       }
@@ -5495,16 +5495,16 @@
     },
     "Foto %lld de %lld" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Foto %1$lld de %2$lld"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Photo %lld of %lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Foto %1$lld de %2$lld"
           }
         }
       }
@@ -5521,16 +5521,16 @@
     },
     "Foto de la receta, %lld de %lld" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Foto de la receta, %1$lld de %2$lld"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Recipe photo, %lld of %lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Foto de la receta, %1$lld de %2$lld"
           }
         }
       }
@@ -5617,16 +5617,16 @@
     },
     "Ganas %@ (%lld %%)" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Ganas %1$@ (%2$lld %%)"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "You make %@ (%lld%%)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Ganas %1$@ (%2$lld %%)"
           }
         }
       }
@@ -5753,16 +5753,16 @@
     },
     "Guardamos %@, %@ y %@." : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Guardamos %1$@, %2$@ y %3$@."
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "We saved %@, %@, and %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Guardamos %1$@, %2$@ y %3$@."
           }
         }
       }
@@ -5979,16 +5979,16 @@
     },
     "hay %@ %@" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "hay %1$@ %2$@"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "you have %@ %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "hay %1$@ %2$@"
           }
         }
       }
@@ -6005,16 +6005,16 @@
     },
     "hay %@ paquete más %@ %@" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "hay %1$@ paquete más %2$@ %3$@"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "you have %@ package plus %@ %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "hay %1$@ paquete más %2$@ %3$@"
           }
         }
       }
@@ -6031,16 +6031,16 @@
     },
     "hay %@ paquetes más %@ %@" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "hay %1$@ paquetes más %2$@ %3$@"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "you have %@ packages plus %@ %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "hay %1$@ paquetes más %2$@ %3$@"
           }
         }
       }
@@ -6097,16 +6097,16 @@
     },
     "Haz %lld tanda de %@" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Haz %1$lld tanda de %2$@"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Make %lld batch of %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Haz %1$lld tanda de %2$@"
           }
         }
       }
@@ -6123,16 +6123,16 @@
     },
     "Haz %lld tandas de %@" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Haz %1$lld tandas de %2$@"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Make %lld batches of %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Haz %1$lld tandas de %2$@"
           }
         }
       }
@@ -6259,16 +6259,16 @@
     },
     "Idioma y región: %@_%@" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Idioma y región: %1$@_%2$@"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Language and region: %@_%@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Idioma y región: %1$@_%2$@"
           }
         }
       }
@@ -6399,6 +6399,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Inventory"
+          }
+        }
+      }
+    },
+    "inventory.adjustments" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adjustments"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajustes"
           }
         }
       }
@@ -6865,16 +6881,16 @@
     },
     "Marca de %@ para %@: %@" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Marca de %1$@ para %2$@: %3$@"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Brand of %1$@ for %2$@: %3$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Marca de %1$@ para %2$@: %3$@"
           }
         }
       }
@@ -6991,48 +7007,48 @@
     },
     "Más barato por kilo: %@ (%@), pero compras %@ de más" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Más barato por kilo: %1$@ (%2$@), pero compras %3$@ de más"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cheaper per kilo: %1$@ (%2$@), but you'd buy %3$@ extra"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Más barato por kilo: %1$@ (%2$@), pero compras %3$@ de más"
           }
         }
       }
     },
     "Más barato por litro: %@ (%@), pero compras %@ de más" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Más barato por litro: %1$@ (%2$@), pero compras %3$@ de más"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cheaper per liter: %1$@ (%2$@), but you'd buy %3$@ extra"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Más barato por litro: %1$@ (%2$@), pero compras %3$@ de más"
           }
         }
       }
     },
     "Más barato por pieza: %@ (%@), pero compras %@ de más" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Más barato por pieza: %1$@ (%2$@), pero compras %3$@ de más"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cheaper per piece: %1$@ (%2$@), but you'd buy %3$@ extra"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Más barato por pieza: %1$@ (%2$@), pero compras %3$@ de más"
           }
         }
       }
@@ -7269,16 +7285,16 @@
     },
     "Mínimo: %@ %@" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Mínimo: %1$@ %2$@"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Minimum: %@ %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Mínimo: %1$@ %2$@"
           }
         }
       }
@@ -7425,16 +7441,16 @@
     },
     "Necesitas %@ tanda de %@" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Necesitas %1$@ tanda de %2$@"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "You need %@ batch of %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Necesitas %1$@ tanda de %2$@"
           }
         }
       }
@@ -7451,16 +7467,16 @@
     },
     "Necesitas %@ tandas de %@" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Necesitas %1$@ tandas de %2$@"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "You need %@ batches of %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Necesitas %1$@ tandas de %2$@"
           }
         }
       }
@@ -7537,16 +7553,16 @@
     },
     "Nivel de %@. Al cierre del último periodo: %@." : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Nivel de %1$@. Al cierre del último periodo: %2$@."
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Level for %@. At the end of the last period: %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Nivel de %1$@. Al cierre del último periodo: %2$@."
           }
         }
       }
@@ -8473,16 +8489,16 @@
     },
     "Paquete de %@ %@ a %@" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Paquete de %1$@ %2$@ a %3$@"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Package of %@ %@ at %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Paquete de %1$@ %2$@ a %3$@"
           }
         }
       }
@@ -8509,16 +8525,16 @@
     },
     "Paquetes de %@, %@" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Paquetes de %1$@, %2$@"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Packages of %@, %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Paquetes de %1$@, %2$@"
           }
         }
       }
@@ -8575,16 +8591,16 @@
     },
     "Para usar %@ %@ compras %@ %@." : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Para usar %1$@ %2$@ compras %3$@ %4$@."
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "To use %1$@ %2$@, you buy %3$@ %4$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Para usar %1$@ %2$@ compras %3$@ %4$@."
           }
         }
       }
@@ -8621,32 +8637,32 @@
     },
     "Pedido de %@ · entrega %@ · %@ · aún no descontado" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Pedido de %1$@ · entrega %2$@ · %3$@ · aún no descontado"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Order from %1$@ · delivery %2$@ · %3$@ · not deducted yet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Pedido de %1$@ · entrega %2$@ · %3$@ · aún no descontado"
           }
         }
       }
     },
     "Pedido de %@ · entrega %@ · %@ · ya descontado" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Pedido de %1$@ · entrega %2$@ · %3$@ · ya descontado"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Order from %1$@ · delivery %2$@ · %3$@ · already deducted"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Pedido de %1$@ · entrega %2$@ · %3$@ · ya descontado"
           }
         }
       }
@@ -8883,32 +8899,32 @@
     },
     "Por %@: %@" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Por %1$@: %2$@"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Per %1$@: %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Por %1$@: %2$@"
           }
         }
       }
     },
     "Por %@: %@ · sugerido %@" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Por %1$@: %2$@ · sugerido %3$@"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Per %1$@: %2$@ · suggested %3$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Por %1$@: %2$@ · sugerido %3$@"
           }
         }
       }
@@ -9125,16 +9141,16 @@
     },
     "Por pieza: %@ · sugerido %@" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Por pieza: %1$@ · sugerido %2$@"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Per piece: %1$@ · suggested %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Por pieza: %1$@ · sugerido %2$@"
           }
         }
       }
@@ -9151,16 +9167,16 @@
     },
     "Por porción: %@ · sugerido %@" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Por porción: %1$@ · sugerido %2$@"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Per serving: %1$@ · suggested %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Por porción: %1$@ · sugerido %2$@"
           }
         }
       }
@@ -10073,48 +10089,48 @@
     },
     "Rinde %@ %@" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Rinde %1$@ %2$@"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yields %1$@ %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Rinde %1$@ %2$@"
           }
         }
       }
     },
     "Rinde %@ %@ · %lld porciones" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Rinde %1$@ %2$@ · %3$lld porciones"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yields %1$@ %2$@ · %3$lld servings"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Rinde %1$@ %2$@ · %3$lld porciones"
           }
         }
       }
     },
     "Rinde %@ %@ · 1 porción" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Rinde %1$@ %2$@ · 1 porción"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yields %1$@ %2$@ · 1 serving"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Rinde %1$@ %2$@ · 1 porción"
           }
         }
       }
@@ -10443,48 +10459,48 @@
     },
     "Si haces %lld, te sobran %@ %@ para vender" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Si haces %1$lld, te sobran %2$@ %3$@ para vender"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "If you make %1$lld, you'll have %2$@ %3$@ left over to sell"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Si haces %1$lld, te sobran %2$@ %3$@ para vender"
           }
         }
       }
     },
     "Si haces %lld, te sobran %@ %@ para vender (unos %@)" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Si haces %1$lld, te sobran %2$@ %3$@ para vender (unos %4$@)"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "If you make %1$lld, you'll have %2$@ %3$@ left over to sell (about %4$@)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Si haces %1$lld, te sobran %2$@ %3$@ para vender (unos %4$@)"
           }
         }
       }
     },
     "Si haces %lld, te sobran %@ %@ para vender, unos %@" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Si haces %1$lld, te sobran %2$@ %3$@ para vender, unos %4$@"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "If you make %1$lld, you'll have %2$@ %3$@ left over to sell, about %4$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Si haces %1$lld, te sobran %2$@ %3$@ para vender, unos %4$@"
           }
         }
       }
@@ -10611,16 +10627,16 @@
     },
     "Sin explicar: %@ %@" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Sin explicar: %1$@ %2$@"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Unexplained: %1$@ %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Sin explicar: %1$@ %2$@"
           }
         }
       }
@@ -10987,48 +11003,48 @@
     },
     "Te cuesta %@ · Ganas %@" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Te cuesta %1$@ · Ganas %2$@"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "It costs you %1$@ · You make %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Te cuesta %1$@ · Ganas %2$@"
           }
         }
       }
     },
     "Te cuesta %@ · Ganas %@ (%lld %%)" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Te cuesta %1$@ · Ganas %2$@ (%3$lld %%)"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "It costs you %1$@ · You make %2$@ (%3$lld %%)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Te cuesta %1$@ · Ganas %2$@ (%3$lld %%)"
           }
         }
       }
     },
     "Te cuesta %@ · Pierdes %@" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Te cuesta %1$@ · Pierdes %2$@"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "It costs you %1$@ · You lose %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Te cuesta %1$@ · Pierdes %2$@"
           }
         }
       }
@@ -11055,16 +11071,16 @@
     },
     "Te faltan %@ (incluye %lld%% de merma)" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Te faltan %1$@ (incluye %2$lld%% de merma)"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "You're short %1$@ (includes %2$lld%% waste)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Te faltan %1$@ (incluye %2$lld%% de merma)"
           }
         }
       }
@@ -11081,48 +11097,48 @@
     },
     "Te sale %@ en %lld porciones (unos %@ por porción)." : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Te sale %1$@ en %2$lld porciones (unos %3$@ por porción)."
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "You get %1$@ in %2$lld servings (about %3$@ per serving)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Te sale %1$@ en %2$lld porciones (unos %3$@ por porción)."
           }
         }
       }
     },
     "Te sale %@ en 1 porción (unos %@ por porción)." : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Te sale %1$@ en 1 porción (unos %2$@ por porción)."
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "You get %1$@ in 1 serving (about %2$@ per serving)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Te sale %1$@ en 1 porción (unos %2$@ por porción)."
           }
         }
       }
     },
     "Te sale %@ que partes en %lld porciones." : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Te sale %1$@ que partes en %2$lld porciones."
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "You get %1$@, cut into %2$lld servings."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Te sale %1$@ que partes en %2$lld porciones."
           }
         }
       }
@@ -11149,64 +11165,64 @@
     },
     "Te salen %@ en %lld porciones (%@ por porción)." : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Te salen %1$@ en %2$lld porciones (%3$@ por porción)."
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "You get %1$@ in %2$lld servings (%3$@ per serving)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Te salen %1$@ en %2$lld porciones (%3$@ por porción)."
           }
         }
       }
     },
     "Te salen %@ en %lld porciones (unos %@ por porción)." : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Te salen %1$@ en %2$lld porciones (unos %3$@ por porción)."
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "You get %1$@ in %2$lld servings (about %3$@ per serving)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Te salen %1$@ en %2$lld porciones (unos %3$@ por porción)."
           }
         }
       }
     },
     "Te salen %@ en 1 porción (%@ por porción)." : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Te salen %1$@ en 1 porción (%2$@ por porción)."
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "You get %1$@ in 1 serving (%2$@ per serving)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Te salen %1$@ en 1 porción (%2$@ por porción)."
           }
         }
       }
     },
     "Te salen %@ en 1 porción (unos %@ por porción)." : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Te salen %1$@ en 1 porción (unos %2$@ por porción)."
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "You get %1$@ in 1 serving (about %2$@ per serving)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Te salen %1$@ en 1 porción (unos %2$@ por porción)."
           }
         }
       }
@@ -11223,16 +11239,16 @@
     },
     "Te salen %@; cada una la partes en %lld porciones: %lld porciones en total." : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Te salen %1$@; cada una la partes en %2$lld porciones: %3$lld porciones en total."
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "You get %1$@; you cut each into %2$lld servings: %3$lld servings total."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Te salen %1$@; cada una la partes en %2$lld porciones: %3$lld porciones en total."
           }
         }
       }
@@ -11409,32 +11425,32 @@
     },
     "Tienes %@ %@" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Tienes %1$@ %2$@"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "You have %1$@ %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Tienes %1$@ %2$@"
           }
         }
       }
     },
     "Tienes %@ %@ · mínimo %@ %@" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Tienes %1$@ %2$@ · mínimo %3$@ %4$@"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "You have %1$@ %2$@ · minimum %3$@ %4$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Tienes %1$@ %2$@ · mínimo %3$@ %4$@"
           }
         }
       }
@@ -11803,15 +11819,15 @@
     },
     "Total: %@ %@" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Total: %1$@ %2$@"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "Total: %1$@ %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
             "value" : "Total: %1$@ %2$@"
           }
         }
@@ -11949,16 +11965,16 @@
     },
     "Tu precio %@ %@" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Tu precio %1$@ %2$@"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your price %1$@ %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Tu precio %1$@ %2$@"
           }
         }
       }
@@ -12425,16 +12441,16 @@
     },
     "Usamos %@ · %@" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Usamos %1$@ · %2$@"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "We use %1$@ · %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Usamos %1$@ · %2$@"
           }
         }
       }
@@ -12511,16 +12527,16 @@
     },
     "Uso en pedidos de %@. En total %@." : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Uso en pedidos de %1$@. En total %2$@."
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Usage in orders for %1$@. %2$@ in total."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Uso en pedidos de %1$@. En total %2$@."
           }
         }
       }
@@ -12863,23 +12879,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Area or market"
-          }
-        }
-      }
-    },
-    "inventory.adjustments" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ajustes"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Adjustments"
           }
         }
       }
