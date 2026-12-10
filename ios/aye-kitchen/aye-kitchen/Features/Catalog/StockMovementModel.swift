@@ -152,7 +152,7 @@ extension StockSourceReason {
             switch self {
             case .purchase: String(localized: "Registrar compra")
             case .count: String(localized: "Contar lo que tienes")
-            case .adjust: String(localized: "Ajustes")
+            case .adjust: String(localized: "inventory.adjustments", defaultValue: "Ajustes")
             }
         }
 

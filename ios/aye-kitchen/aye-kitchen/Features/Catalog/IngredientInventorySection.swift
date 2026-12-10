@@ -339,7 +339,7 @@ struct IngredientInventorySection: View {
         }
         .buttonStyle(.kitchenSecondary)
 
-        Button("Ajustes") {
+        Button(String(localized: "inventory.adjustments", defaultValue: "Ajustes")) {
             movementSheetMode = .adjust
         }
         .buttonStyle(.kitchenSecondary)

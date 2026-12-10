@@ -10,6 +10,12 @@
             "state" : "new",
             "value" : "AyeKitchen"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AyeKitchen"
+          }
         }
       }
     },
@@ -20,6 +26,12 @@
         "es" : {
           "stringUnit" : {
             "state" : "new",
+            "value" : "aye-kitchen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "aye-kitchen"
           }
         }

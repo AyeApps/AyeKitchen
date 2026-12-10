@@ -2,19 +2,54 @@
   "sourceLanguage" : "es",
   "strings" : {
     "%@ ingredientes están bajo el mínimo" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ingredients are below the minimum"
+          }
+        }
+      }
     },
     "1 ingrediente está bajo el mínimo" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 ingredient is below the minimum"
+          }
+        }
+      }
     },
     "Base" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Base"
+          }
+        }
+      }
     },
     "Cantidad en base inválida en conversión de ingrediente: %@" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invalid base quantity in ingredient conversion: %@"
+          }
+        }
+      }
     },
     "Cliente no encontrado" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Customer not found"
+          }
+        }
+      }
     },
     "Define cuántos %@ tiene 1 %@ de %@" : {
       "localizations" : {
@@ -23,146 +58,474 @@
             "state" : "new",
             "value" : "Define cuántos %1$@ tiene 1 %2$@ de %3$@"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set how many %@ are in 1 %@ of %@"
+          }
         }
       }
     },
     "Demasiados niveles de subrecetas" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Too many levels of sub-recipes"
+          }
+        }
+      }
     },
     "El año debe estar entre 2000 y 2100" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The year must be between 2000 and 2100"
+          }
+        }
+      }
     },
     "El código de barras no puede tener más de 100 caracteres" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The barcode can't be longer than 100 characters"
+          }
+        }
+      }
     },
     "El factor a la unidad base debe ser mayor a cero" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The base unit factor must be greater than zero"
+          }
+        }
+      }
     },
     "El grupo no puede tener más de 50 caracteres" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The group can't be longer than 50 characters"
+          }
+        }
+      }
     },
     "El id de la referencia no puede estar vacío" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The reference ID can't be empty"
+          }
+        }
+      }
     },
     "El ingrediente está en uso en recetas activas" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This ingredient is used in active recipes"
+          }
+        }
+      }
     },
     "El ingrediente no pertenece a la receta" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That ingredient isn't part of the recipe"
+          }
+        }
+      }
     },
     "El margen debe estar entre 0 y 1000" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The margin must be between 0 and 1000"
+          }
+        }
+      }
     },
     "El margen va de 0 % a 1000 %" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The margin goes from 0% to 1000%"
+          }
+        }
+      }
     },
     "El mes debe estar entre 1 y 12" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The month must be between 1 and 12"
+          }
+        }
+      }
     },
     "El mínimo no puede ser negativo" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The minimum can't be negative"
+          }
+        }
+      }
     },
     "El monto debe ser mayor que cero" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The amount must be greater than zero"
+          }
+        }
+      }
     },
     "El nombre de la unidad no puede estar vacío" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The unit name can't be empty"
+          }
+        }
+      }
     },
     "El nombre de la unidad no puede tener más de 50 caracteres" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The unit name can't be longer than 50 characters"
+          }
+        }
+      }
     },
     "El nombre del ingrediente no puede estar vacío" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The ingredient name can't be empty"
+          }
+        }
+      }
     },
     "El nombre del ingrediente no puede tener más de 100 caracteres" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The ingredient name can't be longer than 100 characters"
+          }
+        }
+      }
     },
     "El nombre del negocio no puede estar vacío" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The business name can't be empty"
+          }
+        }
+      }
     },
     "El nombre del negocio no puede tener más de 80 caracteres" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The business name can't be longer than 80 characters"
+          }
+        }
+      }
     },
     "El nombre del proveedor no puede estar vacío" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The store name can't be empty"
+          }
+        }
+      }
     },
     "El nombre del proveedor no puede tener más de 100 caracteres" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The store name can't be longer than 100 characters"
+          }
+        }
+      }
     },
     "El nombre es obligatorio" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The name is required"
+          }
+        }
+      }
     },
     "El nombre no puede estar vacío" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The name can't be empty"
+          }
+        }
+      }
     },
     "El pago excede el saldo pendiente" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The payment is more than the balance due"
+          }
+        }
+      }
     },
     "El pedido debe tener al menos una línea" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The order needs at least one line"
+          }
+        }
+      }
     },
     "El precio debe ser mayor a $0" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The price must be greater than $0"
+          }
+        }
+      }
     },
     "El precio no puede ser negativo" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The price can't be negative"
+          }
+        }
+      }
     },
     "El total contado no coincide con la suma de las marcas" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The total you counted doesn't match the sum of the brands"
+          }
+        }
+      }
     },
     "El total no puede ser negativo" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The total can't be negative"
+          }
+        }
+      }
     },
     "El total quedaría por debajo de lo que ya te pagaron" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The total would be less than what you've already been paid"
+          }
+        }
+      }
     },
     "Elige un cliente o escribe su nombre" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a customer or type their name"
+          }
+        }
+      }
     },
     "Elige una marca o agrega una nueva" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a brand or add a new one"
+          }
+        }
+      }
     },
     "Entrega de hoy" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delivery today"
+          }
+        }
+      }
     },
     "Entrega de mañana" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delivery tomorrow"
+          }
+        }
+      }
     },
     "Esa elección no corresponde a este pedido" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That choice doesn't belong to this order"
+          }
+        }
+      }
     },
     "Esa marca no es de %@" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That brand doesn't belong to %@"
+          }
+        }
+      }
     },
     "Esa marca no es de este ingrediente" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That brand doesn't belong to this ingredient"
+          }
+        }
+      }
     },
     "Esa tienda o puesto no existe" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That store or market stall doesn't exist"
+          }
+        }
+      }
     },
     "Escribe una cantidad válida" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a valid quantity"
+          }
+        }
+      }
     },
     "Ese motivo solo aplica cuando falta producto" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That reason only applies when you're short"
+          }
+        }
+      }
     },
     "Ese motivo solo aplica cuando sobra producto" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That reason only applies when you have extra"
+          }
+        }
+      }
     },
     "Este pedido ya descontó sus ingredientes" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This order's ingredients have already been deducted"
+          }
+        }
+      }
     },
     "Factor a base inválido en unidad: %@" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invalid base factor in unit: %@"
+          }
+        }
+      }
     },
     "Faltan ingredientes" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Missing ingredients"
+          }
+        }
+      }
     },
     "Fecha inválida para el resumen" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invalid date for the summary"
+          }
+        }
+      }
     },
     "Gasto no encontrado" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expense not found"
+          }
+        }
+      }
     },
     "Hoy entregas el pedido de %@ a las %@" : {
       "localizations" : {
@@ -171,26 +534,74 @@
             "state" : "new",
             "value" : "Hoy entregas el pedido de %1$@ a las %2$@"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today you deliver %@'s order at %@"
+          }
         }
       }
     },
     "Indica cuánto trae cada pieza" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter how much each piece contains"
+          }
+        }
+      }
     },
     "Índice fuera de rango" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Index out of range"
+          }
+        }
+      }
     },
     "Ingrediente no encontrado" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingredient not found"
+          }
+        }
+      }
     },
     "Ingrediente no encontrado: %@" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingredient not found: %@"
+          }
+        }
+      }
     },
     "Ingrediente repetido en las elecciones" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duplicate ingredient in the choices"
+          }
+        }
+      }
     },
     "Inventario bajo" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Low inventory"
+          }
+        }
+      }
     },
     "kitchen.language" : {
       "comment" : "Código del idioma en que se muestran los textos. No se traduce: es \"es\" en español y \"en\" en inglés.",
@@ -211,100 +622,324 @@
       }
     },
     "La abreviatura no puede estar vacía" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The abbreviation can't be empty"
+          }
+        }
+      }
     },
     "La abreviatura no puede tener más de 12 caracteres" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The abbreviation can't be longer than 12 characters"
+          }
+        }
+      }
     },
     "La cantidad de rendimiento debe ser mayor que cero" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The yield quantity must be greater than zero"
+          }
+        }
+      }
     },
     "La cantidad debe ser mayor que cero" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The quantity must be greater than zero"
+          }
+        }
+      }
     },
     "La conversión está en uso en recetas activas" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This conversion is used in active recipes"
+          }
+        }
+      }
     },
     "La descripción es obligatoria" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The description is required"
+          }
+        }
+      }
     },
     "La latitud debe estar entre -90 y 90" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Latitude must be between -90 and 90"
+          }
+        }
+      }
     },
     "La latitud y la longitud van juntas: escribe las dos o ninguna" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Latitude and longitude go together: enter both or neither"
+          }
+        }
+      }
     },
     "La longitud debe estar entre -180 y 180" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Longitude must be between -180 and 180"
+          }
+        }
+      }
     },
     "La marca no puede estar vacía" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The brand can't be empty"
+          }
+        }
+      }
     },
     "La marca no puede tener más de 100 caracteres" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The brand can't be longer than 100 characters"
+          }
+        }
+      }
     },
     "La merma debe ser entre 1% y 90%" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waste must be between 1% and 90%"
+          }
+        }
+      }
     },
     "La merma y el uso fuera de la app solo restan" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waste and use outside the app can only subtract"
+          }
+        }
+      }
     },
     "La moneda debe tener 3 letras mayúsculas" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The currency must be 3 uppercase letters"
+          }
+        }
+      }
     },
     "La nota no puede tener más de 200 caracteres" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The note can't be longer than 200 characters"
+          }
+        }
+      }
     },
     "La presentación está en uso en recetas activas" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This package is used in active recipes"
+          }
+        }
+      }
     },
     "La presentación no pertenece a este ingrediente o no existe" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That package doesn't belong to this ingredient or doesn't exist"
+          }
+        }
+      }
     },
     "La receta está en uso como subreceta en recetas activas" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This recipe is used as a sub-recipe in active recipes"
+          }
+        }
+      }
     },
     "La receta excede la profundidad máxima permitida de 10 niveles" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The recipe goes past the maximum depth of 10 levels"
+          }
+        }
+      }
     },
     "La receta se usaría a sí misma directa o indirectamente" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The recipe would end up using itself, directly or indirectly"
+          }
+        }
+      }
     },
     "La unidad está en uso en ingredientes" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This unit is used in ingredients"
+          }
+        }
+      }
     },
     "La unidad está en uso en recetas" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This unit is used in recipes"
+          }
+        }
+      }
     },
     "La zona horaria no puede estar vacía" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The time zone can't be empty"
+          }
+        }
+      }
     },
     "La zona o mercado no puede tener más de 100 caracteres" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The area or market can't be longer than 100 characters"
+          }
+        }
+      }
     },
     "Las notas no pueden tener más de 500 caracteres" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notes can't be longer than 500 characters"
+          }
+        }
+      }
     },
     "Las piezas del paquete deben ser entre 1 y 10,000" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pieces per package must be between 1 and 10,000"
+          }
+        }
+      }
     },
     "Las porciones deben ser al menos 1" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Servings must be at least 1"
+          }
+        }
+      }
     },
     "Lo contado no puede ser negativo" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The counted amount can't be negative"
+          }
+        }
+      }
     },
     "Lo explicado no puede pasar de la diferencia" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What you've explained can't be more than the difference"
+          }
+        }
+      }
     },
     "Los días para considerar un precio viejo van de 1 a 3650" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The days before a price counts as old must be from 1 to 3650"
+          }
+        }
+      }
     },
     "Los paquetes deben ser entre 0.5 y 10,000" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Packages must be between 0.5 and 10,000"
+          }
+        }
+      }
     },
     "Los paquetes deben ser entre 1 y 10,000" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Packages must be between 1 and 10,000"
+          }
+        }
+      }
     },
     "Mañana entregas el pedido de %@ a las %@" : {
       "localizations" : {
@@ -313,23 +948,64 @@
             "state" : "new",
             "value" : "Mañana entregas el pedido de %1$@ a las %2$@"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tomorrow you deliver %@'s order at %@"
+          }
         }
       }
     },
     "Movimiento no encontrado" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inventory entry not found"
+          }
+        }
+      }
     },
     "No hay compras que guardar" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There are no purchases to save"
+          }
+        }
+      }
     },
     "No hay diferencia que explicar" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There's no difference to explain"
+          }
+        }
+      }
     },
     "No repitas la misma marca en el conteo" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Don't repeat the same brand in the count"
+          }
+        }
+      }
     },
     "No se puede cambiar la unidad base de un ingrediente con presentaciones activas" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can't change the base unit of an ingredient that has active packages"
+          }
+        }
+      }
     },
     "No se puede convertir '%@' (%@) a '%@'" : {
       "localizations" : {
@@ -338,17 +1014,44 @@
             "state" : "new",
             "value" : "No se puede convertir '%1$@' (%2$@) a '%3$@'"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Can't convert '%@' (%@) to '%@'"
+          }
         }
       }
     },
     "No se pueden editar unidades del sistema" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Built-in units can't be edited"
+          }
+        }
+      }
     },
     "No se pueden eliminar unidades del sistema" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Built-in units can't be deleted"
+          }
+        }
+      }
     },
     "Pago no encontrado" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Payment not found"
+          }
+        }
+      }
     },
     "Para el pedido de %@ te falta 1 ingrediente: %@" : {
       "localizations" : {
@@ -356,6 +1059,12 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Para el pedido de %1$@ te falta 1 ingrediente: %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You're missing 1 ingredient for %@'s order: %@"
           }
         }
       }
@@ -367,101 +1076,324 @@
             "state" : "new",
             "value" : "Para el pedido de %1$@ te faltan %2$@ ingredientes: %3$@"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You're missing %2$@ ingredients for %1$@'s order: %3$@"
+          }
         }
       }
     },
     "Pedido no encontrado" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Order not found"
+          }
+        }
+      }
     },
     "pinned_presentation_id solo se permite en líneas de ingrediente" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pinned_presentation_id is only allowed on ingredient lines"
+          }
+        }
+      }
     },
     "Presentación fijada no encontrada" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pinned package not found"
+          }
+        }
+      }
     },
     "Presentación no encontrada" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Package not found"
+          }
+        }
+      }
     },
     "Proveedor no encontrado" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Store not found"
+          }
+        }
+      }
     },
     "Proveedor no encontrado: %@" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Store not found: %@"
+          }
+        }
+      }
     },
     "Puedes guardar hasta 5 fotos" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can save up to 5 photos"
+          }
+        }
+      }
     },
     "Receta no encontrada" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recipe not found"
+          }
+        }
+      }
     },
     "Receta no encontrada: %@" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recipe not found: %@"
+          }
+        }
+      }
     },
     "Referencia no encontrada" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reference not found"
+          }
+        }
+      }
     },
     "Rendimiento inválido en subreceta" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invalid yield in sub-recipe"
+          }
+        }
+      }
     },
     "Se detectó un ciclo en las subrecetas" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A loop was found in the sub-recipes"
+          }
+        }
+      }
     },
     "Sin detalle de receta" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No recipe details"
+          }
+        }
+      }
     },
     "Sin precio registrado" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No price recorded"
+          }
+        }
+      }
     },
     "Sin tienda" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No store"
+          }
+        }
+      }
     },
     "Subreceta no encontrada" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sub-recipe not found"
+          }
+        }
+      }
     },
     "Tipo de movimiento no válido" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invalid inventory entry type"
+          }
+        }
+      }
     },
     "Tipo de salida no válido" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invalid removal type"
+          }
+        }
+      }
     },
     "Tu nombre no puede tener más de 40 caracteres" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep your name to 40 characters or fewer"
+          }
+        }
+      }
     },
     "Unidad duplicada en conversiones: %@" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duplicate unit in conversions: %@"
+          }
+        }
+      }
     },
     "Unidad no encontrada" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unit not found"
+          }
+        }
+      }
     },
     "Unidad no encontrada: %@" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unit not found: %@"
+          }
+        }
+      }
     },
     "Versión no encontrada" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version not found"
+          }
+        }
+      }
     },
     "Versión no encontrada: %@" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version not found: %@"
+          }
+        }
+      }
     },
     "Ya existe un cliente con ese nombre" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A customer with that name already exists"
+          }
+        }
+      }
     },
     "Ya existe un ingrediente con ese nombre" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An ingredient with that name already exists"
+          }
+        }
+      }
     },
     "Ya existe un proveedor con ese nombre" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A store with that name already exists"
+          }
+        }
+      }
     },
     "Ya existe una receta con ese nombre" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A recipe with that name already exists"
+          }
+        }
+      }
     },
     "Ya existe una referencia con ese id" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A reference with that ID already exists"
+          }
+        }
+      }
     },
     "Ya existe una unidad con ese nombre o abreviatura" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A unit with that name or abbreviation already exists"
+          }
+        }
+      }
     },
     "Ya tienes una versión con ese nombre" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You already have a version with that name"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

@@ -1,5 +1,14 @@
 [
   {
+    "version": "3.0.0",
+    "date": "2026-12-10",
+    "title": "Novedades de AyeKitchen 3.0",
+    "showOnUpdate": true,
+    "items": [
+      { "icon": "globe", "title": "Ahora también en inglés", "body": "AyeKitchen sigue el idioma de tu iPhone. Tus datos se quedan como los escribiste." }
+    ]
+  },
+  {
     "version": "2.2.0",
     "date": "2026-12-08",
     "title": "Novedades de AyeKitchen 2.2",
