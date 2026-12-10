@@ -20,10 +20,10 @@ enum FirstSteps {
         let hasOrder = data.orders.contains(where: \.isActive)
         let financeDone = financeVisited || data.expenses.contains(where: \.isActive)
         return [
-            Step(id: "ingredient", title: "Agrega un ingrediente con su marca y precio", isDone: hasPricedBrand, tab: .catalog),
-            Step(id: "recipe", title: "Arma tu primera receta", isDone: hasRecipe, tab: .recipes),
-            Step(id: "order", title: "Registra tu primer pedido", isDone: hasOrder, tab: .orders),
-            Step(id: "finance", title: "Revisa cuánto te queda en Finanzas", isDone: financeDone, tab: .finance),
+            Step(id: "ingredient", title: String(localized: "Agrega un ingrediente con su marca y precio"), isDone: hasPricedBrand, tab: .catalog),
+            Step(id: "recipe", title: String(localized: "Arma tu primera receta"), isDone: hasRecipe, tab: .recipes),
+            Step(id: "order", title: String(localized: "Registra tu primer pedido"), isDone: hasOrder, tab: .orders),
+            Step(id: "finance", title: String(localized: "Revisa cuánto te queda en Finanzas"), isDone: financeDone, tab: .finance),
         ]
     }
 

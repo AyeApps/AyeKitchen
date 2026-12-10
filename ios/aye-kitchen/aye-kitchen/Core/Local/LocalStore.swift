@@ -80,9 +80,9 @@ final class LocalStore {
             data = try KitchenCoding.decode(Data(contentsOf: url))
             state = .ready
         } catch KitchenCodingError.newerSchema {
-            state = .unreadable("Tus datos los guardó una versión más nueva de AyeKitchen. Actualiza la app.")
+            state = .unreadable(String(localized: "Tus datos los guardó una versión más nueva de AyeKitchen. Actualiza la app."))
         } catch {
-            state = .unreadable("No pudimos leer tus datos guardados.")
+            state = .unreadable(String(localized: "No pudimos leer tus datos guardados."))
         }
     }
 
@@ -116,7 +116,7 @@ final class LocalStore {
     @discardableResult
     func mutate<T>(_ change: (inout KitchenData, MutationContext) throws -> T) throws -> T {
         guard state == .ready else {
-            throw DomainError.invalidValue(detail: "Tus datos todavía no están listos.")
+            throw DomainError.invalidValue(detail: String(localized: "Tus datos todavía no están listos."))
         }
         var copy = data
         let result = try change(&copy, MutationContext())

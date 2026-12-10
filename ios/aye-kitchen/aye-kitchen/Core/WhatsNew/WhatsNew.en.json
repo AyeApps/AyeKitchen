@@ -1,0 +1,19 @@
+[
+  {
+    "version": "2.2.0",
+    "date": "2026-12-08",
+    "title": "What's new in AyeKitchen 2.2",
+    "showOnUpdate": true,
+    "items": [
+      { "icon": "shippingbox", "title": "Inventory by brand and bulk", "body": "Now you can see how much you have of each brand and of what you buy in bulk." },
+      { "icon": "list.bullet.clipboard", "title": "Count, brand by brand", "body": "Count packages plus loose amounts, see what you should have and explain where the difference comes from." },
+      { "icon": "cart", "title": "I bought, Count and Adjustments", "body": "Record purchases by package or in bulk, with a store or market stall, and fix waste without counting." },
+      { "icon": "arrow.triangle.branch", "title": "Orders that deduct by recipe", "body": "Each recipe deducts from the brand you set for it. You can change it when you deduct." },
+      { "icon": "flame", "title": "Your order status at a glance", "body": "A path from Pending to Delivered on every order." },
+      { "icon": "chart.bar.xaxis", "title": "Usage and levels", "body": "A chart by day, week or month of how much you use and how much you have of each brand." },
+      { "icon": "mappin.and.ellipse", "title": "Stores and market stalls on the map", "body": "Save the area, notes and the spot on the map where you shop." },
+      { "icon": "bell", "title": "Delivery reminders", "body": "We'll remind you on delivery day and let you know if you're missing ingredients for an order. Turn them on in Settings." },
+      { "icon": "lightbulb", "title": "Tips on every screen", "body": "Short messages that explain each feature the first time." }
+    ]
+  }
+]

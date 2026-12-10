@@ -52,10 +52,10 @@ final class ReferenceStore {
     /// 4. Si la regla falla, borra el archivo guardado y relanza el error.
     func add(imageData: Data, to owner: ReferenceOwner) async throws -> ReferenceImage {
         guard accountId != nil else {
-            throw DomainError.invalidValue(detail: "No hay una cuenta activa para guardar referencias.")
+            throw DomainError.invalidValue(detail: String(localized: "No hay una cuenta activa para guardar referencias."))
         }
         guard let dir = referencesDirectoryURL else {
-            throw DomainError.invalidValue(detail: "No se pudo acceder a la carpeta de referencias.")
+            throw DomainError.invalidValue(detail: String(localized: "No se pudo acceder a la carpeta de referencias."))
         }
 
         // Procesa la imagen fuera del hilo principal
@@ -74,7 +74,7 @@ final class ReferenceStore {
                 options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication]
             )
         } catch {
-            throw DomainError.invalidValue(detail: "No se pudo guardar la imagen en el dispositivo.")
+            throw DomainError.invalidValue(detail: String(localized: "No se pudo guardar la imagen en el dispositivo."))
         }
 
         let refImage = ReferenceImage(
@@ -148,7 +148,7 @@ final class ReferenceStore {
     /// Guarda bytes descargados del respaldo en el disco local y actualiza la caché.
     func saveDownloaded(id: String, data: Data, contentType: String) throws {
         guard let dir = referencesDirectoryURL else {
-            throw DomainError.invalidValue(detail: "No hay una cuenta activa.")
+            throw DomainError.invalidValue(detail: String(localized: "No hay una cuenta activa."))
         }
         deleteLocalFile(for: id)
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
@@ -199,7 +199,7 @@ final class ReferenceStore {
 
     private nonisolated static func processImage(data: Data) throws -> ProcessedImage {
         guard let source = CGImageSourceCreateWithData(data as CFData, nil) else {
-            throw DomainError.invalidValue(detail: "El archivo no es una imagen válida.")
+            throw DomainError.invalidValue(detail: String(localized: "El archivo no es una imagen válida."))
         }
 
         let options: [CFString: Any] = [
@@ -210,7 +210,7 @@ final class ReferenceStore {
         ]
 
         guard let thumbnail = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else {
-            throw DomainError.invalidValue(detail: "No se pudo procesar la imagen.")
+            throw DomainError.invalidValue(detail: String(localized: "No se pudo procesar la imagen."))
         }
 
         let width = thumbnail.width
@@ -226,7 +226,7 @@ final class ReferenceStore {
         }
 
         guard let finalData = compressed, finalData.count <= maxSizeBytes else {
-            throw DomainError.invalidValue(detail: "La imagen es demasiado pesada y no se pudo reducir a menos de 2 MB.")
+            throw DomainError.invalidValue(detail: String(localized: "La imagen es demasiado pesada y no se pudo reducir a menos de 2 MB."))
         }
 
         let digest = SHA256.hash(data: finalData)

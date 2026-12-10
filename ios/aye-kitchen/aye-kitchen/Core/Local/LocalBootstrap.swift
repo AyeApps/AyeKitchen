@@ -57,7 +57,7 @@ final class LocalBootstrap {
                     try? await BackupService.shared.backupNow()
                 }
             } catch {
-                state = .failed("La primera vez necesitamos internet para traer tus datos. \(error.localizedDescription)")
+                state = .failed(String(localized: "La primera vez necesitamos internet para traer tus datos. \(error.localizedDescription)"))
             }
         }
     }

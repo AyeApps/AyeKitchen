@@ -4,7 +4,7 @@ import KitchenDomain
 /// Arma el correo a soporte con datos de diagnóstico. Solo números y versiones: nunca nombres ni contenido.
 enum SupportMail {
     static let address = "soporte@ayeapps.com"
-    static let subject = "Soporte aye-kitchen"
+    static let subject = String(localized: "Soporte aye-kitchen")
 
     /// Datos de entorno que no salen de la app misma (se pasan desde la vista para poder probar el cuerpo).
     struct Environment {
@@ -39,26 +39,26 @@ enum SupportMail {
         let region = locale.region?.identifier ?? "?"
 
         var lines = [
-            "Escribe tu problema arriba de esta línea.",
+            String(localized: "Escribe tu problema arriba de esta línea."),
             "",
-            "----- Datos de diagnóstico -----",
+            String(localized: "----- Datos de diagnóstico -----"),
             "App: \(version) (\(build))",
             "iOS: \(ProcessInfoVersion.current)",
-            "Modelo: \(modelIdentifier())",
-            "Idioma y región: \(language)_\(region)",
-            "Tema elegido: \(environment.themeChosen)",
-            "Tema efectivo: \(environment.themeEffective)",
-            "Tamaño de texto: \(environment.textSize)",
-            "Sesión abierta: \(environment.signedIn ? "sí" : "no")",
-            "Cuenta: \(environment.accountId ?? "ninguna")",
-            "Ingredientes: \(data.ingredients.filter { $0.deletedAt == nil }.count)",
-            "Marcas: \(data.presentations.filter { $0.deletedAt == nil }.count)",
-            "Recetas: \(data.recipes.filter { $0.deletedAt == nil }.count)",
-            "Pedidos: \(data.orders.filter { $0.deletedAt == nil }.count)",
-            "Clientes: \(data.customers.filter { $0.deletedAt == nil }.count)",
-            "Gastos: \(data.expenses.filter { $0.deletedAt == nil }.count)",
-            "Esquema de datos: \(KitchenData.currentSchemaVersion)",
-            "Generado: \(ISO8601DateFormatter().string(from: now))"
+            String(localized: "Modelo: \(modelIdentifier())"),
+            String(localized: "Idioma y región: \(language)_\(region)"),
+            String(localized: "Tema elegido: \(environment.themeChosen)"),
+            String(localized: "Tema efectivo: \(environment.themeEffective)"),
+            String(localized: "Tamaño de texto: \(environment.textSize)"),
+            String(localized: "Sesión abierta: \(environment.signedIn ? String(localized: "sí") : String(localized: "no"))"),
+            String(localized: "Cuenta: \(environment.accountId ?? String(localized: "ninguna"))"),
+            String(localized: "Ingredientes: \(String(data.ingredients.filter { $0.deletedAt == nil }.count))"),
+            String(localized: "Marcas: \(String(data.presentations.filter { $0.deletedAt == nil }.count))"),
+            String(localized: "Recetas: \(String(data.recipes.filter { $0.deletedAt == nil }.count))"),
+            String(localized: "Pedidos: \(String(data.orders.filter { $0.deletedAt == nil }.count))"),
+            String(localized: "Clientes: \(String(data.customers.filter { $0.deletedAt == nil }.count))"),
+            String(localized: "Gastos: \(String(data.expenses.filter { $0.deletedAt == nil }.count))"),
+            String(localized: "Esquema de datos: \(String(KitchenData.currentSchemaVersion))"),
+            String(localized: "Generado: \(ISO8601DateFormatter().string(from: now))")
         ]
         lines.append("")
         return lines.joined(separator: "\n")

@@ -46,11 +46,18 @@ final class WhatsNewStore {
         self.currentVersion = currentVersion
     }
 
+    /// En inglés se usa `WhatsNew.en.json`; si falta o falla, el archivo en español.
     private static func loadBundled() -> [WhatsNewEntry] {
-        guard let url = Bundle.main.url(forResource: "WhatsNew", withExtension: "json"),
-              let data = try? Data(contentsOf: url),
-              let decoded = try? JSONDecoder().decode([WhatsNewEntry].self, from: data) else { return [] }
-        return decoded
+        if KitchenLocale.language == "en", let english = load(resource: "WhatsNew.en") {
+            return english
+        }
+        return load(resource: "WhatsNew") ?? []
+    }
+
+    private static func load(resource: String) -> [WhatsNewEntry]? {
+        guard let url = Bundle.main.url(forResource: resource, withExtension: "json"),
+              let data = try? Data(contentsOf: url) else { return nil }
+        return try? JSONDecoder().decode([WhatsNewEntry].self, from: data)
     }
 
     var lastSeenVersion: String? { defaults.string(forKey: Self.lastSeenKey) }
