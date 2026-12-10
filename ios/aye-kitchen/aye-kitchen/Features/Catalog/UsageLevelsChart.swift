@@ -232,18 +232,18 @@ final class UsageLevelsModel {
         hasNegativeLevel = negative
     }
 
-    // MARK: Etiquetas de fecha (es_MX, zona del negocio)
+    // MARK: Etiquetas de fecha (locale central, zona del negocio)
 
     private static func calendar(for timezone: String) -> Calendar {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(identifier: timezone) ?? TimeZone(identifier: "America/Mexico_City") ?? .current
-        calendar.locale = Locale(identifier: "es_MX")
+        calendar.locale = KitchenLocale.locale
         return calendar
     }
 
     private static func format(_ date: Date, template: String, calendar: Calendar) -> String {
         let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "es_MX")
+        formatter.locale = KitchenLocale.locale
         formatter.calendar = calendar
         formatter.timeZone = calendar.timeZone
         formatter.setLocalizedDateFormatFromTemplate(template)
@@ -505,7 +505,7 @@ struct UsageLevelsChart: View {
     /// Número corto para el eje Y ("850", "1.5 k").
     private static func axisNumber(_ value: Double) -> String {
         let formatter = NumberFormatter()
-        formatter.locale = Locale(identifier: "es_MX")
+        formatter.locale = KitchenLocale.locale
         formatter.maximumFractionDigits = 1
         if abs(value) >= 1000 {
             return (formatter.string(from: NSNumber(value: value / 1000)) ?? "") + " k"

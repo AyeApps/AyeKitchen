@@ -199,7 +199,7 @@ struct ExpenseFormView: View {
                 )
                 .datePickerStyle(.compact)
                 .labelsHidden()
-                .environment(\.locale, Locale(identifier: "es_MX"))
+                .environment(\.locale, KitchenLocale.locale)
 
                 Spacer()
             }

@@ -896,7 +896,7 @@ struct OrderDetailView: View {
                     Text(OrderDateFormatter.paymentDate(for: payment.paidAt))
                     if let method = payment.method, !method.trimmingCharacters(in: .whitespaces).isEmpty {
                         Text("·")
-                        Text(method.capitalized(with: Locale(identifier: "es_MX")))
+                        Text(method.capitalized(with: KitchenLocale.locale))
                     }
                 }
                 .font(.subheadline)

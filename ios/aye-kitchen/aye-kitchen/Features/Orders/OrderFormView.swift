@@ -280,7 +280,7 @@ struct OrderFormView: View {
             )
             .labelsHidden()
             .datePickerStyle(.compact)
-            .environment(\.locale, Locale(identifier: "es_MX"))
+            .environment(\.locale, KitchenLocale.locale)
             .padding(.horizontal, 18)
             .frame(minHeight: 56)
             .frame(maxWidth: .infinity, alignment: .leading)

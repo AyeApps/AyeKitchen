@@ -42,7 +42,7 @@ nonisolated enum InventoryFormat {
             return "hace un momento"
         }
         let formatter = RelativeDateTimeFormatter()
-        formatter.locale = Locale(identifier: "es_MX")
+        formatter.locale = KitchenLocale.locale
         formatter.unitsStyle = .full
         return formatter.localizedString(for: date, relativeTo: now)
     }
@@ -660,7 +660,7 @@ extension StockSourceReason {
 
     /// "Pedido de Ana · entrega 12 dic · 250 g · ya descontado".
     func inProcessLineText(_ notice: InProcessOrderNotice) -> String {
-        let date = notice.deliveryAt.formatted(.dateTime.day().month(.abbreviated).locale(Locale(identifier: "es_MX")))
+        let date = notice.deliveryAt.formatted(.dateTime.day().month(.abbreviated).locale(KitchenLocale.locale))
         var text = "Pedido de \(notice.customerName) · entrega \(date) · \(inProcessQuantityText(notice.quantity)) · "
         text += notice.isConsumed ? "ya descontado" : "aún no descontado"
         if notice.brandNames.count == 1, notice.brandNames[0] != "A granel o sin marca" {

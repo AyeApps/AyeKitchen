@@ -1,4 +1,5 @@
 import Foundation
+import KitchenDomain
 
 /// Datos de la app para "Acerca de": versión, compilación y fechas de instalación y actualización.
 enum AppInfo {
@@ -49,20 +50,33 @@ enum AppInfo {
         }
     }
 
-    /// "8 dic 2026" en es_MX.
+    /// "8 dic 2026" en español, con el formato del idioma actual.
     static func format(date: Date) -> String {
         let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "es_MX")
+        formatter.locale = KitchenLocale.locale
         formatter.setLocalizedDateFormatFromTemplate("d MMM y")
         return formatter.string(from: date)
     }
 
-    /// Fecha y hora cortas en es_MX.
+    /// Fecha y hora cortas en el formato del idioma actual.
     static func format(dateTime: Date) -> String {
         let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "es_MX")
+        formatter.locale = KitchenLocale.locale
         formatter.dateStyle = .medium
         formatter.timeStyle = .short
         return formatter.string(from: dateTime)
+    }
+}
+
+extension DateFormatter {
+    /// Fija el locale central y el formato: en español, el patrón exacto de siempre; en otro idioma,
+    /// la plantilla, que el sistema ordena y puntúa según el locale.
+    nonisolated func setKitchenFormat(spanishPattern: String, template: String) {
+        locale = KitchenLocale.locale
+        if KitchenLocale.language == "es" {
+            dateFormat = spanishPattern
+        } else {
+            setLocalizedDateFormatFromTemplate(template)
+        }
     }
 }

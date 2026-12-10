@@ -1,14 +1,13 @@
 import Foundation
 import Observation
 import SwiftUI
+import KitchenDomain
 
-/// Formateo de fechas y horas para la pantalla de respaldo en español de México (es_MX).
+/// Formateo de fechas y horas para la pantalla de respaldo en el idioma de la app.
 nonisolated enum BackupDateFormatter {
-    private static let mxLocale = Locale(identifier: "es_MX")
-
     private static let timeFormatter: DateFormatter = {
         let formatter = DateFormatter()
-        formatter.locale = mxLocale
+        formatter.locale = KitchenLocale.locale
         formatter.timeZone = .current
         formatter.dateFormat = "h:mm a"
         return formatter
@@ -16,19 +15,22 @@ nonisolated enum BackupDateFormatter {
 
     private static let dayMonthFormatter: DateFormatter = {
         let formatter = DateFormatter()
-        formatter.locale = mxLocale
         formatter.timeZone = .current
-        formatter.dateFormat = "d 'de' MMMM"
+        formatter.setKitchenFormat(spanishPattern: "d 'de' MMMM", template: "MMMMd")
         return formatter
     }()
 
     private static let fullDateFormatter: DateFormatter = {
         let formatter = DateFormatter()
-        formatter.locale = mxLocale
         formatter.timeZone = .current
-        formatter.dateFormat = "d 'de' MMMM 'de' yyyy"
+        formatter.setKitchenFormat(spanishPattern: "d 'de' MMMM 'de' yyyy", template: "MMMMdyyyy")
         return formatter
     }()
+
+    /// En inglés los meses van con mayúscula.
+    private static func lowercasedInSpanish(_ text: String) -> String {
+        KitchenLocale.language == "es" ? text.lowercased() : text
+    }
 
     static func timeString(for date: Date) -> String {
         let str = timeFormatter.string(from: date).lowercased()
@@ -44,10 +46,10 @@ nonisolated enum BackupDateFormatter {
         } else if calendar.isDateInYesterday(date) {
             return "ayer, \(time)"
         } else if calendar.isDate(date, equalTo: Date(), toGranularity: .year) {
-            let dayMonth = dayMonthFormatter.string(from: date).lowercased()
+            let dayMonth = lowercasedInSpanish(dayMonthFormatter.string(from: date))
             return "\(dayMonth), \(time)"
         } else {
-            let full = fullDateFormatter.string(from: date).lowercased()
+            let full = lowercasedInSpanish(fullDateFormatter.string(from: date))
             return "\(full), \(time)"
         }
     }
@@ -61,10 +63,10 @@ nonisolated enum BackupDateFormatter {
         } else if calendar.isDateInYesterday(date) {
             return "de ayer a las \(time)"
         } else if calendar.isDate(date, equalTo: Date(), toGranularity: .year) {
-            let dayMonth = dayMonthFormatter.string(from: date).lowercased()
+            let dayMonth = lowercasedInSpanish(dayMonthFormatter.string(from: date))
             return "del \(dayMonth) a las \(time)"
         } else {
-            let full = fullDateFormatter.string(from: date).lowercased()
+            let full = lowercasedInSpanish(fullDateFormatter.string(from: date))
             return "del \(full) a las \(time)"
         }
     }

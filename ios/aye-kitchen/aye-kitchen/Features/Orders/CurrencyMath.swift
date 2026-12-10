@@ -1,5 +1,6 @@
 import Foundation
 import SwiftUI
+import KitchenDomain
 
 /// Matemáticas exactas de dinero y cantidades para pedidos y pagos.
 /// Regla 4 de GEMINI.md y Criterio 5: Nunca Double, solo Int en centavos y Decimal.
@@ -57,21 +58,18 @@ nonisolated enum CurrencyMath {
     }
 }
 
-/// Formateo de fechas y horas en español de México (es_MX) y la zona horaria del dispositivo.
+/// Formateo de fechas y horas en el idioma de la app y la zona horaria del dispositivo.
 nonisolated enum OrderDateFormatter {
-    private static let mxLocale = Locale(identifier: "es_MX")
-
     private static let dayHeaderFormatter: DateFormatter = {
         let formatter = DateFormatter()
-        formatter.locale = mxLocale
         formatter.timeZone = .current
-        formatter.dateFormat = "EEEE d 'de' MMMM"
+        formatter.setKitchenFormat(spanishPattern: "EEEE d 'de' MMMM", template: "EEEEMMMMd")
         return formatter
     }()
 
     private static let dayAbbreviationFormatter: DateFormatter = {
         let formatter = DateFormatter()
-        formatter.locale = mxLocale
+        formatter.locale = KitchenLocale.locale
         formatter.timeZone = .current
         formatter.dateFormat = "EEE"
         return formatter
@@ -79,7 +77,7 @@ nonisolated enum OrderDateFormatter {
 
     private static let dayNumberFormatter: DateFormatter = {
         let formatter = DateFormatter()
-        formatter.locale = mxLocale
+        formatter.locale = KitchenLocale.locale
         formatter.timeZone = .current
         formatter.dateFormat = "d"
         return formatter
@@ -87,7 +85,7 @@ nonisolated enum OrderDateFormatter {
 
     private static let timeFormatter: DateFormatter = {
         let formatter = DateFormatter()
-        formatter.locale = mxLocale
+        formatter.locale = KitchenLocale.locale
         formatter.timeZone = .current
         formatter.dateFormat = "h:mm a"
         return formatter
@@ -95,17 +93,15 @@ nonisolated enum OrderDateFormatter {
 
     private static let fullDateTimeFormatter: DateFormatter = {
         let formatter = DateFormatter()
-        formatter.locale = mxLocale
         formatter.timeZone = .current
-        formatter.dateFormat = "EEEE d 'de' MMMM"
+        formatter.setKitchenFormat(spanishPattern: "EEEE d 'de' MMMM", template: "EEEEMMMMd")
         return formatter
     }()
 
     private static let paymentDateFormatter: DateFormatter = {
         let formatter = DateFormatter()
-        formatter.locale = mxLocale
         formatter.timeZone = .current
-        formatter.dateFormat = "d 'de' MMMM, h:mm a"
+        formatter.setKitchenFormat(spanishPattern: "d 'de' MMMM, h:mm a", template: "MMMMdhmma")
         return formatter
     }()
 
@@ -150,7 +146,9 @@ nonisolated enum OrderDateFormatter {
 
     /// Fecha de pago ("25 de octubre, 3:30 pm").
     static func paymentDate(for date: Date) -> String {
-        let str = paymentDateFormatter.string(from: date).lowercased()
+        let formatted = paymentDateFormatter.string(from: date)
+        // En inglés los meses van con mayúscula.
+        let str = KitchenLocale.language == "es" ? formatted.lowercased() : formatted
         return str.replacingOccurrences(of: ".", with: "").replacingOccurrences(of: "  ", with: " ").trimmingCharacters(in: .whitespaces)
     }
 }

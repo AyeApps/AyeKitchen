@@ -250,7 +250,7 @@ struct BrandDetailView: View {
     }
 
     private func formatRecordDate(_ date: Date) -> String {
-        date.formatted(.dateTime.day().month(.abbreviated).year().locale(Locale(identifier: "es_MX")))
+        date.formatted(.dateTime.day().month(.abbreviated).year().locale(KitchenLocale.locale))
     }
 }
 
@@ -294,7 +294,7 @@ struct RecordPriceSheet: View {
                         )
                         .datePickerStyle(.compact)
                         .labelsHidden()
-                        .environment(\.locale, Locale(identifier: "es_MX"))
+                        .environment(\.locale, KitchenLocale.locale)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.horizontal, 18)
                         .frame(minHeight: 56)

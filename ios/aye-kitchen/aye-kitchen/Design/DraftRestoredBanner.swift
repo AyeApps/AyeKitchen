@@ -1,4 +1,5 @@
 import SwiftUI
+import KitchenDomain
 
 /// Aviso arriba de un formulario cuando se recuperó un borrador (ver `DraftStore`).
 /// "Recuperamos lo que dejaste sin guardar hace 5 min." + botón "Descartar" (vuelve al formulario vacío o
@@ -36,7 +37,7 @@ struct DraftRestoredBanner: View {
 
     private var relativeText: String {
         let formatter = RelativeDateTimeFormatter()
-        formatter.locale = Locale(identifier: "es_MX")
+        formatter.locale = KitchenLocale.locale
         formatter.unitsStyle = .short
         return formatter.localizedString(for: savedAt, relativeTo: .now)
     }

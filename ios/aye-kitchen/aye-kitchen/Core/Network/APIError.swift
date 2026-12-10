@@ -30,13 +30,13 @@ extension APIError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .unauthorized:
-            "Tu sesión terminó. Vuelve a entrar."
+            String(localized: "Tu sesión terminó. Vuelve a entrar.")
         case .server(_, _, let message):
-            message ?? "Algo salió mal. Intenta de nuevo."
+            message ?? String(localized: "Algo salió mal. Intenta de nuevo.")
         case .network:
-            "No pudimos conectarnos. Revisa tu internet e intenta de nuevo."
+            String(localized: "No pudimos conectarnos. Revisa tu internet e intenta de nuevo.")
         case .decoding, .invalidURL:
-            "Recibimos una respuesta que no entendimos. Intenta de nuevo."
+            String(localized: "Recibimos una respuesta que no entendimos. Intenta de nuevo.")
         }
     }
 }

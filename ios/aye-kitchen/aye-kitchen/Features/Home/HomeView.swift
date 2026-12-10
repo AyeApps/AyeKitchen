@@ -87,7 +87,7 @@ struct HomeView: View {
     }
 
     private var headerDate: String {
-        let str = Date.now.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(Locale(identifier: "es_MX")))
+        let str = Date.now.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(KitchenLocale.locale))
         return str.prefix(1).uppercased() + str.dropFirst()
     }
 
@@ -329,9 +329,8 @@ struct HomeView: View {
 
     private static let deliveryMomentFormatter: DateFormatter = {
         let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "es_MX")
         formatter.timeZone = .current
-        formatter.dateFormat = "EEEE d"
+        formatter.setKitchenFormat(spanishPattern: "EEEE d", template: "EEEEMMMd")
         return formatter
     }()
 

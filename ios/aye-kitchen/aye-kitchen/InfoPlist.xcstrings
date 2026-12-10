@@ -1,0 +1,40 @@
+{
+  "sourceLanguage" : "es",
+  "strings" : {
+    "NSCameraUsageDescription" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To take reference photos: a brand's packaging, how a recipe turns out, or the receipt for an expense."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Para tomar fotos de referencia: el empaque de una marca, cómo queda una receta o el ticket de un gasto."
+          }
+        }
+      }
+    },
+    "NSLocationWhenInUseUsageDescription" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To save where a store or market stall is when you tap Use my location. It's only used at that moment."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Para guardar dónde queda una tienda o un puesto cuando tocas Usar mi ubicación. Solo se usa en ese momento."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

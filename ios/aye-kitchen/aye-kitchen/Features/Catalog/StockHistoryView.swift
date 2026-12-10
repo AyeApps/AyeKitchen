@@ -323,7 +323,7 @@ struct StockMovementRow: View {
     }
 
     private func formatDate(_ date: Date) -> String {
-        date.formatted(.dateTime.day().month(.abbreviated).year().hour().minute().locale(Locale(identifier: "es_MX")))
+        date.formatted(.dateTime.day().month(.abbreviated).year().hour().minute().locale(KitchenLocale.locale))
     }
 
     private func accessibilityLabelText(title: String, change: String, dateText: String, note: String?) -> String {

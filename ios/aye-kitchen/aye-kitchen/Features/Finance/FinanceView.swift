@@ -423,8 +423,7 @@ struct ExpenseRow: View {
 
     private let expenseDateFormatter: DateFormatter = {
         let f = DateFormatter()
-        f.locale = Locale(identifier: "es_MX")
-        f.dateFormat = "d 'de' MMMM"
+        f.setKitchenFormat(spanishPattern: "d 'de' MMMM", template: "MMMMd")
         return f
     }()
 

@@ -908,7 +908,7 @@ struct StockMovementSheet: View {
             )
             .datePickerStyle(.compact)
             .labelsHidden()
-            .environment(\.locale, Locale(identifier: "es_MX"))
+            .environment(\.locale, KitchenLocale.locale)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 18)
             .frame(minHeight: 56)

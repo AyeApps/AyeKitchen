@@ -8,6 +8,7 @@ Lo que ve el usuario dentro de la app (hoja de Novedades) vive aparte, en `Whats
 
 ### Inglés
 - Base para mostrar la app en inglés: mensajes, recordatorios y unidades (cup, tbsp, pc).
+- Fechas, números y permisos de cámara y ubicación según el idioma del iPhone.
 
 ## 2.2.0 (en preparación)
 

@@ -87,8 +87,7 @@ final class FinanceModel {
         let calendar = Calendar(identifier: .gregorian)
         if let date = calendar.date(from: components) {
             let formatter = DateFormatter()
-            formatter.locale = Locale(identifier: "es_MX")
-            formatter.dateFormat = "MMMM yyyy"
+            formatter.setKitchenFormat(spanishPattern: "MMMM yyyy", template: "MMMMyyyy")
             return formatter.string(from: date)
         }
         return "\(selectedMonth)/\(selectedYear)"

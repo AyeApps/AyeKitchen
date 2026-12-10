@@ -68,7 +68,7 @@ final class SettingsModel {
             return "Respaldado hace un momento"
         }
         let formatter = RelativeDateTimeFormatter()
-        formatter.locale = Locale(identifier: "es_MX")
+        formatter.locale = KitchenLocale.locale
         formatter.unitsStyle = .short
         return "Respaldado \(formatter.localizedString(for: lastBackupAt, relativeTo: Date()))"
     }
