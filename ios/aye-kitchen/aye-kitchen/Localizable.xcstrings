@@ -1,5 +1,4371 @@
 {
   "sourceLanguage" : "es",
-  "strings" : {},
+  "strings" : {
+    "" : {
+
+    },
+    " · precio viejo" : {
+
+    },
+    "----- Datos de diagnóstico -----" : {
+
+    },
+    "¡Hola de nuevo!" : {
+
+    },
+    "¿Borrar %@?" : {
+
+    },
+    "¿Borrar a %@?" : {
+
+    },
+    "¿Borrar esta receta?" : {
+
+    },
+    "¿Borrar este gasto?" : {
+
+    },
+    "¿Borrar este movimiento?" : {
+
+    },
+    "¿Borrar este pago?" : {
+
+    },
+    "¿Borrar este pedido?" : {
+
+    },
+    "¿Borrar la versión %@? La receta no cambia." : {
+
+    },
+    "¿Borrar tus datos de AyeKitchen?" : {
+
+    },
+    "¿Borrar unidad?" : {
+
+    },
+    "¿Cerrar sesión?" : {
+
+    },
+    "¿Cómo la cuentas?" : {
+
+    },
+    "¿Cómo lo mides en tus recetas?" : {
+
+    },
+    "¿Cómo se llama tu negocio?" : {
+
+    },
+    "¿Cuál elijo?" : {
+
+    },
+    "¿Cuándo compraste?" : {
+
+    },
+    "¿Cuándo lo pagaste?" : {
+
+    },
+    "¿Cuánta %@ lleva?" : {
+
+    },
+    "¿Cuántas trae?" : {
+
+    },
+    "¿Cuánto cuesta?" : {
+
+    },
+    "¿Cuánto hay de cada uno?" : {
+
+    },
+    "¿Cuánto pagaste en total?" : {
+
+    },
+    "¿Cuánto pesa una taza?" : {
+
+    },
+    "¿Cuánto quieres ganar?" : {
+
+    },
+    "¿Cuánto sale?" : {
+
+    },
+    "¿De dónde sale la diferencia?" : {
+
+    },
+    "¿De qué fuente?" : {
+
+    },
+    "¿De qué marca sale?" : {
+
+    },
+    "¿Dónde compraste?" : {
+
+    },
+    "¿Dónde sale más barato?" : {
+
+    },
+    "¿Eliminar tu cuenta Aye para siempre?" : {
+
+    },
+    "¿Empezar la compra de nuevo?" : {
+
+    },
+    "¿No tienes cuenta? **Crear una**" : {
+
+    },
+    "¿Para qué lo usaste?" : {
+
+    },
+    "¿Por qué ajustas? Ej. conteo general, error al registrar" : {
+
+    },
+    "¿Qué es esto?" : {
+
+    },
+    "¿Qué es?" : {
+
+    },
+    "¿Qué hacemos con lo que escribiste?" : {
+
+    },
+    "¿Qué pasó? Ej. se cayó, se humedeció" : {
+
+    },
+    "¿Quitar esta foto? No cambia nada más." : {
+
+    },
+    "¿Regresar los ingredientes al inventario?" : {
+
+    },
+    "¿Restaurar el último respaldo?" : {
+
+    },
+    "¿Seguro que quieres borrar \"%@\"? Si está en uso en ingredientes o recetas no se podrá borrar." : {
+
+    },
+    "¿Te alcanza?" : {
+
+    },
+    "¿Te recordamos tus entregas?" : {
+
+    },
+    "¿Te sale más de una pieza? Escribe cuántas para saber cuánto cuesta cada una." : {
+
+    },
+    "¿Tienda nueva? Agrégala en Catálogo → Tiendas." : {
+
+    },
+    "¿Traer los datos del otro respaldo?" : {
+
+    },
+    "¿Usar los datos de este teléfono?" : {
+
+    },
+    "¿Ya cobras otra cosa? Ponla y te decimos cuánto ganas." : {
+
+    },
+    "·" : {
+
+    },
+    "%" : {
+
+    },
+    "%@ · %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "%@ · %@, y %lld más" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · %2$@, y %3$lld más"
+          }
+        }
+      }
+    },
+    "%@ · %@: %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · %2$@: %3$@"
+          }
+        }
+      }
+    },
+    "%@ (%@)" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ (%2$@)"
+          }
+        }
+      }
+    },
+    "%@ (aprox.)" : {
+
+    },
+    "%@ %@ · %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ %2$@ · %3$@"
+          }
+        }
+      }
+    },
+    "%@ %@ en total" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ %2$@ en total"
+          }
+        }
+      }
+    },
+    "%@ → %@ %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ → %2$@ %3$@"
+          }
+        }
+      }
+    },
+    "%@ a %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ a %2$@"
+          }
+        }
+      }
+    },
+    "%@ al %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ al %2$@"
+          }
+        }
+      }
+    },
+    "%@ aprox." : {
+
+    },
+    "%@ cada pieza" : {
+
+    },
+    "%@ el kg" : {
+
+    },
+    "%@ el litro" : {
+
+    },
+    "%@ en %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ en %2$@"
+          }
+        }
+      }
+    },
+    "%@ gramos" : {
+
+    },
+    "%@ la pieza" : {
+
+    },
+    "%@ mililitros" : {
+
+    },
+    "%@ paquete de %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ paquete de %2$@"
+          }
+        }
+      }
+    },
+    "%@ paquetes de %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ paquetes de %2$@"
+          }
+        }
+      }
+    },
+    "%@ piezas" : {
+
+    },
+    "%@ por %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ por %2$@"
+          }
+        }
+      }
+    },
+    "%@ por %@ · %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ por %2$@ · %3$@"
+          }
+        }
+      }
+    },
+    "%@ por %@ · el precio más reciente" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ por %2$@ · el precio más reciente"
+          }
+        }
+      }
+    },
+    "%@ por %@ · marca fijada" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ por %2$@ · marca fijada"
+          }
+        }
+      }
+    },
+    "%@ por pieza" : {
+
+    },
+    "%@ por porción" : {
+
+    },
+    "%@ son para pedidos que todavía no descuentas. Cuéntalos normal; se descuentan cuando descuentes el pedido." : {
+
+    },
+    "%@ tanda × %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ tanda × %2$@"
+          }
+        }
+      }
+    },
+    "%@ tandas × %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ tandas × %2$@"
+          }
+        }
+      }
+    },
+    "%@, %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@"
+          }
+        }
+      }
+    },
+    "%@, %@, %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@, %3$@"
+          }
+        }
+      }
+    },
+    "%@, %@, %@, último uso %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@, %3$@, último uso %4$@"
+          }
+        }
+      }
+    },
+    "%@, %@, aproximado" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@, aproximado"
+          }
+        }
+      }
+    },
+    "%@, %@, palomeado" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@, palomeado"
+          }
+        }
+      }
+    },
+    "%@, %@, sin precio registrado, sin palomear" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@, sin precio registrado, sin palomear"
+          }
+        }
+      }
+    },
+    "%@, %@, sugerido %lld paquete %@ por %@, sin palomear" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@, sugerido %3$lld paquete %4$@ por %5$@, sin palomear"
+          }
+        }
+      }
+    },
+    "%@, %@, sugerido %lld paquetes %@ por %@, sin palomear" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@, sugerido %3$lld paquetes %4$@ por %5$@, sin palomear"
+          }
+        }
+      }
+    },
+    "%@, hecho" : {
+
+    },
+    "%@, para %@, %@, de %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, para %2$@, %3$@, de %4$@"
+          }
+        }
+      }
+    },
+    "%@, para %@, %@, de %@, cambiada" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, para %2$@, %3$@, de %4$@, cambiada"
+          }
+        }
+      }
+    },
+    "%@, pendiente" : {
+
+    },
+    "%@, sin inventario" : {
+
+    },
+    "%@, te faltan %@ %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, te faltan %2$@ %3$@"
+          }
+        }
+      }
+    },
+    "%@: de %@ a %@, diferencia %@%@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@: de %2$@ a %3$@, diferencia %4$@%5$@"
+          }
+        }
+      }
+    },
+    "%@: necesitas %@, tienes %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@: necesitas %2$@, tienes %3$@"
+          }
+        }
+      }
+    },
+    "%@: nivel" : {
+
+    },
+    "%@: te faltan %@ %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@: te faltan %2$@ %3$@"
+          }
+        }
+      }
+    },
+    "%@: uso" : {
+
+    },
+    "%@. Se reintentará solo." : {
+
+    },
+    "%lld" : {
+
+    },
+    "%lld %%" : {
+
+    },
+    "%lld %% margen" : {
+
+    },
+    "%lld atrasados" : {
+
+    },
+    "%lld compras" : {
+
+    },
+    "%lld con precios faltantes" : {
+
+    },
+    "%lld con precios viejos" : {
+
+    },
+    "%lld de %lld" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld de %2$lld"
+          }
+        }
+      }
+    },
+    "%lld entregados · %lld pendientes" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld entregados · %2$lld pendientes"
+          }
+        }
+      }
+    },
+    "%lld gastos en Finanzas" : {
+
+    },
+    "%lld ingredientes más bajo el mínimo" : {
+
+    },
+    "%lld ingredientes sin inventario (no sabemos si te alcanzan)" : {
+
+    },
+    "%lld marcas" : {
+
+    },
+    "%lld pedidos" : {
+
+    },
+    "%lld pedidos entregados" : {
+
+    },
+    "%lld pedidos pendientes" : {
+
+    },
+    "%lld por ciento" : {
+
+    },
+    "%lld porciones" : {
+
+    },
+    "%lld precios nuevos" : {
+
+    },
+    "%lld recetas" : {
+
+    },
+    "%lld recetas con precios faltantes. Toca para ordenar por revisar." : {
+
+    },
+    "%lld recetas con precios viejos. Toca para ordenar por revisar." : {
+
+    },
+    "%lld:00 a.m." : {
+
+    },
+    "%lld:00 p.m." : {
+
+    },
+    "•" : {
+
+    },
+    "© 2026 AyeApps" : {
+
+    },
+    "= %lld porción" : {
+
+    },
+    "= %lld porciones" : {
+
+    },
+    "$" : {
+
+    },
+    "0" : {
+
+    },
+    "0.00" : {
+
+    },
+    "1" : {
+
+    },
+    "1 %@ =" : {
+
+    },
+    "1 %@ = %@ %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "1 %1$@ = %2$@ %3$@"
+          }
+        }
+      }
+    },
+    "1 %@ equivale a:" : {
+
+    },
+    "1 atrasado" : {
+
+    },
+    "1 compra" : {
+
+    },
+    "1 gasto en Finanzas" : {
+
+    },
+    "1 ingrediente más bajo el mínimo" : {
+
+    },
+    "1 ingrediente sin inventario (no sabemos si te alcanza)" : {
+
+    },
+    "1 marca" : {
+
+    },
+    "1 pedido" : {
+
+    },
+    "1 pedido entregado" : {
+
+    },
+    "1 pedido pendiente" : {
+
+    },
+    "1 pieza =" : {
+
+    },
+    "1 pieza = %@ %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "1 pieza = %1$@ %2$@"
+          }
+        }
+      }
+    },
+    "1 porción" : {
+
+    },
+    "1 precio nuevo" : {
+
+    },
+    "1 receta" : {
+
+    },
+    "1 tanda = %@ %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "1 tanda = %1$@ %2$@"
+          }
+        }
+      }
+    },
+    "7 días" : {
+
+    },
+    "14 días" : {
+
+    },
+    "A esta receta le faltan precios: lo que te cuesta puede ser más." : {
+
+    },
+    "A granel" : {
+
+    },
+    "A granel o sin marca" : {
+
+    },
+    "Abonos" : {
+
+    },
+    "Abre el conteo para cambiar cuánto tienes" : {
+
+    },
+    "Abre la App Store" : {
+
+    },
+    "Abre la página en Safari" : {
+
+    },
+    "Abre las novedades de la app" : {
+
+    },
+    "Abre un correo con datos de diagnóstico" : {
+
+    },
+    "Abreviatura" : {
+
+    },
+    "Abrir Ajustes" : {
+
+    },
+    "Abrir en Mapas" : {
+
+    },
+    "Aceptar" : {
+
+    },
+    "Acerca de" : {
+
+    },
+    "Activar notificaciones" : {
+
+    },
+    "actual" : {
+
+    },
+    "Actualiza AyeKitchen" : {
+
+    },
+    "Actualiza para tener las últimas mejoras." : {
+
+    },
+    "Actualizaciones" : {
+
+    },
+    "Actualizar" : {
+
+    },
+    "Agrega al menos un producto al pedido." : {
+
+    },
+    "Agrega dónde compras este ingrediente y cuánto cuesta." : {
+
+    },
+    "Agrega dónde compras: Walmart, Costco, el mercado, el puesto de confianza…" : {
+
+    },
+    "Agrega la caja, el gas o la luz que gasta esta receta. Se suman a lo que te cuesta." : {
+
+    },
+    "Agrega lo que compras para ver cuánto te queda." : {
+
+    },
+    "Agrega los ingredientes que compras y dónde los compras." : {
+
+    },
+    "Agrega tus ingredientes en el Catálogo para empezar a llevar inventario." : {
+
+    },
+    "Agrega un ingrediente con su marca y precio" : {
+
+    },
+    "Agrégalos aquí o al crear un pedido." : {
+
+    },
+    "Agregar a la receta" : {
+
+    },
+    "Agregar costo fijo" : {
+
+    },
+    "Agregar equivalencia" : {
+
+    },
+    "Agregar equivalencias comunes (%lld)" : {
+
+    },
+    "Agregar foto" : {
+
+    },
+    "Agregar gasto" : {
+
+    },
+    "Agregar ingrediente" : {
+
+    },
+    "Agregar marca" : {
+
+    },
+    "Agregar origen" : {
+
+    },
+    "Agregar otra marca" : {
+
+    },
+    "Agregar producto" : {
+
+    },
+    "Agregar tienda o puesto" : {
+
+    },
+    "Ahora ganas el %lld %%" : {
+
+    },
+    "Ahora no" : {
+
+    },
+    "Ajustar mínimo y merma" : {
+
+    },
+    "Ajuste" : {
+
+    },
+    "Ajustes" : {
+
+    },
+    "Ajustes sin contar" : {
+
+    },
+    "Al carrito" : {
+
+    },
+    "Al eliminar tu cuenta Aye:" : {
+
+    },
+    "Al guardar: se suma a tu inventario, se guardan los precios nuevos y se registra un gasto por tienda en Finanzas." : {
+
+    },
+    "Al palomear un producto te pedimos el precio real. Así tus costos siempre están al día." : {
+
+    },
+    "Algo salió mal. Intenta de nuevo." : {
+
+    },
+    "Algunos precios tienen más de %lld días." : {
+
+    },
+    "Anota la fecha de entrega, el anticipo y lo que te falta cobrar. Todo en un solo lugar." : {
+
+    },
+    "Anotar un pedido" : {
+
+    },
+    "Antes: %@ (%@%@)" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Antes: %1$@ (%2$@%3$@)"
+          }
+        }
+      }
+    },
+    "Apariencia" : {
+
+    },
+    "aprox." : {
+
+    },
+    "Aquí agregas, cambias de nombre o borras las tiendas donde compras." : {
+
+    },
+    "Aquí aparecerán tus compras, ajustes, pedidos y conteos." : {
+
+    },
+    "Aquí comparas el costo de tus recetas con tu precio de venta." : {
+
+    },
+    "Aquí salen los pedidos pendientes o en proceso que aún no descuentan inventario." : {
+
+    },
+    "Aquí ves cuánto hay de cada marca y de lo que compras a granel. Si dice aprox., cuenta ese ingrediente para dejarlo exacto." : {
+
+    },
+    "Arma tu primera receta" : {
+
+    },
+    "Arma tus recetas con los precios de tus tiendas y te decimos cuánto te cuesta y cuánto cobrar." : {
+
+    },
+    "Arma una receta en la pestaña Recetas para ver su costo y ganancia aquí." : {
+
+    },
+    "Arma una receta y te decimos cuánto te cuesta." : {
+
+    },
+    "Armamos lo que te falta con lo que piden tus pedidos menos lo que ya tienes." : {
+
+    },
+    "Arriba, cuánto hay de cada marca. Abajo, cuánto se usó en pedidos. Toca un día, semana o mes para ver los números." : {
+
+    },
+    "Así te saludamos en Inicio." : {
+
+    },
+    "Atrasados" : {
+
+    },
+    "Aún no agregas equivalencias." : {
+
+    },
+    "Aún no empiezas este pedido." : {
+
+    },
+    "Aún no llevas inventario de este ingrediente." : {
+
+    },
+    "Aún no lo has contado" : {
+
+    },
+    "Aún no tiene. Te las preguntamos cuando las necesites." : {
+
+    },
+    "Aún no tienes ingredientes" : {
+
+    },
+    "Aún no tienes precio. Al comprarlo lo guardamos." : {
+
+    },
+    "Autorrellenado" : {
+
+    },
+    "Autorrellenado para %@. Son medidas comunes; cámbialas si las tuyas son distintas." : {
+
+    },
+    "Avísame si tengo menos de" : {
+
+    },
+    "Aviso la víspera" : {
+
+    },
+    "Avisos de AyeApps" : {
+
+    },
+    "Avisos importantes de AyeApps" : {
+
+    },
+    "AyeApps, ayeapps.com" : {
+
+    },
+    "ayer, %@" : {
+
+    },
+    "Ayuda" : {
+
+    },
+    "Bajó %@" : {
+
+    },
+    "bajo el mínimo" : {
+
+    },
+    "Bajo el mínimo" : {
+
+    },
+    "Borrando datos..." : {
+
+    },
+    "Borrar" : {
+
+    },
+    "Borrar gasto" : {
+
+    },
+    "Borrar lo escrito de %@" : {
+
+    },
+    "Borrar mis datos de AyeKitchen" : {
+
+    },
+    "Borrar pago" : {
+
+    },
+    "Borrar pago de %@" : {
+
+    },
+    "Borrar pedido" : {
+
+    },
+    "Borrar receta" : {
+
+    },
+    "Borrar todo" : {
+
+    },
+    "Borrar versión" : {
+
+    },
+    "Buscando tu ubicación…" : {
+
+    },
+    "Buscar cliente" : {
+
+    },
+    "Buscar en el catálogo…" : {
+
+    },
+    "Buscar ingrediente" : {
+
+    },
+    "Buscar ingrediente, marca o tienda" : {
+
+    },
+    "Buscar receta" : {
+
+    },
+    "Buscar tienda o puesto" : {
+
+    },
+    "Cada ingrediente pesa distinto, por eso se pone en cada uno. Si una receta usa una medida que no tiene equivalencia, te la preguntamos en ese momento." : {
+
+    },
+    "Cada pieza en" : {
+
+    },
+    "Cada receta usa la marca que le fijaste. Cámbiala si ese día usaste otra, y el inventario baja de la correcta." : {
+
+    },
+    "Cada una trae" : {
+
+    },
+    "Cambiada" : {
+
+    },
+    "Cambiar" : {
+
+    },
+    "Cambiar estado a %@" : {
+
+    },
+    "Cambiar nombre" : {
+
+    },
+    "Cambios sin respaldar" : {
+
+    },
+    "Cancelado" : {
+
+    },
+    "Cancelar" : {
+
+    },
+    "Cancelar pedido" : {
+
+    },
+    "Cantidad" : {
+
+    },
+    "Cantidad de %@" : {
+
+    },
+    "Cantidad de cada pieza" : {
+
+    },
+    "Cantidad de rendimiento" : {
+
+    },
+    "Cantidad del paquete" : {
+
+    },
+    "Cantidad no válida" : {
+
+    },
+    "Cargando imagen..." : {
+
+    },
+    "Catálogo" : {
+
+    },
+    "Categoría" : {
+
+    },
+    "Categoría (opcional)" : {
+
+    },
+    "Categorías usadas:" : {
+
+    },
+    "cda" : {
+
+    },
+    "cdas" : {
+
+    },
+    "cdta" : {
+
+    },
+    "cdtas" : {
+
+    },
+    "Cerrando sesión..." : {
+
+    },
+    "Cerrar" : {
+
+    },
+    "Cerrar aviso" : {
+
+    },
+    "Cerrar sesión" : {
+
+    },
+    "Claro" : {
+
+    },
+    "Cliente" : {
+
+    },
+    "Cliente: %@" : {
+
+    },
+    "Cliente: %@, sin guardar en Clientes" : {
+
+    },
+    "Cliente: %@, teléfono: %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Cliente: %1$@, teléfono: %2$@"
+          }
+        }
+      }
+    },
+    "Clientes" : {
+
+    },
+    "Clientes: %@" : {
+
+    },
+    "Cobraste" : {
+
+    },
+    "Comentario" : {
+
+    },
+    "Cómo compraste" : {
+
+    },
+    "Como en la base" : {
+
+    },
+    "Cómo leer la gráfica" : {
+
+    },
+    "Cómo lo mides" : {
+
+    },
+    "Cómo se ha usado este ingrediente en tus pedidos: por receta y, dentro de cada una, por marca." : {
+
+    },
+    "Compara marcas" : {
+
+    },
+    "Comparamos solo los precios que registraste." : {
+
+    },
+    "Comparar con otras marcas" : {
+
+    },
+    "Compilación" : {
+
+    },
+    "Compra" : {
+
+    },
+    "Compra · %@" : {
+
+    },
+    "Compra · %lld × %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Compra · %1$lld × %2$@"
+          }
+        }
+      }
+    },
+    "Compra guardada" : {
+
+    },
+    "Compra por mayoreo" : {
+
+    },
+    "Compras %@ por gramos. ¿Cuánto pesa 1 %@ de %@? Solo te lo preguntamos una vez." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Compras %1$@ por gramos. ¿Cuánto pesa 1 %2$@ de %3$@? Solo te lo preguntamos una vez."
+          }
+        }
+      }
+    },
+    "Compras %@ por mililitros. ¿Cuánto mide 1 %@ de %@? Solo te lo preguntamos una vez." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Compras %1$@ por mililitros. ¿Cuánto mide 1 %2$@ de %3$@? Solo te lo preguntamos una vez."
+          }
+        }
+      }
+    },
+    "Compras %@ por piezas. ¿Cuánto es 1 pieza de %@ en %@? Solo te lo preguntamos una vez." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Compras %1$@ por piezas. ¿Cuánto es 1 pieza de %2$@ en %3$@? Solo te lo preguntamos una vez."
+          }
+        }
+      }
+    },
+    "Compraste %lld × %@ a %@ = %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Compraste %1$lld × %2$@ a %3$@ = %4$@"
+          }
+        }
+      }
+    },
+    "Compré" : {
+
+    },
+    "Compré suma lo que surtes. Contar cuadra con lo que hay de verdad. Ajustes corrige una merma o lo que usaste fuera de la app." : {
+
+    },
+    "Compré, Contar y Ajustes" : {
+
+    },
+    "Con este cambio el total quedaría por debajo de lo que ya te pagaron." : {
+
+    },
+    "Con este precio pierdes %@" : {
+
+    },
+    "Con inventario" : {
+
+    },
+    "Con ubicación" : {
+
+    },
+    "Consejos" : {
+
+    },
+    "Contactar soporte" : {
+
+    },
+    "Contado · %@ · %@ %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Contado · %1$@ · %2$@ %3$@"
+          }
+        }
+      }
+    },
+    "Contar" : {
+
+    },
+    "Contar lo que tengo" : {
+
+    },
+    "Contar lo que tienes" : {
+
+    },
+    "Conteo" : {
+
+    },
+    "Conteo: %@ %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Conteo: %1$@ %2$@"
+          }
+        }
+      }
+    },
+    "Continuar" : {
+
+    },
+    "Contraseña" : {
+
+    },
+    "Copiar dirección" : {
+
+    },
+    "Corregir cantidad" : {
+
+    },
+    "Correo" : {
+
+    },
+    "Corrige lo que tienes sin contar: merma, algo que sobró o faltó, o lo que usaste fuera de la app." : {
+
+    },
+    "Costea con otra marca" : {
+
+    },
+    "Costo fijo" : {
+
+    },
+    "Costos fijos" : {
+
+    },
+    "Crea una receta en la pestaña Recetas." : {
+
+    },
+    "Crea unidades para paquetes o medidas que uses en tu cocina." : {
+
+    },
+    "Crea versiones para comparar cuánto te sale con distintas marcas." : {
+
+    },
+    "Crear \"%@\"" : {
+
+    },
+    "Crear “%@”" : {
+
+    },
+    "Crear cuenta" : {
+
+    },
+    "Crear versión" : {
+
+    },
+    "Cuándo" : {
+
+    },
+    "Cuando compres y uses este ingrediente, aquí verás su nivel y su uso." : {
+
+    },
+    "Cuando descuentes los ingredientes de un pedido, aquí verás con qué receta y de qué marca." : {
+
+    },
+    "Cuando el ingrediente ya tenga marcas o lo use una receta, esto ya no se puede cambiar." : {
+
+    },
+    "Cuánto sale" : {
+
+    },
+    "Cuenta" : {
+
+    },
+    "Cuenta cada uno" : {
+
+    },
+    "Cuenta lo que tienes hoy. Desde ahí sumamos tus compras y restamos tus pedidos." : {
+
+    },
+    "Cuenta lo que tienes para empezar a llevarlo." : {
+
+    },
+    "Cuenta: %@" : {
+
+    },
+    "Cuéntanos de tu negocio" : {
+
+    },
+    "Da en total" : {
+
+    },
+    "de ayer a las %@" : {
+
+    },
+    "De dónde sale el costo" : {
+
+    },
+    "de hoy a las %@" : {
+
+    },
+    "Deberías tener %@" : {
+
+    },
+    "Deberías tener %@ (%@ paquete de %@)" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Deberías tener %1$@ (%2$@ paquete de %3$@)"
+          }
+        }
+      }
+    },
+    "Deberías tener %@ (%@ paquetes de %@)" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Deberías tener %1$@ (%2$@ paquetes de %3$@)"
+          }
+        }
+      }
+    },
+    "deberías tener %@ %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "deberías tener %1$@ %2$@"
+          }
+        }
+      }
+    },
+    "Déjalo vacío si no necesitas aviso de mínimo." : {
+
+    },
+    "Dejar %@ igual a lo esperado" : {
+
+    },
+    "del %@ a las %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "del %1$@ a las %2$@"
+          }
+        }
+      }
+    },
+    "Descartar" : {
+
+    },
+    "Descartar cambios" : {
+
+    },
+    "Descontar" : {
+
+    },
+    "Descontar del inventario" : {
+
+    },
+    "Descontar ingredientes" : {
+
+    },
+    "Descontar y pasar a En proceso" : {
+
+    },
+    "Descripción" : {
+
+    },
+    "Descuentos anteriores a esta versión: no sabemos de qué receta salieron." : {
+
+    },
+    "Desde" : {
+
+    },
+    "Desde %@" : {
+
+    },
+    "Deshacer" : {
+
+    },
+    "Deshacer el cero de %@" : {
+
+    },
+    "Después de estos días te avisamos que conviene actualizar el precio" : {
+
+    },
+    "Después tendrías %@" : {
+
+    },
+    "Día" : {
+
+    },
+    "días" : {
+
+    },
+    "Días para considerar un precio viejo" : {
+
+    },
+    "Días: %lld" : {
+
+    },
+    "diferencia más %@" : {
+
+    },
+    "diferencia menos %@" : {
+
+    },
+    "Disponible pronto" : {
+
+    },
+    "docena" : {
+
+    },
+    "docenas" : {
+
+    },
+    "Editar" : {
+
+    },
+    "Editar cliente" : {
+
+    },
+    "Editar compra" : {
+
+    },
+    "Editar gasto" : {
+
+    },
+    "Editar ingrediente" : {
+
+    },
+    "Editar marca" : {
+
+    },
+    "Editar pedido" : {
+
+    },
+    "Editar receta" : {
+
+    },
+    "Editar tienda o puesto" : {
+
+    },
+    "Editar unidad" : {
+
+    },
+    "Efectivo" : {
+
+    },
+    "Ej. 500" : {
+
+    },
+    "Ej. Con Selecta, Con Tres Estrellas" : {
+
+    },
+    "Ej. el puesto de la esquina con la calle principal" : {
+
+    },
+    "Ej. Le gusta poco dulce, recoge en la tarde" : {
+
+    },
+    "Ej. Mercado de la Cruz" : {
+
+    },
+    "Ej. Selecta, Lala…" : {
+
+    },
+    "Ejemplo: caja $25 y gas $10 → la receta te cuesta $35 más." : {
+
+    },
+    "Ejemplo: Lácteos, Harinas…" : {
+
+    },
+    "El archivo no es una imagen válida." : {
+
+    },
+    "El betún o el relleno pueden ser recetas propias. Agrégalas a tu pastel como si fueran un ingrediente." : {
+
+    },
+    "El estado de tu pedido" : {
+
+    },
+    "El ingrediente es general, como harina de trigo; aquí va la marca que compras, dónde y a cuánto. La marca, la tienda, el paquete y el precio son opcionales; puedes agregar más marcas después." : {
+
+    },
+    "El margen va de 0 % a 1000 %" : {
+
+    },
+    "El monto debe ser mayor que cero" : {
+
+    },
+    "El nombre del negocio no puede estar vacío" : {
+
+    },
+    "El nombre del negocio no puede tener más de 80 caracteres" : {
+
+    },
+    "El nombre es obligatorio" : {
+
+    },
+    "El rendimiento debe ser un número mayor a 0" : {
+
+    },
+    "Elegir" : {
+
+    },
+    "Elegir de tus fotos" : {
+
+    },
+    "Elegir proveedor" : {
+
+    },
+    "Elegir unidad" : {
+
+    },
+    "Elige de qué marca sale cada ingrediente. Puedes cambiarla si ese día usaste otra." : {
+
+    },
+    "Elige la tienda o el puesto. Si no está, créalo ahí mismo; luego le puedes guardar la zona y el mapa." : {
+
+    },
+    "Elige según cómo lo mides en tus recetas, no según cómo lo compras." : {
+
+    },
+    "Elige un cliente" : {
+
+    },
+    "Elige un cliente o escribe su nombre." : {
+
+    },
+    "Eliminando cuenta" : {
+
+    },
+    "Eliminando cuenta..." : {
+
+    },
+    "Eliminar cuenta" : {
+
+    },
+    "Eliminar mi cuenta" : {
+
+    },
+    "Eliminar mi cuenta Aye" : {
+
+    },
+    "Empezar" : {
+
+    },
+    "Empezar de nuevo" : {
+
+    },
+    "Empieza a llevar inventario" : {
+
+    },
+    "En el carrito" : {
+
+    },
+    "En proceso" : {
+
+    },
+    "En total" : {
+
+    },
+    "En total: %@" : {
+
+    },
+    "Entendido" : {
+
+    },
+    "Entra para ver tus pedidos y lo que cuesta cada receta." : {
+
+    },
+    "Entrar" : {
+
+    },
+    "Entre…" : {
+
+    },
+    "Entrega" : {
+
+    },
+    "Entregado" : {
+
+    },
+    "Entregados" : {
+
+    },
+    "Entregas de pedidos" : {
+
+    },
+    "Equivalencia" : {
+
+    },
+    "Equivalencia en %@" : {
+
+    },
+    "Equivalencias" : {
+
+    },
+    "Error" : {
+
+    },
+    "Es el precio de todo el paquete de la marca que se muestra." : {
+
+    },
+    "Es el precio de todo el paquete." : {
+
+    },
+    "Es la marca con el precio más reciente. Tus recetas la usan si no eliges otra." : {
+
+    },
+    "Es la misma cuenta Aye de las demás apps." : {
+
+    },
+    "Es líquido" : {
+
+    },
+    "Es líquido (ml)" : {
+
+    },
+    "Esa receta ya usa a esta. Una receta no puede llevarse a sí misma." : {
+
+    },
+    "Esa tienda o unidad ya no existe. Vuelve a abrir el formulario." : {
+
+    },
+    "Esa unidad no se puede convertir." : {
+
+    },
+    "Escribe el precio que pagaste, por ejemplo 32.50" : {
+
+    },
+    "Escribe lo que hay de cada marca y de lo que tienes a granel. Lo que dejes vacío se queda como estaba. Con Igual copias lo que la app espera." : {
+
+    },
+    "Escribe lo que hay de cada uno. Lo que no escribas se queda como estaba. La app guarda la diferencia." : {
+
+    },
+    "Escribe tu problema arriba de esta línea." : {
+
+    },
+    "Escribe una cantidad mayor a 0." : {
+
+    },
+    "Escríbenos a %@" : {
+
+    },
+    "Escribiste 0: se guardará que ya no tienes %@." : {
+
+    },
+    "Ese correo y esa contraseña no coinciden." : {
+
+    },
+    "Eso es más de lo que te falta cobrar." : {
+
+    },
+    "Esquema de datos: %@" : {
+
+    },
+    "Esta acción no se puede deshacer." : {
+
+    },
+    "esta marca" : {
+
+    },
+    "Esta receta ya no existe o fue eliminada." : {
+
+    },
+    "Esta semana" : {
+
+    },
+    "esta tienda" : {
+
+    },
+    "Esta unidad está en uso en tus ingredientes o recetas. Quítala de ahí antes de borrarla." : {
+
+    },
+    "Esta versión" : {
+
+    },
+    "Esta versión ya no se puede usar. Actualiza para seguir. Tus datos están a salvo en tu teléfono." : {
+
+    },
+    "Estado del pedido" : {
+
+    },
+    "Estado del pedido: %@" : {
+
+    },
+    "Estado: %@" : {
+
+    },
+    "Estando ahí, toca el botón para guardar el punto en el mapa. Solo se usa en ese momento." : {
+
+    },
+    "Estás al día" : {
+
+    },
+    "este cliente" : {
+
+    },
+    "este ingrediente" : {
+
+    },
+    "Este iPhone no pudo verificar la app. Crea tu cuenta con Apple." : {
+
+    },
+    "Este iPhone no pudo verificar la app. Entra con Apple." : {
+
+    },
+    "Este pedido está cancelado" : {
+
+    },
+    "Este pedido está cancelado." : {
+
+    },
+    "Este pedido fue eliminado." : {
+
+    },
+    "Este pedido ya descontó sus ingredientes. Si no los usaste, regrésalos." : {
+
+    },
+    "Esto cambia la marca de la receta." : {
+
+    },
+    "Esto reemplaza lo que hay en este teléfono por el respaldo más nuevo del servidor. Lo que no se haya respaldado se pierde." : {
+
+    },
+    "Esto reemplaza lo que hay en este teléfono por tu último respaldo %@. Lo que no se haya respaldado se pierde." : {
+
+    },
+    "Esto reemplaza lo que hay en este teléfono por tu último respaldo guardado en el servidor. Lo que no se haya respaldado se pierde." : {
+
+    },
+    "Esto sobrescribirá el respaldo en el servidor con lo que hay actualmente en este teléfono." : {
+
+    },
+    "Falta precio" : {
+
+    },
+    "Falta responder la pregunta de equivalencia" : {
+
+    },
+    "Faltantes de ingredientes para un pedido" : {
+
+    },
+    "Faltó" : {
+
+    },
+    "Fecha" : {
+
+    },
+    "Fecha del gasto" : {
+
+    },
+    "Fecha y hora de entrega" : {
+
+    },
+    "Fijada" : {
+
+    },
+    "Filtrar y ordenar" : {
+
+    },
+    "Filtro de pedidos" : {
+
+    },
+    "Finanzas" : {
+
+    },
+    "Foto %lld de %lld" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Foto %1$lld de %2$lld"
+          }
+        }
+      }
+    },
+    "Foto de la receta" : {
+
+    },
+    "Foto de la receta, %lld de %lld" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Foto de la receta, %1$lld de %2$lld"
+          }
+        }
+      }
+    },
+    "Fotos" : {
+
+    },
+    "Fuente" : {
+
+    },
+    "Fuente del ajuste: %@" : {
+
+    },
+    "Funciona sin internet. Tu información se respalda sola en tu cuenta Aye." : {
+
+    },
+    "Ganancia estimada" : {
+
+    },
+    "Ganancia: %@ por tanda" : {
+
+    },
+    "ganas %@" : {
+
+    },
+    "Ganas %@" : {
+
+    },
+    "Ganas %@ (%lld %%)" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Ganas %1$@ (%2$lld %%)"
+          }
+        }
+      }
+    },
+    "Gastaste" : {
+
+    },
+    "Gasto estimado: %@" : {
+
+    },
+    "Gastos del mes" : {
+
+    },
+    "Gastos: %@" : {
+
+    },
+    "Generado: %@" : {
+
+    },
+    "gramo" : {
+
+    },
+    "gramos" : {
+
+    },
+    "Gramos" : {
+
+    },
+    "Grupo" : {
+
+    },
+    "Grupos usados:" : {
+
+    },
+    "Guarda la zona (Mercado de la Cruz) y una nota para reconocerlo. Con Usar mi ubicación guardas el punto en el mapa; solo se usa en ese momento." : {
+
+    },
+    "Guarda su nombre, teléfono y notas para llenar tus pedidos más rápido." : {
+
+    },
+    "Guardamos %@, %@ y %@." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Guardamos %1$@, %2$@ y %3$@."
+          }
+        }
+      }
+    },
+    "Guardamos el ingrediente, pero no el precio. Agrégalo desde Marcas en el ingrediente." : {
+
+    },
+    "Guardar" : {
+
+    },
+    "Guardar borrador" : {
+
+    },
+    "Guardar cambios" : {
+
+    },
+    "Guardar cliente" : {
+
+    },
+    "Guardar compra" : {
+
+    },
+    "Guardar gasto" : {
+
+    },
+    "Guardar marca" : {
+
+    },
+    "Guardar pago" : {
+
+    },
+    "Guardar pedido" : {
+
+    },
+    "Guardar precio" : {
+
+    },
+    "Guardar receta" : {
+
+    },
+    "Guardar unidad" : {
+
+    },
+    "hace %lld días" : {
+
+    },
+    "hace 1 día" : {
+
+    },
+    "hace un momento" : {
+
+    },
+    "Harina, azúcar, mantequilla, queso. En tus recetas usas g, kg o tazas." : {
+
+    },
+    "Harina, azúcar, queso, chocolate. También la mantequilla: aunque la compres por barra, si en la receta la pesas, elige Se pesa. Una barra de 90 g se registra como un paquete de 90 g." : {
+
+    },
+    "Hasta" : {
+
+    },
+    "Hasta %@" : {
+
+    },
+    "Hay" : {
+
+    },
+    "hay %@ %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "hay %1$@ %2$@"
+          }
+        }
+      }
+    },
+    "hay %@ paquete" : {
+
+    },
+    "hay %@ paquete más %@ %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "hay %1$@ paquete más %2$@ %3$@"
+          }
+        }
+      }
+    },
+    "hay %@ paquetes" : {
+
+    },
+    "hay %@ paquetes más %@ %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "hay %1$@ paquetes más %2$@ %3$@"
+          }
+        }
+      }
+    },
+    "Hay demasiadas recetas una dentro de otra (máximo 10)." : {
+
+    },
+    "Hay periodos con más descuentos que compras; cuenta lo que tienes para cuadrarlo." : {
+
+    },
+    "Hay una versión nueva" : {
+
+    },
+    "Hay una versión nueva (%@)" : {
+
+    },
+    "Haz %lld tanda" : {
+
+    },
+    "Haz %lld tanda de %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Haz %1$lld tanda de %2$@"
+          }
+        }
+      }
+    },
+    "Haz %lld tandas" : {
+
+    },
+    "Haz %lld tandas de %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Haz %1$lld tandas de %2$@"
+          }
+        }
+      }
+    },
+    "Historial de precios" : {
+
+    },
+    "Hola" : {
+
+    },
+    "Hola, %@" : {
+
+    },
+    "Hora del aviso de la víspera" : {
+
+    },
+    "Hora del día de la entrega" : {
+
+    },
+    "Horas de silencio" : {
+
+    },
+    "hoy" : {
+
+    },
+    "Hoy" : {
+
+    },
+    "hoy, %@" : {
+
+    },
+    "Hoy, %@" : {
+
+    },
+    "Huevos, latas, tortillas, cajas. Si tu receta dice 1 barra de mantequilla, también puedes elegir Se cuenta." : {
+
+    },
+    "Huevos, latas, tortillas: lo que cuentas uno por uno." : {
+
+    },
+    "Idioma y región: %@_%@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Idioma y región: %1$@_%2$@"
+          }
+        }
+      }
+    },
+    "Igual" : {
+
+    },
+    "incluye %lld%% de merma" : {
+
+    },
+    "ingrediente" : {
+
+    },
+    "Ingrediente" : {
+
+    },
+    "Ingrediente no encontrado" : {
+
+    },
+    "Ingredientes" : {
+
+    },
+    "Ingredientes bajo el mínimo (lunes 9:00 a.m.)" : {
+
+    },
+    "Ingredientes descontados del inventario" : {
+
+    },
+    "Ingredientes: %@" : {
+
+    },
+    "Inicio" : {
+
+    },
+    "Instalada el" : {
+
+    },
+    "Intentar de nuevo" : {
+
+    },
+    "Inventario" : {
+
+    },
+    "La app cree que tienes %@" : {
+
+    },
+    "La descripción es obligatoria" : {
+
+    },
+    "La equivalencia debe ser un número mayor a cero" : {
+
+    },
+    "La imagen es demasiado pesada y no se pudo reducir a menos de 2 MB." : {
+
+    },
+    "La parto en porciones" : {
+
+    },
+    "La primera vez necesitamos internet para traer tus datos. %@" : {
+
+    },
+    "La primera vez traemos todo a tu teléfono. Después funciona sin internet." : {
+
+    },
+    "La que usamos" : {
+
+    },
+    "La que usamos por defecto" : {
+
+    },
+    "La ubicación está desactivada temporalmente." : {
+
+    },
+    "Las marcas de esta tienda se quedan sin tienda." : {
+
+    },
+    "Las notificaciones están apagadas en iOS" : {
+
+    },
+    "Las piezas del paquete deben ser entre 1 y 10,000." : {
+
+    },
+    "Las piezas tienen que ser un número entero." : {
+
+    },
+    "Le faltan precios" : {
+
+    },
+    "Leche, aceite, crema, vainilla, agua. Lo mides en ml, litros, tazas o cucharadas." : {
+
+    },
+    "Leche, aceite, crema, vainilla. En tus recetas usas ml, litros o cucharadas." : {
+
+    },
+    "Lista de compras" : {
+
+    },
+    "Listo" : {
+
+    },
+    "Llenamos el grupo, cómo se mide y las equivalencias con valores comunes. Cámbialos si los tuyos son distintos; para más precisión, pésalo en tu báscula." : {
+
+    },
+    "Lo estás preparando." : {
+
+    },
+    "Lo puedes cambiar cuando quieras en Cuenta y ajustes." : {
+
+    },
+    "Lo que debería haber de cada marca según tus compras, pedidos y conteos." : {
+
+    },
+    "Lo que escribas se guarda como la cuenta real de esa marca." : {
+
+    },
+    "Lo que explicas pasa de la diferencia. Baja alguna cantidad." : {
+
+    },
+    "Lo que falta" : {
+
+    },
+    "Lo que no es ingrediente" : {
+
+    },
+    "Lo que se pierde al limpiarlo o prepararlo (cáscara, hueso, lo que se queda en el molde). Sube el costo de tus recetas y lo que te pide comprar." : {
+
+    },
+    "Lo que sigue" : {
+
+    },
+    "Lo que tienes se calcula con tus compras, ajustes, pedidos y conteos." : {
+
+    },
+    "Lo que tienes se recalcula sin él." : {
+
+    },
+    "Lo que tienes, al día" : {
+
+    },
+    "Lo que trae el paquete" : {
+
+    },
+    "Lo usé" : {
+
+    },
+    "Lo usé fuera de la app" : {
+
+    },
+    "Lo usé para otra cosa" : {
+
+    },
+    "Los días para considerar un precio viejo van de 1 a 3650" : {
+
+    },
+    "Los pedidos elegidos no tienen ingredientes pendientes." : {
+
+    },
+    "Los recordatorios se programan en tu teléfono con tus datos. No salen de aquí." : {
+
+    },
+    "Los verás otra vez la próxima vez que abras la app." : {
+
+    },
+    "Mañana" : {
+
+    },
+    "Mañana, %@" : {
+
+    },
+    "Mapa con la ubicación guardada" : {
+
+    },
+    "Marca" : {
+
+    },
+    "Marca (opcional)" : {
+
+    },
+    "Marca borrada" : {
+
+    },
+    "Marca de %@ para %@: %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Marca de %1$@ para %2$@: %3$@"
+          }
+        }
+      }
+    },
+    "Marca no encontrada" : {
+
+    },
+    "Marca seleccionada" : {
+
+    },
+    "Marca: %@" : {
+
+    },
+    "Marca: sin marca" : {
+
+    },
+    "Marcas nuevas: %@" : {
+
+    },
+    "Marcas y precios" : {
+
+    },
+    "Marcas: %@" : {
+
+    },
+    "Margen por defecto" : {
+
+    },
+    "Más" : {
+
+    },
+    "más barato" : {
+
+    },
+    "Más barato" : {
+
+    },
+    "Más barato por kilo: %@ (%@), pero compras %@ de más" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Más barato por kilo: %1$@ (%2$@), pero compras %3$@ de más"
+          }
+        }
+      }
+    },
+    "Más barato por litro: %@ (%@), pero compras %@ de más" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Más barato por litro: %1$@ (%2$@), pero compras %3$@ de más"
+          }
+        }
+      }
+    },
+    "Más barato por pieza: %@ (%@), pero compras %@ de más" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Más barato por pieza: %1$@ (%2$@), pero compras %3$@ de más"
+          }
+        }
+      }
+    },
+    "Más porciones" : {
+
+    },
+    "Más suelto" : {
+
+    },
+    "Más unidades" : {
+
+    },
+    "Mayor costo" : {
+
+    },
+    "Mayor ganancia" : {
+
+    },
+    "Me dieron de más" : {
+
+    },
+    "Me sobró" : {
+
+    },
+    "Medio paquete más" : {
+
+    },
+    "Medio paquete menos" : {
+
+    },
+    "Menos porciones" : {
+
+    },
+    "Merma" : {
+
+    },
+    "Merma al preparar (%)" : {
+
+    },
+    "Merma al preparar: %lld%%" : {
+
+    },
+    "Mes" : {
+
+    },
+    "Mes anterior" : {
+
+    },
+    "Mes siguiente" : {
+
+    },
+    "Método" : {
+
+    },
+    "Método de pago" : {
+
+    },
+    "mililitro" : {
+
+    },
+    "mililitros" : {
+
+    },
+    "Mililitros" : {
+
+    },
+    "Mínimo 8 caracteres" : {
+
+    },
+    "Mínimo y merma" : {
+
+    },
+    "Mínimo: %@ %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Mínimo: %1$@ %2$@"
+          }
+        }
+      }
+    },
+    "Mis recetas" : {
+
+    },
+    "Modelo: %@" : {
+
+    },
+    "Modo de venta" : {
+
+    },
+    "Moneda" : {
+
+    },
+    "Monto" : {
+
+    },
+    "Monto del pago" : {
+
+    },
+    "Motivo" : {
+
+    },
+    "Motivo: %@" : {
+
+    },
+    "Movimiento" : {
+
+    },
+    "Movimientos" : {
+
+    },
+    "Muestra los mismos datos en una tabla" : {
+
+    },
+    "Nada coincide con tus filtros" : {
+
+    },
+    "Nada más esta semana." : {
+
+    },
+    "Necesitas %@ tanda" : {
+
+    },
+    "Necesitas %@ tanda de %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Necesitas %1$@ tanda de %2$@"
+          }
+        }
+      }
+    },
+    "Necesitas %@ tandas" : {
+
+    },
+    "Necesitas %@ tandas de %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Necesitas %1$@ tandas de %2$@"
+          }
+        }
+      }
+    },
+    "Necesitas internet para borrar tus datos. No se borró nada." : {
+
+    },
+    "ninguna" : {
+
+    },
+    "ninguno" : {
+
+    },
+    "Ninguno" : {
+
+    },
+    "Nivel" : {
+
+    },
+    "Nivel (%@)" : {
+
+    },
+    "Nivel %@" : {
+
+    },
+    "Nivel de %@. Al cierre del último periodo: %@." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Nivel de %1$@. Al cierre del último periodo: %2$@."
+          }
+        }
+      }
+    },
+    "Nivel: %@" : {
+
+    },
+    "no" : {
+
+    },
+    "No disponible" : {
+
+    },
+    "No hace falta comprar nada" : {
+
+    },
+    "No hay correo configurado" : {
+
+    },
+    "No hay más unidades" : {
+
+    },
+    "No hay ningún respaldo guardado en el servidor." : {
+
+    },
+    "No hay pagos registrados todavía." : {
+
+    },
+    "No hay pedidos por surtir" : {
+
+    },
+    "No hay recetas" : {
+
+    },
+    "No hay subrecetas disponibles." : {
+
+    },
+    "No hay una cuenta activa para guardar referencias." : {
+
+    },
+    "No hay una cuenta activa." : {
+
+    },
+    "No hay una cuenta con ese correo. Toca Crear una para hacerla." : {
+
+    },
+    "No pudimos calcular algunas cosas" : {
+
+    },
+    "No pudimos calcular el costo" : {
+
+    },
+    "No pudimos calcular el precio sugerido. Escribe cuánto vas a cobrar." : {
+
+    },
+    "No pudimos conectarnos" : {
+
+    },
+    "No pudimos conectarnos. Revisa tu internet e intenta de nuevo." : {
+
+    },
+    "No pudimos entrar con Apple. Intenta de nuevo." : {
+
+    },
+    "No pudimos leer la imagen seleccionada. Intenta con otra foto." : {
+
+    },
+    "No pudimos leer tus datos guardados." : {
+
+    },
+    "No pudimos obtener tu ubicación. Intenta de nuevo." : {
+
+    },
+    "No pudimos preparar tus datos" : {
+
+    },
+    "No pudimos procesar la foto tomada." : {
+
+    },
+    "No pudimos revisar ahora" : {
+
+    },
+    "No se encontraron clientes." : {
+
+    },
+    "No se encontraron ingredientes." : {
+
+    },
+    "No se encontraron recetas con ese nombre." : {
+
+    },
+    "No se pudieron borrar tus datos" : {
+
+    },
+    "No se pudo acceder a la carpeta de referencias." : {
+
+    },
+    "No se pudo borrar" : {
+
+    },
+    "No se pudo borrar el gasto" : {
+
+    },
+    "No se pudo cargar" : {
+
+    },
+    "No se pudo guardar" : {
+
+    },
+    "No se pudo guardar la foto" : {
+
+    },
+    "No se pudo guardar la foto. Intenta de nuevo." : {
+
+    },
+    "No se pudo guardar la imagen en el dispositivo." : {
+
+    },
+    "No se pudo procesar la imagen." : {
+
+    },
+    "No se pudo quitar la foto" : {
+
+    },
+    "No se pudo quitar la foto. Intenta de nuevo." : {
+
+    },
+    "No se pudo restaurar" : {
+
+    },
+    "No se puede borrar: otra receta la usa como parte de ella." : {
+
+    },
+    "No se puede borrar: una receta lo usa." : {
+
+    },
+    "No se puede cambiar el tipo de medida porque esta unidad ya está en uso en ingredientes o recetas: %@" : {
+
+    },
+    "No se puede deshacer." : {
+
+    },
+    "No se puede: ya tiene marcas o una receta lo usa con esa medida." : {
+
+    },
+    "No tienes entregas esta semana." : {
+
+    },
+    "No tienes entregas pendientes." : {
+
+    },
+    "No, ya los usé" : {
+
+    },
+    "Nombre" : {
+
+    },
+    "Nombre de la tienda" : {
+
+    },
+    "Nombre de la versión" : {
+
+    },
+    "Nombre del negocio" : {
+
+    },
+    "Nota" : {
+
+    },
+    "Notas" : {
+
+    },
+    "Notificaciones" : {
+
+    },
+    "Novedades de esta versión" : {
+
+    },
+    "Novedades y promociones" : {
+
+    },
+    "Nueva marca" : {
+
+    },
+    "Nueva marca…" : {
+
+    },
+    "Nueva receta" : {
+
+    },
+    "Nueva tienda" : {
+
+    },
+    "Nueva tienda o puesto" : {
+
+    },
+    "Nueva tienda o puesto…" : {
+
+    },
+    "Nueva unidad" : {
+
+    },
+    "Nueva versión" : {
+
+    },
+    "Nuevo cliente" : {
+
+    },
+    "Nuevo gasto" : {
+
+    },
+    "Nuevo ingrediente" : {
+
+    },
+    "Nuevo pedido" : {
+
+    },
+    "o entra con" : {
+
+    },
+    "Oculta la tabla de datos" : {
+
+    },
+    "Ocultar tabla" : {
+
+    },
+    "Opcional. Explica de dónde sale; lo que no expliques queda como diferencia sin explicar." : {
+
+    },
+    "Opcional. Por ejemplo, un pastel que partes en 12 rebanadas. Te decimos cuánto cuesta cada porción." : {
+
+    },
+    "Opciones de la foto" : {
+
+    },
+    "Opciones del pedido" : {
+
+    },
+    "Orden actual: %@" : {
+
+    },
+    "Ordenar" : {
+
+    },
+    "Ordenar por" : {
+
+    },
+    "Origen" : {
+
+    },
+    "Origen: %@" : {
+
+    },
+    "Oscuro" : {
+
+    },
+    "Otra marca…" : {
+
+    },
+    "Otras marcas" : {
+
+    },
+    "Otro" : {
+
+    },
+    "Otro teléfono guardó un respaldo más nuevo" : {
+
+    },
+    "Otros" : {
+
+    },
+    "Pagos" : {
+
+    },
+    "Palomear compra" : {
+
+    },
+    "paquete" : {
+
+    },
+    "Paquete de %@ %@ a %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Paquete de %1$@ %2$@ a %3$@"
+          }
+        }
+      }
+    },
+    "paquetes" : {
+
+    },
+    "Paquetes" : {
+
+    },
+    "Paquetes de %@, %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Paquetes de %1$@, %2$@"
+          }
+        }
+      }
+    },
+    "Paquetes más suelto" : {
+
+    },
+    "Paquetes: %lld" : {
+
+    },
+    "Para este pedido" : {
+
+    },
+    "Para guardar el precio y el gasto usa la lista de compras en Pedidos." : {
+
+    },
+    "Para guardar el punto, permite que AyeKitchen use tu ubicación mientras la usas. Puedes guardar la tienda sin ubicación." : {
+
+    },
+    "Para usar %@ %@ compras %@ %@." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Para usar %1$@ %2$@ compras %3$@ %4$@."
+          }
+        }
+      }
+    },
+    "Para: %@" : {
+
+    },
+    "Pedido" : {
+
+    },
+    "Pedido de %@" : {
+
+    },
+    "Pedido de %@ · entrega %@ · %@ · aún no descontado" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Pedido de %1$@ · entrega %2$@ · %3$@ · aún no descontado"
+          }
+        }
+      }
+    },
+    "Pedido de %@ · entrega %@ · %@ · ya descontado" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Pedido de %1$@ · entrega %2$@ · %3$@ · ya descontado"
+          }
+        }
+      }
+    },
+    "Pedido no encontrado" : {
+
+    },
+    "Pedidos" : {
+
+    },
+    "Pedidos del mes" : {
+
+    },
+    "Pedidos en proceso usan este ingrediente" : {
+
+    },
+    "Pedidos por surtir" : {
+
+    },
+    "Pedidos: %@" : {
+
+    },
+    "Pendiente" : {
+
+    },
+    "Pendiente, En proceso y Entregado. Al pasar a En proceso puedes descontar los ingredientes de tu inventario." : {
+
+    },
+    "Periodo" : {
+
+    },
+    "Pesa en total" : {
+
+    },
+    "Peso (g)" : {
+
+    },
+    "pierdes %@" : {
+
+    },
+    "Pierdes %@" : {
+
+    },
+    "pieza" : {
+
+    },
+    "piezas" : {
+
+    },
+    "Piezas" : {
+
+    },
+    "Política de privacidad" : {
+
+    },
+    "Pon cuánto cobras por tanda o por pieza y calculamos tu ganancia." : {
+
+    },
+    "Pon cuánto no quieres que baje y te avisamos en Inicio. La merma es lo que se pierde al preparar." : {
+
+    },
+    "Pon cuánto te cuesta cada uno por tanda. Se suman a lo que te cuesta la receta y se toman en cuenta en el precio que te sugerimos." : {
+
+    },
+    "Pon lo que dice la etiqueta: 1 kg, 900 ml o 12 piezas. Con el precio sabemos cuánto te cuesta cada gramo." : {
+
+    },
+    "Poner mi precio" : {
+
+    },
+    "por %@" : {
+
+    },
+    "Por %@: %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Por %1$@: %2$@"
+          }
+        }
+      }
+    },
+    "Por %@: %@ · sugerido %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Por %1$@: %2$@ · sugerido %3$@"
+          }
+        }
+      }
+    },
+    "Por cobrar" : {
+
+    },
+    "Por ejemplo, una caja de 10 bolsas de 1 kg." : {
+
+    },
+    "Por ejemplo, una caja de 12 paquetes de 30 piezas." : {
+
+    },
+    "Por ejemplo, una reja de 24 botes de 900 ml." : {
+
+    },
+    "Por ejemplo: Pasteles de Ana" : {
+
+    },
+    "Por entregar" : {
+
+    },
+    "por g" : {
+
+    },
+    "Por g" : {
+
+    },
+    "Por grupo" : {
+
+    },
+    "Por marca y a granel" : {
+
+    },
+    "por ml" : {
+
+    },
+    "Por ml" : {
+
+    },
+    "Por nombre (A–Z)" : {
+
+    },
+    "Por paquetes" : {
+
+    },
+    "Por paquetes o a granel" : {
+
+    },
+    "Por paquetes: eliges la marca y cuántos compraste. A granel: escribes la cantidad; la marca es opcional." : {
+
+    },
+    "Por peso (g)" : {
+
+    },
+    "por pieza" : {
+
+    },
+    "Por pieza" : {
+
+    },
+    "Por pieza o por tanda" : {
+
+    },
+    "Por pieza: %@" : {
+
+    },
+    "Por pieza: %@ · sugerido %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Por pieza: %1$@ · sugerido %2$@"
+          }
+        }
+      }
+    },
+    "Por porción: %@" : {
+
+    },
+    "Por porción: %@ · sugerido %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Por porción: %1$@ · sugerido %2$@"
+          }
+        }
+      }
+    },
+    "Por revisar" : {
+
+    },
+    "por tanda" : {
+
+    },
+    "Por tanda" : {
+
+    },
+    "Por volumen (ml)" : {
+
+    },
+    "porción" : {
+
+    },
+    "porciones" : {
+
+    },
+    "Porciones en total" : {
+
+    },
+    "Porciones por pieza" : {
+
+    },
+    "Precio" : {
+
+    },
+    "Precio de hace %lld días" : {
+
+    },
+    "Precio de un paquete" : {
+
+    },
+    "Precio del paquete" : {
+
+    },
+    "Precio más alto" : {
+
+    },
+    "Precio más bajo" : {
+
+    },
+    "Precio más viejo primero" : {
+
+    },
+    "Precio por g" : {
+
+    },
+    "Precio por ml" : {
+
+    },
+    "Precio por pieza" : {
+
+    },
+    "Precio por tanda" : {
+
+    },
+    "Precio que usamos" : {
+
+    },
+    "Precio real" : {
+
+    },
+    "precio viejo" : {
+
+    },
+    "Precio viejo" : {
+
+    },
+    "Preparando tus datos…" : {
+
+    },
+    "Primera marca" : {
+
+    },
+    "Primero cuánto te sale: piezas, o el peso o volumen total. Si después la partes, como un pastel en rebanadas, agrega las porciones." : {
+
+    },
+    "Primeros pasos" : {
+
+    },
+    "Procesando imagen" : {
+
+    },
+    "Productos" : {
+
+    },
+    "Proveedor (opcional)" : {
+
+    },
+    "Proveedor: %@" : {
+
+    },
+    "Puesto" : {
+
+    },
+    "pz" : {
+
+    },
+    "pzs" : {
+
+    },
+    "Qué pasó" : {
+
+    },
+    "Qué receta te deja más" : {
+
+    },
+    "Quitamos %lld ingredientes que ya no existen." : {
+
+    },
+    "Quitamos %lld recetas que ya no existen." : {
+
+    },
+    "Quitamos un ingrediente que ya no existe." : {
+
+    },
+    "Quitamos una receta que ya no existe." : {
+
+    },
+    "Quitar" : {
+
+    },
+    "Quitar %@" : {
+
+    },
+    "Quitar del carrito" : {
+
+    },
+    "Quitar este origen" : {
+
+    },
+    "Quitar filtro %@" : {
+
+    },
+    "Quitar filtros" : {
+
+    },
+    "Quitar foto" : {
+
+    },
+    "Quitar mi precio" : {
+
+    },
+    "Quitar todo" : {
+
+    },
+    "Quitar ubicación" : {
+
+    },
+    "Rango de pedidos" : {
+
+    },
+    "Reabrir como pendiente" : {
+
+    },
+    "Receta no encontrada" : {
+
+    },
+    "Recetas" : {
+
+    },
+    "Recetas: %@" : {
+
+    },
+    "Recibimos una respuesta que no entendimos. Intenta de nuevo." : {
+
+    },
+    "Recordatorios de pedidos" : {
+
+    },
+    "Recuperamos lo que dejaste sin guardar %@." : {
+
+    },
+    "Registra cada abono y te mostramos cuánto falta por cobrar." : {
+
+    },
+    "Registra Harina de trigo una vez y agrégale Selecta, Tres Estrellas o las marcas que compres." : {
+
+    },
+    "Registra lo que surtiste: por paquetes de una marca guardada, o a granel por cantidad." : {
+
+    },
+    "Registra tu primer pedido" : {
+
+    },
+    "Registra tus gastos" : {
+
+    },
+    "Registra tus gastos para saber cuánto te queda de verdad." : {
+
+    },
+    "Registrar compra" : {
+
+    },
+    "Registrar pago" : {
+
+    },
+    "Registrar precio" : {
+
+    },
+    "registraste más salidas que compras" : {
+
+    },
+    "Registraste más salidas que compras. Cuenta lo que tienes para cuadrarlo." : {
+
+    },
+    "Regresar ingredientes" : {
+
+    },
+    "Regresar ingredientes al inventario" : {
+
+    },
+    "Respaldado %@" : {
+
+    },
+    "Respaldado hace un momento" : {
+
+    },
+    "Respaldando..." : {
+
+    },
+    "Respaldar ahora" : {
+
+    },
+    "Respaldo" : {
+
+    },
+    "Restar cantidad" : {
+
+    },
+    "Restaurando..." : {
+
+    },
+    "Restaurar" : {
+
+    },
+    "Restaurar el último respaldo" : {
+
+    },
+    "Resumen de la compra" : {
+
+    },
+    "Revisa cuánto te queda en Finanzas" : {
+
+    },
+    "Revisa el precio y el tamaño del paquete." : {
+
+    },
+    "Revisa las cantidades de los orígenes: deben ser mayores que cero." : {
+
+    },
+    "Revisa las cantidades marcadas en las equivalencias." : {
+
+    },
+    "Revisa tu nombre, correo y contraseña." : {
+
+    },
+    "Revísalos en Pedidos" : {
+
+    },
+    "Rinde %@ %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Rinde %1$@ %2$@"
+          }
+        }
+      }
+    },
+    "Rinde %@ %@ · %lld porciones" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Rinde %1$@ %2$@ · %3$lld porciones"
+          }
+        }
+      }
+    },
+    "Rinde %@ %@ · 1 porción" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Rinde %1$@ %2$@ · 1 porción"
+          }
+        }
+      }
+    },
+    "Rinde en gramos" : {
+
+    },
+    "Rinde en mililitros" : {
+
+    },
+    "Rinde en piezas" : {
+
+    },
+    "Sabe cuánto te cuesta cada pastel" : {
+
+    },
+    "Saldo pendiente" : {
+
+    },
+    "Saldo: %@" : {
+
+    },
+    "Sale a %@ cada pieza" : {
+
+    },
+    "Salen" : {
+
+    },
+    "Saltar" : {
+
+    },
+    "Se borran de este teléfono y de tus respaldos: ingredientes, recetas, pedidos, clientes, gastos y fotos. Tu cuenta Aye se queda. No se puede deshacer." : {
+
+    },
+    "Se borran para siempre tus datos de AyeKitchen, en este teléfono y en tus respaldos." : {
+
+    },
+    "Se cuenta" : {
+
+    },
+    "Se cuenta (piezas)" : {
+
+    },
+    "Se echó a perder" : {
+
+    },
+    "Se eliminará el pago de %@." : {
+
+    },
+    "Se eliminará el pedido de %@. Esta acción no se puede deshacer." : {
+
+    },
+    "Se eliminará el pedido de %@. Esta acción no se puede deshacer. Los ingredientes que descontó se regresan al inventario." : {
+
+    },
+    "Se eliminará la receta '%@'. Esta acción no se puede deshacer." : {
+
+    },
+    "Se pesa" : {
+
+    },
+    "Se pesa (g)" : {
+
+    },
+    "Se quitarán las %lld compras del carrito." : {
+
+    },
+    "Se usa en las recetas que no tienen su propio margen" : {
+
+    },
+    "Seguir editando" : {
+
+    },
+    "Según tus últimos precios. Al palomear te pedimos el precio real." : {
+
+    },
+    "Seleccionada" : {
+
+    },
+    "Semana" : {
+
+    },
+    "Sesión abierta: %@" : {
+
+    },
+    "sí" : {
+
+    },
+    "Si algo no funciona, escríbenos y te ayudamos." : {
+
+    },
+    "Si contaste de más o de menos, cuéntanos por qué: te dieron de más, sobró, merma… Es opcional." : {
+
+    },
+    "Si el extra es producto separado para un pedido en proceso, quítalo del conteo en vez de explicarlo aquí." : {
+
+    },
+    "Si haces %lld, te sobran %@ %@ para vender" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Si haces %1$lld, te sobran %2$@ %3$@ para vender"
+          }
+        }
+      }
+    },
+    "Si haces %lld, te sobran %@ %@ para vender (unos %@)" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Si haces %1$lld, te sobran %2$@ %3$@ para vender (unos %4$@)"
+          }
+        }
+      }
+    },
+    "Si haces %lld, te sobran %@ %@ para vender, unos %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Si haces %1$lld, te sobran %2$@ %3$@ para vender, unos %4$@"
+          }
+        }
+      }
+    },
+    "Si lo activas, te enviaremos novedades y promociones de AyeApps. Puedes apagarlo cuando quieras." : {
+
+    },
+    "Si lo compras por pieza, te preguntamos cuánto pesa o mide una pieza. Ejemplo: 1 huevo = 50 g." : {
+
+    },
+    "Si no sabes cuánto pesa, mídelo una vez en tu báscula y anótalo." : {
+
+    },
+    "Si tienes 2 paquetes y 200 g sueltos, escribe 2 en Paquetes y 200 en Más suelto. Nosotros sumamos." : {
+
+    },
+    "Si tus recetas dicen tazas o cucharadas, dinos cuánto pesa una de este ingrediente. Ejemplo: 1 taza de harina = 125 g; si lo cuentas por pieza, 1 huevo = 50 g." : {
+
+    },
+    "Si una receta te cuesta $100, te sugerimos cobrar $%lld." : {
+
+    },
+    "Si ya usas otra app Aye, entra con esa misma cuenta." : {
+
+    },
+    "Sí, avísame" : {
+
+    },
+    "Siguiente" : {
+
+    },
+    "sin contar" : {
+
+    },
+    "Sin contar" : {
+
+    },
+    "sin diferencia" : {
+
+    },
+    "Sin explicar: %@ %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Sin explicar: %1$@ %2$@"
+          }
+        }
+      }
+    },
+    "Sin fotos" : {
+
+    },
+    "Sin guardar en Clientes" : {
+
+    },
+    "Sin inventario" : {
+
+    },
+    "Sin marca" : {
+
+    },
+    "Sin marcas todavía" : {
+
+    },
+    "Sin movimientos" : {
+
+    },
+    "sin precio" : {
+
+    },
+    "Sin precio" : {
+
+    },
+    "Sin precio registrado" : {
+
+    },
+    "Sin precio registrado por %@" : {
+
+    },
+    "Sin respaldo" : {
+
+    },
+    "Sin sesión activa" : {
+
+    },
+    "Sin tienda" : {
+
+    },
+    "Sin tienda o puesto" : {
+
+    },
+    "Sistema" : {
+
+    },
+    "Sobró" : {
+
+    },
+    "Solo cambiar el estado" : {
+
+    },
+    "Son gastos de la receta que no son ingredientes: la caja, la base de cartón, la vela, el gas o la luz del horno." : {
+
+    },
+    "Soporte aye-kitchen" : {
+
+    },
+    "Subió %@" : {
+
+    },
+    "Sumar cantidad" : {
+
+    },
+    "Sus pedidos se conservan." : {
+
+    },
+    "Tamaño de texto: %@" : {
+
+    },
+    "Tamaño del paquete" : {
+
+    },
+    "También se borran sus marcas." : {
+
+    },
+    "Tanda: %@" : {
+
+    },
+    "Tanda: sin calcular" : {
+
+    },
+    "Tandas" : {
+
+    },
+    "Tarjeta" : {
+
+    },
+    "taza" : {
+
+    },
+    "tazas" : {
+
+    },
+    "Te alcanza con lo que tienes" : {
+
+    },
+    "Te avisamos de tus entregas y de lo que te falta para tus pedidos." : {
+
+    },
+    "Te avisamos el día de la entrega y si te faltan ingredientes para un pedido. Puedes cambiarlo en Ajustes." : {
+
+    },
+    "Te cuesta" : {
+
+    },
+    "Te cuesta %@" : {
+
+    },
+    "Te cuesta %@ · Ganas %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Te cuesta %1$@ · Ganas %2$@"
+          }
+        }
+      }
+    },
+    "Te cuesta %@ · Ganas %@ (%lld %%)" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Te cuesta %1$@ · Ganas %2$@ (%3$lld %%)"
+          }
+        }
+      }
+    },
+    "Te cuesta %@ · Pierdes %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Te cuesta %1$@ · Pierdes %2$@"
+          }
+        }
+      }
+    },
+    "Te falta cobrar" : {
+
+    },
+    "Te faltan %@" : {
+
+    },
+    "Te faltan %@ (incluye %lld%% de merma)" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Te faltan %1$@ (incluye %2$lld%% de merma)"
+          }
+        }
+      }
+    },
+    "Te quedó" : {
+
+    },
+    "Te sale %@ en %lld porciones (unos %@ por porción)." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Te sale %1$@ en %2$lld porciones (unos %3$@ por porción)."
+          }
+        }
+      }
+    },
+    "Te sale %@ en 1 porción (unos %@ por porción)." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Te sale %1$@ en 1 porción (unos %2$@ por porción)."
+          }
+        }
+      }
+    },
+    "Te sale %@ que partes en %lld porciones." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Te sale %1$@ que partes en %2$lld porciones."
+          }
+        }
+      }
+    },
+    "Te sale %@ que partes en 1 porción." : {
+
+    },
+    "Te sale %@." : {
+
+    },
+    "Te salen %@ en %lld porciones (%@ por porción)." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Te salen %1$@ en %2$lld porciones (%3$@ por porción)."
+          }
+        }
+      }
+    },
+    "Te salen %@ en %lld porciones (unos %@ por porción)." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Te salen %1$@ en %2$lld porciones (unos %3$@ por porción)."
+          }
+        }
+      }
+    },
+    "Te salen %@ en 1 porción (%@ por porción)." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Te salen %1$@ en 1 porción (%2$@ por porción)."
+          }
+        }
+      }
+    },
+    "Te salen %@ en 1 porción (unos %@ por porción)." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Te salen %1$@ en 1 porción (unos %2$@ por porción)."
+          }
+        }
+      }
+    },
+    "Te salen %@, una porción cada una." : {
+
+    },
+    "Te salen %@; cada una la partes en %lld porciones: %lld porciones en total." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Te salen %1$@; cada una la partes en %2$lld porciones: %3$lld porciones en total."
+          }
+        }
+      }
+    },
+    "Te salen %@." : {
+
+    },
+    "Te sobran %@" : {
+
+    },
+    "Te sugerimos cobrar" : {
+
+    },
+    "Te sugerimos cobrar %@" : {
+
+    },
+    "Teléfono" : {
+
+    },
+    "Tema" : {
+
+    },
+    "Tema de la app" : {
+
+    },
+    "Tema efectivo: %@" : {
+
+    },
+    "Tema elegido: %@" : {
+
+    },
+    "Terminar compra (%lld)" : {
+
+    },
+    "Tienda" : {
+
+    },
+    "Tienda o puesto" : {
+
+    },
+    "Tienda o puesto: %@" : {
+
+    },
+    "Tiendas" : {
+
+    },
+    "Tiendas y puestos" : {
+
+    },
+    "tienes %@" : {
+
+    },
+    "Tienes %@" : {
+
+    },
+    "Tienes %@ %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Tienes %1$@ %2$@"
+          }
+        }
+      }
+    },
+    "Tienes %@ %@ · mínimo %@ %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Tienes %1$@ %2$@ · mínimo %3$@ %4$@"
+          }
+        }
+      }
+    },
+    "Tienes %lld entregas esta semana." : {
+
+    },
+    "Tienes 1 entrega esta semana." : {
+
+    },
+    "Tienes cambios sin respaldar" : {
+
+    },
+    "Tienes cambios sin respaldar.\n\n" : {
+
+    },
+    "Tipo" : {
+
+    },
+    "Tipo de medida" : {
+
+    },
+    "Toca + para anotar el primero." : {
+
+    },
+    "Toca un ingrediente para costear con otra marca." : {
+
+    },
+    "Todas" : {
+
+    },
+    "Todavía no está lista." : {
+
+    },
+    "Todavía no has registrado ningún precio." : {
+
+    },
+    "Todavía no has respaldado" : {
+
+    },
+    "Todavía no hay datos para la gráfica" : {
+
+    },
+    "Todavía no hay pedidos" : {
+
+    },
+    "Todavía no hay recetas" : {
+
+    },
+    "Todavía no registras gastos este mes" : {
+
+    },
+    "Todavía no se ha usado en pedidos" : {
+
+    },
+    "Todavía no tiene marcas." : {
+
+    },
+    "Todavía no tiene pedidos." : {
+
+    },
+    "Todavía no tiene precio." : {
+
+    },
+    "Todavía no tiene precio. Agrégalo en Catálogo." : {
+
+    },
+    "Todavía no tienes clientes" : {
+
+    },
+    "Todavía no tienes clientes." : {
+
+    },
+    "Todavía no tienes recetas" : {
+
+    },
+    "Todavía no tienes tiendas ni puestos" : {
+
+    },
+    "Todavía no tienes unidades propias" : {
+
+    },
+    "Todo está respaldado" : {
+
+    },
+    "Todo explicado" : {
+
+    },
+    "Todo vive en tu teléfono" : {
+
+    },
+    "Todos" : {
+
+    },
+    "Tomar foto" : {
+
+    },
+    "Total" : {
+
+    },
+    "Total general" : {
+
+    },
+    "Total:" : {
+
+    },
+    "Total: —" : {
+
+    },
+    "Total: %@ %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Total: %1$@ %2$@"
+          }
+        }
+      }
+    },
+    "Traer los datos del otro respaldo" : {
+
+    },
+    "Traer respaldo" : {
+
+    },
+    "Transferencia" : {
+
+    },
+    "Tu catálogo está vacío" : {
+
+    },
+    "Tu cuenta" : {
+
+    },
+    "Tu cuenta Aye se queda; solo se vacía AyeKitchen." : {
+
+    },
+    "Tu inventario se actualiza con tus compras, tus pedidos y tus conteos. Cuenta de vez en cuando para cuadrarlo." : {
+
+    },
+    "Tu lista de compras" : {
+
+    },
+    "Tu mínimo" : {
+
+    },
+    "Tu negocio" : {
+
+    },
+    "Tu nombre" : {
+
+    },
+    "Tu precio" : {
+
+    },
+    "Tu precio %@" : {
+
+    },
+    "Tu precio %@ %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Tu precio %1$@ %2$@"
+          }
+        }
+      }
+    },
+    "Tu precio de venta" : {
+
+    },
+    "Tu receta · %@" : {
+
+    },
+    "Tu sesión terminó. Vuelve a entrar." : {
+
+    },
+    "Tus clientes" : {
+
+    },
+    "Tus costos siguen igual." : {
+
+    },
+    "Tus datos de AyeKitchen ya se borraron, pero no pudimos eliminar tu cuenta Aye. Intenta de nuevo." : {
+
+    },
+    "Tus datos están a salvo" : {
+
+    },
+    "Tus datos los guardó una versión más nueva de AyeKitchen. Actualiza la app." : {
+
+    },
+    "Tus datos se quedan en este teléfono. Si tienes cambios sin respaldar, se guardarán antes de salir." : {
+
+    },
+    "Tus datos todavía no están listos." : {
+
+    },
+    "Tus datos viven en tu teléfono y se respaldan solos." : {
+
+    },
+    "Tus movimientos restan más de lo que registraste. Cuenta lo que tienes para cuadrarlo." : {
+
+    },
+    "Tus pedidos, en orden" : {
+
+    },
+    "Tus recetas cambiaron de costo" : {
+
+    },
+    "Tus recetas dicen tazas, cucharadas o pizcas, pero compras por peso, litro o pieza." : {
+
+    },
+    "Tus recetas usan la marca que dice La que usamos. Puedes elegir otra en cada receta." : {
+
+    },
+    "Tus tiendas" : {
+
+    },
+    "Ubicación" : {
+
+    },
+    "Ubicación guardada, abrir en Mapas" : {
+
+    },
+    "Última actualización" : {
+
+    },
+    "Última revisión: %@" : {
+
+    },
+    "últimas 12 semanas" : {
+
+    },
+    "Último conteo: %@" : {
+
+    },
+    "Último respaldo: %@" : {
+
+    },
+    "últimos 12 meses" : {
+
+    },
+    "últimos 14 días" : {
+
+    },
+    "Un ingrediente, varias marcas" : {
+
+    },
+    "Una caja o reja con varias piezas iguales." : {
+
+    },
+    "Una de las recetas ya no existe." : {
+
+    },
+    "Una de las unidades ya no existe. Vuelve a abrir el formulario." : {
+
+    },
+    "Una equivalencia nos dice cuánto pesa (o mide) una de esas medidas para este ingrediente. Ejemplo: 1 taza de harina = 125 g; 1 taza de azúcar = 200 g." : {
+
+    },
+    "Una receta dentro de otra" : {
+
+    },
+    "Una receta usa esta marca. Cámbiala en la receta antes de borrarla." : {
+
+    },
+    "unidad" : {
+
+    },
+    "Unidad" : {
+
+    },
+    "Unidad de cada pieza: %@" : {
+
+    },
+    "Unidad de empaque: %@" : {
+
+    },
+    "Unidad de rendimiento" : {
+
+    },
+    "Unidad del paquete" : {
+
+    },
+    "Unidad no válida" : {
+
+    },
+    "Unidad: %@" : {
+
+    },
+    "Unidades propias" : {
+
+    },
+    "Uno de los ingredientes o marcas ya no existe." : {
+
+    },
+    "Usa la marca que tiene la receta" : {
+
+    },
+    "Usa la marca vigente del ingrediente" : {
+
+    },
+    "Úsalos para corregir algo puntual: una merma, algo que sobró o faltó. Elige de qué marca sale." : {
+
+    },
+    "Usamos %@ · %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Usamos %1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "Usar datos de este teléfono" : {
+
+    },
+    "Usar los datos de este teléfono" : {
+
+    },
+    "Usar mi ubicación" : {
+
+    },
+    "Usar siempre el más reciente" : {
+
+    },
+    "Uso" : {
+
+    },
+    "Uso %@" : {
+
+    },
+    "Uso en pedidos (%@)" : {
+
+    },
+    "Uso en pedidos de %@. En total %@." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Uso en pedidos de %1$@. En total %2$@."
+          }
+        }
+      }
+    },
+    "Uso total" : {
+
+    },
+    "Uso total: %@" : {
+
+    },
+    "Uso y niveles" : {
+
+    },
+    "Uso: %@" : {
+
+    },
+    "Vende por pieza o por tanda completa." : {
+
+    },
+    "Vendiste" : {
+
+    },
+    "Ver como tabla" : {
+
+    },
+    "Ver lo que falta (%lld pedidos)" : {
+
+    },
+    "Ver lo que falta (1 pedido)" : {
+
+    },
+    "Ver marcas del ingrediente" : {
+
+    },
+    "Ver pedido" : {
+
+    },
+    "Ver todas en Recetas" : {
+
+    },
+    "Ver todo" : {
+
+    },
+    "Versión" : {
+
+    },
+    "Versión %@" : {
+
+    },
+    "Vista de Finanzas" : {
+
+    },
+    "Volumen (ml)" : {
+
+    },
+    "Volver a ver los consejos" : {
+
+    },
+    "y %lld más" : {
+
+    },
+    "Ya agregaste todas las unidades disponibles para este tipo de ingrediente." : {
+
+    },
+    "Ya descontamos %@ de tu inventario para esos pedidos. Si siguen separados en tu cocina, no los cuentes: se verían como extra." : {
+
+    },
+    "Ya existe una unidad con ese nombre o abreviatura." : {
+
+    },
+    "Ya lo tienes (%lld)" : {
+
+    },
+    "Ya no podrás entrar a ninguna app Aye con esta cuenta." : {
+
+    },
+    "Ya no quedan fotos." : {
+
+    },
+    "Ya se entregó." : {
+
+    },
+    "Ya te pagaron" : {
+
+    },
+    "Ya tienes todo lo necesario para estos pedidos." : {
+
+    },
+    "Ya tienes un cliente con ese nombre." : {
+
+    },
+    "Ya tienes un ingrediente con ese nombre." : {
+
+    },
+    "Ya tienes una receta con ese nombre." : {
+
+    },
+    "Ya tienes una versión con ese nombre" : {
+
+    },
+    "Zona o mercado" : {
+
+    }
+  },
   "version" : "1.0"
 }

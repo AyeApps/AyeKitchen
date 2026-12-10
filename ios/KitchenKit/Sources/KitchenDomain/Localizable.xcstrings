@@ -1,6 +1,197 @@
 {
   "sourceLanguage" : "es",
   "strings" : {
+    "%@ ingredientes están bajo el mínimo" : {
+
+    },
+    "1 ingrediente está bajo el mínimo" : {
+
+    },
+    "Base" : {
+
+    },
+    "Cantidad en base inválida en conversión de ingrediente: %@" : {
+
+    },
+    "Cliente no encontrado" : {
+
+    },
+    "Define cuántos %@ tiene 1 %@ de %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Define cuántos %1$@ tiene 1 %2$@ de %3$@"
+          }
+        }
+      }
+    },
+    "Demasiados niveles de subrecetas" : {
+
+    },
+    "El año debe estar entre 2000 y 2100" : {
+
+    },
+    "El código de barras no puede tener más de 100 caracteres" : {
+
+    },
+    "El factor a la unidad base debe ser mayor a cero" : {
+
+    },
+    "El grupo no puede tener más de 50 caracteres" : {
+
+    },
+    "El id de la referencia no puede estar vacío" : {
+
+    },
+    "El ingrediente está en uso en recetas activas" : {
+
+    },
+    "El ingrediente no pertenece a la receta" : {
+
+    },
+    "El margen debe estar entre 0 y 1000" : {
+
+    },
+    "El margen va de 0 % a 1000 %" : {
+
+    },
+    "El mes debe estar entre 1 y 12" : {
+
+    },
+    "El mínimo no puede ser negativo" : {
+
+    },
+    "El monto debe ser mayor que cero" : {
+
+    },
+    "El nombre de la unidad no puede estar vacío" : {
+
+    },
+    "El nombre de la unidad no puede tener más de 50 caracteres" : {
+
+    },
+    "El nombre del ingrediente no puede estar vacío" : {
+
+    },
+    "El nombre del ingrediente no puede tener más de 100 caracteres" : {
+
+    },
+    "El nombre del negocio no puede estar vacío" : {
+
+    },
+    "El nombre del negocio no puede tener más de 80 caracteres" : {
+
+    },
+    "El nombre del proveedor no puede estar vacío" : {
+
+    },
+    "El nombre del proveedor no puede tener más de 100 caracteres" : {
+
+    },
+    "El nombre es obligatorio" : {
+
+    },
+    "El nombre no puede estar vacío" : {
+
+    },
+    "El pago excede el saldo pendiente" : {
+
+    },
+    "El pedido debe tener al menos una línea" : {
+
+    },
+    "El precio debe ser mayor a $0" : {
+
+    },
+    "El precio no puede ser negativo" : {
+
+    },
+    "El total contado no coincide con la suma de las marcas" : {
+
+    },
+    "El total no puede ser negativo" : {
+
+    },
+    "El total quedaría por debajo de lo que ya te pagaron" : {
+
+    },
+    "Elige un cliente o escribe su nombre" : {
+
+    },
+    "Elige una marca o agrega una nueva" : {
+
+    },
+    "Entrega de hoy" : {
+
+    },
+    "Entrega de mañana" : {
+
+    },
+    "Esa elección no corresponde a este pedido" : {
+
+    },
+    "Esa marca no es de %@" : {
+
+    },
+    "Esa marca no es de este ingrediente" : {
+
+    },
+    "Esa tienda o puesto no existe" : {
+
+    },
+    "Escribe una cantidad válida" : {
+
+    },
+    "Ese motivo solo aplica cuando falta producto" : {
+
+    },
+    "Ese motivo solo aplica cuando sobra producto" : {
+
+    },
+    "Este pedido ya descontó sus ingredientes" : {
+
+    },
+    "Factor a base inválido en unidad: %@" : {
+
+    },
+    "Faltan ingredientes" : {
+
+    },
+    "Fecha inválida para el resumen" : {
+
+    },
+    "Gasto no encontrado" : {
+
+    },
+    "Hoy entregas el pedido de %@ a las %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Hoy entregas el pedido de %1$@ a las %2$@"
+          }
+        }
+      }
+    },
+    "Indica cuánto trae cada pieza" : {
+
+    },
+    "Índice fuera de rango" : {
+
+    },
+    "Ingrediente no encontrado" : {
+
+    },
+    "Ingrediente no encontrado: %@" : {
+
+    },
+    "Ingrediente repetido en las elecciones" : {
+
+    },
+    "Inventario bajo" : {
+
+    },
     "kitchen.language" : {
       "comment" : "Código del idioma en que se muestran los textos. No se traduce: es \"es\" en español y \"en\" en inglés.",
       "extractionState" : "manual",
@@ -18,6 +209,259 @@
           }
         }
       }
+    },
+    "La abreviatura no puede estar vacía" : {
+
+    },
+    "La abreviatura no puede tener más de 12 caracteres" : {
+
+    },
+    "La cantidad de rendimiento debe ser mayor que cero" : {
+
+    },
+    "La cantidad debe ser mayor que cero" : {
+
+    },
+    "La conversión está en uso en recetas activas" : {
+
+    },
+    "La descripción es obligatoria" : {
+
+    },
+    "La latitud debe estar entre -90 y 90" : {
+
+    },
+    "La latitud y la longitud van juntas: escribe las dos o ninguna" : {
+
+    },
+    "La longitud debe estar entre -180 y 180" : {
+
+    },
+    "La marca no puede estar vacía" : {
+
+    },
+    "La marca no puede tener más de 100 caracteres" : {
+
+    },
+    "La merma debe ser entre 1% y 90%" : {
+
+    },
+    "La merma y el uso fuera de la app solo restan" : {
+
+    },
+    "La moneda debe tener 3 letras mayúsculas" : {
+
+    },
+    "La nota no puede tener más de 200 caracteres" : {
+
+    },
+    "La presentación está en uso en recetas activas" : {
+
+    },
+    "La presentación no pertenece a este ingrediente o no existe" : {
+
+    },
+    "La receta está en uso como subreceta en recetas activas" : {
+
+    },
+    "La receta excede la profundidad máxima permitida de 10 niveles" : {
+
+    },
+    "La receta se usaría a sí misma directa o indirectamente" : {
+
+    },
+    "La unidad está en uso en ingredientes" : {
+
+    },
+    "La unidad está en uso en recetas" : {
+
+    },
+    "La zona horaria no puede estar vacía" : {
+
+    },
+    "La zona o mercado no puede tener más de 100 caracteres" : {
+
+    },
+    "Las notas no pueden tener más de 500 caracteres" : {
+
+    },
+    "Las piezas del paquete deben ser entre 1 y 10,000" : {
+
+    },
+    "Las porciones deben ser al menos 1" : {
+
+    },
+    "Lo contado no puede ser negativo" : {
+
+    },
+    "Lo explicado no puede pasar de la diferencia" : {
+
+    },
+    "Los días para considerar un precio viejo van de 1 a 3650" : {
+
+    },
+    "Los paquetes deben ser entre 0.5 y 10,000" : {
+
+    },
+    "Los paquetes deben ser entre 1 y 10,000" : {
+
+    },
+    "Mañana entregas el pedido de %@ a las %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Mañana entregas el pedido de %1$@ a las %2$@"
+          }
+        }
+      }
+    },
+    "Movimiento no encontrado" : {
+
+    },
+    "No hay compras que guardar" : {
+
+    },
+    "No hay diferencia que explicar" : {
+
+    },
+    "No repitas la misma marca en el conteo" : {
+
+    },
+    "No se puede cambiar la unidad base de un ingrediente con presentaciones activas" : {
+
+    },
+    "No se puede convertir '%@' (%@) a '%@'" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "No se puede convertir '%1$@' (%2$@) a '%3$@'"
+          }
+        }
+      }
+    },
+    "No se pueden editar unidades del sistema" : {
+
+    },
+    "No se pueden eliminar unidades del sistema" : {
+
+    },
+    "Pago no encontrado" : {
+
+    },
+    "Para el pedido de %@ te falta 1 ingrediente: %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Para el pedido de %1$@ te falta 1 ingrediente: %2$@"
+          }
+        }
+      }
+    },
+    "Para el pedido de %@ te faltan %@ ingredientes: %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Para el pedido de %1$@ te faltan %2$@ ingredientes: %3$@"
+          }
+        }
+      }
+    },
+    "Pedido no encontrado" : {
+
+    },
+    "pinned_presentation_id solo se permite en líneas de ingrediente" : {
+
+    },
+    "Presentación fijada no encontrada" : {
+
+    },
+    "Presentación no encontrada" : {
+
+    },
+    "Proveedor no encontrado" : {
+
+    },
+    "Proveedor no encontrado: %@" : {
+
+    },
+    "Puedes guardar hasta 5 fotos" : {
+
+    },
+    "Receta no encontrada" : {
+
+    },
+    "Receta no encontrada: %@" : {
+
+    },
+    "Referencia no encontrada" : {
+
+    },
+    "Rendimiento inválido en subreceta" : {
+
+    },
+    "Se detectó un ciclo en las subrecetas" : {
+
+    },
+    "Sin detalle de receta" : {
+
+    },
+    "Sin precio registrado" : {
+
+    },
+    "Sin tienda" : {
+
+    },
+    "Subreceta no encontrada" : {
+
+    },
+    "Tipo de movimiento no válido" : {
+
+    },
+    "Tipo de salida no válido" : {
+
+    },
+    "Tu nombre no puede tener más de 40 caracteres" : {
+
+    },
+    "Unidad duplicada en conversiones: %@" : {
+
+    },
+    "Unidad no encontrada" : {
+
+    },
+    "Unidad no encontrada: %@" : {
+
+    },
+    "Versión no encontrada" : {
+
+    },
+    "Versión no encontrada: %@" : {
+
+    },
+    "Ya existe un cliente con ese nombre" : {
+
+    },
+    "Ya existe un ingrediente con ese nombre" : {
+
+    },
+    "Ya existe un proveedor con ese nombre" : {
+
+    },
+    "Ya existe una receta con ese nombre" : {
+
+    },
+    "Ya existe una referencia con ese id" : {
+
+    },
+    "Ya existe una unidad con ese nombre o abreviatura" : {
+
+    },
+    "Ya tienes una versión con ese nombre" : {
+
     }
   },
   "version" : "1.0"
