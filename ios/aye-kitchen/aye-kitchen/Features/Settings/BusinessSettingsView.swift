@@ -323,23 +323,23 @@ struct BusinessSettingsView: View {
 
         let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmedName.isEmpty else {
-            nameError = "El nombre del negocio no puede estar vacío"
+            nameError = String(localized: "El nombre del negocio no puede estar vacío")
             return
         }
         guard trimmedName.count <= 80 else {
-            nameError = "El nombre del negocio no puede tener más de 80 caracteres"
+            nameError = String(localized: "El nombre del negocio no puede tener más de 80 caracteres")
             return
         }
 
         let trimmedMargin = marginText.trimmingCharacters(in: .whitespacesAndNewlines)
         guard let marginInt = Int(trimmedMargin), (0...1000).contains(marginInt) else {
-            marginError = "El margen va de 0 % a 1000 %"
+            marginError = String(localized: "El margen va de 0 % a 1000 %")
             return
         }
 
         let trimmedDays = priceStaleDaysText.trimmingCharacters(in: .whitespacesAndNewlines)
         guard let daysInt = Int(trimmedDays), (1...3650).contains(daysInt) else {
-            staleDaysError = "Los días para considerar un precio viejo van de 1 a 3650"
+            staleDaysError = String(localized: "Los días para considerar un precio viejo van de 1 a 3650")
             return
         }
 
@@ -360,13 +360,13 @@ struct BusinessSettingsView: View {
             dismiss()
         } catch let domainError as DomainError {
             if case .invalidValue(let detail) = domainError {
-                if detail.localizedCaseInsensitiveContains("Tu nombre") {
+                if detail.localizedCaseInsensitiveContains("Tu nombre") || detail.localizedCaseInsensitiveContains("your name") {
                     ownerNameError = detail
-                } else if detail.localizedCaseInsensitiveContains("nombre") {
+                } else if detail.localizedCaseInsensitiveContains("nombre") || detail.localizedCaseInsensitiveContains("name") {
                     nameError = detail
-                } else if detail.localizedCaseInsensitiveContains("margen") {
+                } else if detail.localizedCaseInsensitiveContains("margen") || detail.localizedCaseInsensitiveContains("margin") {
                     marginError = detail
-                } else if detail.localizedCaseInsensitiveContains("días") || detail.localizedCaseInsensitiveContains("precio") {
+                } else if detail.localizedCaseInsensitiveContains("días") || detail.localizedCaseInsensitiveContains("precio") || detail.localizedCaseInsensitiveContains("days") || detail.localizedCaseInsensitiveContains("price") {
                     staleDaysError = detail
                 } else {
                     generalError = detail

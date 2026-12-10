@@ -70,7 +70,7 @@ struct CustomUnitFormView: View {
                             ProgressView()
                                 .tint(.accentInk)
                         } else {
-                            Text(isEditing ? "Guardar cambios" : "Guardar unidad")
+                            Text(isEditing ? String(localized: "Guardar cambios") : String(localized: "Guardar unidad"))
                         }
                     }
                     .buttonStyle(.kitchenPrimary)
@@ -80,7 +80,7 @@ struct CustomUnitFormView: View {
             }
             .keyboardDismissable()
             .background(.canvasBackground)
-            .navigationTitle(isEditing ? "Editar unidad" : "Nueva unidad")
+            .navigationTitle(isEditing ? String(localized: "Editar unidad") : String(localized: "Nueva unidad"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -99,13 +99,13 @@ struct CustomUnitFormView: View {
     private var inputFields: some View {
         VStack(alignment: .leading, spacing: Spacing.lg) {
             KitchenTextField(
-                label: "Nombre",
+                label: String(localized: "Nombre"),
                 text: $name,
                 capitalization: .sentences
             )
 
             KitchenTextField(
-                label: "Abreviatura",
+                label: String(localized: "Abreviatura"),
                 text: $abbreviation,
                 capitalization: .never,
                 autocorrection: false
@@ -139,7 +139,7 @@ struct CustomUnitFormView: View {
                 .foregroundStyle(.inkPrimary)
 
             let cleanAbbr = abbreviation.trimmingCharacters(in: .whitespacesAndNewlines)
-            Text("1 \(cleanAbbr.isEmpty ? "unidad" : cleanAbbr) equivale a:")
+            Text("1 \(cleanAbbr.isEmpty ? String(localized: "unidad") : cleanAbbr) equivale a:")
                 .font(.footnote)
                 .foregroundStyle(.inkMuted)
 
@@ -150,7 +150,7 @@ struct CustomUnitFormView: View {
                     .foregroundStyle(.inkPrimary)
                     .focused($isFactorFocused)
 
-                Text(baseUnitSuffix)
+                Text(baseUnit.symbol)
                     .font(.body.weight(.bold))
                     .foregroundStyle(.inkMuted)
             }
@@ -164,18 +164,10 @@ struct CustomUnitFormView: View {
 
             if let parsed = Quantity.parse(factorText) {
                 let formatted = Quantity.format(parsed)
-                Text("1 \(cleanAbbr.isEmpty ? "unidad" : cleanAbbr) = \(formatted) \(baseUnit.rawValue)")
+                Text("1 \(cleanAbbr.isEmpty ? String(localized: "unidad") : cleanAbbr) = \(formatted) \(baseUnit.symbol)")
                     .font(.footnote)
                     .foregroundStyle(.inkSecondary)
             }
-        }
-    }
-
-    private var baseUnitSuffix: String {
-        switch baseUnit {
-        case .g: "g"
-        case .ml: "ml"
-        case .pz: "pz"
         }
     }
 
@@ -187,7 +179,7 @@ struct CustomUnitFormView: View {
         let trimmedAbbr = abbreviation.trimmingCharacters(in: .whitespacesAndNewlines)
 
         guard let parsedFactor = Quantity.parse(factorText) else {
-            errorMessage = "La equivalencia debe ser un número mayor a cero"
+            errorMessage = String(localized: "La equivalencia debe ser un número mayor a cero")
             return
         }
 
@@ -221,9 +213,9 @@ struct CustomUnitFormView: View {
         } catch let domainError as DomainError {
             switch domainError {
             case .duplicateName:
-                errorMessage = "Ya existe una unidad con ese nombre o abreviatura."
+                errorMessage = String(localized: "Ya existe una unidad con ese nombre o abreviatura.")
             case .inUse(let detail):
-                errorMessage = "No se puede cambiar el tipo de medida porque esta unidad ya está en uso en ingredientes o recetas: \(detail)"
+                errorMessage = String(localized: "No se puede cambiar el tipo de medida porque esta unidad ya está en uso en ingredientes o recetas: \(detail)")
             case .invalidValue(let detail):
                 errorMessage = detail
             default:

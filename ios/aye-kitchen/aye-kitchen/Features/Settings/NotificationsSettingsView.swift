@@ -74,18 +74,18 @@ struct NotificationsSettingsView: View {
         Section {
             Toggle("Entregas de pedidos", isOn: $prefs.deliveries)
             if prefs.deliveries {
-                hourPicker("Hora del día de la entrega", selection: $prefs.deliveryHour)
+                hourPicker(String(localized: "Hora del día de la entrega"), selection: $prefs.deliveryHour)
                 Toggle("Aviso la víspera", isOn: $prefs.eveReminder)
                 if prefs.eveReminder {
-                    hourPicker("Hora del aviso de la víspera", selection: $prefs.eveHour)
+                    hourPicker(String(localized: "Hora del aviso de la víspera"), selection: $prefs.eveHour)
                 }
             }
             Toggle("Faltantes de ingredientes para un pedido", isOn: $prefs.shortages)
             Toggle("Ingredientes bajo el mínimo (lunes 9:00 a.m.)", isOn: $prefs.lowStock)
             Toggle("Horas de silencio", isOn: $prefs.quietEnabled)
             if prefs.quietEnabled {
-                hourPicker("Desde", selection: $prefs.quietStartHour)
-                hourPicker("Hasta", selection: $prefs.quietEndHour)
+                hourPicker(String(localized: "Desde"), selection: $prefs.quietStartHour)
+                hourPicker(String(localized: "Hasta"), selection: $prefs.quietEndHour)
             }
         } header: {
             Text("Recordatorios de pedidos")
@@ -106,15 +106,15 @@ struct NotificationsSettingsView: View {
 
     static func hourLabel(_ hour: Int) -> String {
         let twelve = hour % 12 == 0 ? 12 : hour % 12
-        return "\(twelve):00 \(hour < 12 ? "a.m." : "p.m.")"
+        return hour < 12 ? String(localized: "\(twelve):00 a.m.") : String(localized: "\(twelve):00 p.m.")
     }
 
     // MARK: Avisos de AyeApps (aún no disponibles)
 
     private var remoteSection: some View {
         Section {
-            remoteRow("Avisos importantes de AyeApps")
-            remoteRow("Novedades y promociones")
+            remoteRow(String(localized: "Avisos importantes de AyeApps"))
+            remoteRow(String(localized: "Novedades y promociones"))
             Text("Si lo activas, te enviaremos novedades y promociones de AyeApps. Puedes apagarlo cuando quieras.")
                 .font(.footnote)
                 .foregroundStyle(.inkMuted)

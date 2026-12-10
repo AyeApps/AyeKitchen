@@ -71,7 +71,7 @@ struct RootView: View {
                             .kitchenScreenTransition()
                     }
                 case .unavailable(let message):
-                    unavailable(title: "No pudimos conectarnos", message: message) {
+                    unavailable(title: String(localized: "No pudimos conectarnos"), message: message) {
                         Task { await session.start() }
                     }
                     .kitchenScreenTransition()
@@ -169,7 +169,7 @@ struct RootView: View {
             .padding(.horizontal, Spacing.xxl)
             .kitchenScreenTransition()
         case .failed(let message):
-            unavailable(title: "No pudimos preparar tus datos", message: message) {
+            unavailable(title: String(localized: "No pudimos preparar tus datos"), message: message) {
                 if let me = session.me {
                     Task { await bootstrap.prepare(accountId: me.id) }
                 }
@@ -199,7 +199,7 @@ struct RootView: View {
             _ = RemoteRoutes.shared.consume()
             let all = WhatsNewStore.shared.entries
             if !all.isEmpty {
-                activeSheet = .whatsNew(entries: all, closeTitle: "Listo")
+                activeSheet = .whatsNew(entries: all, closeTitle: String(localized: "Listo"))
                 return
             }
         }
@@ -209,7 +209,7 @@ struct RootView: View {
             // Se marca como vista al presentarla: así cerrarla arrastrando no la repite al siguiente arranque.
             // Sigue disponible en Ajustes > Acerca de > Novedades de esta versión.
             WhatsNewStore.shared.markSeen()
-            activeSheet = .whatsNew(entries: [entry], closeTitle: "Entendido")
+            activeSheet = .whatsNew(entries: [entry], closeTitle: String(localized: "Entendido"))
             return
         }
         if let message = planned, !presentedMessageIds.contains(message.id) {

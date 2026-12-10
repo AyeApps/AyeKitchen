@@ -97,14 +97,14 @@ struct SignUpView: View {
     private var formFields: some View {
         VStack(spacing: Spacing.lg) {
             KitchenTextField(
-                label: "Nombre",
+                label: String(localized: "Nombre"),
                 text: $name,
                 contentType: .name,
                 capitalization: .words
             )
 
             KitchenTextField(
-                label: "Correo",
+                label: String(localized: "Correo"),
                 text: $email,
                 keyboard: .emailAddress,
                 contentType: .username,
@@ -114,7 +114,7 @@ struct SignUpView: View {
 
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 KitchenTextField(
-                    label: "Contraseña",
+                    label: String(localized: "Contraseña"),
                     text: $password,
                     isSecure: true,
                     contentType: .newPassword,
@@ -145,11 +145,11 @@ struct SignUpView: View {
             let message = switch error.status {
             // aye-auth rechazó la prueba de App Attest: misma salida que si el iPhone no pudiera darla.
             case 400 where error.code?.hasPrefix("ATTEST_") == true:
-                "Este iPhone no pudo verificar la app. Crea tu cuenta con Apple."
+                String(localized: "Este iPhone no pudo verificar la app. Crea tu cuenta con Apple.")
             case 400:
                 error.localizedDescription
             case 422:
-                "Revisa tu nombre, correo y contraseña."
+                String(localized: "Revisa tu nombre, correo y contraseña.")
             default:
                 error.localizedDescription
             }
@@ -159,7 +159,7 @@ struct SignUpView: View {
             Haptics.error()
         } catch is AppAttestError {
             withAnimation(Motion.animation(Motion.content, reduceMotion: reduceMotion)) {
-                errorMessage = "Este iPhone no pudo verificar la app. Crea tu cuenta con Apple."
+                errorMessage = String(localized: "Este iPhone no pudo verificar la app. Crea tu cuenta con Apple.")
             }
             Haptics.error()
         } catch {

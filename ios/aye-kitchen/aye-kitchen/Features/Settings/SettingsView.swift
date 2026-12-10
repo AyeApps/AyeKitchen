@@ -297,7 +297,7 @@ struct SettingsView: View {
                 Text("Escríbenos a \(SupportMail.address)")
             }
 
-            if let privacyURL = URL(string: "https://ayeapps.com/es/kitchen/privacy") {
+            if let privacyURL = URL(string: privacyAddress) {
                 Link(destination: privacyURL) {
                     HStack {
                         Text("Política de privacidad")
@@ -319,11 +319,17 @@ struct SettingsView: View {
         }
     }
 
+    private var privacyAddress: String {
+        KitchenLocale.language == "en"
+            ? "https://ayeapps.com/en/kitchen/privacy"
+            : "https://ayeapps.com/es/kitchen/privacy"
+    }
+
     private func contactSupport() {
         let chosen = AppTheme(storedValue: themeRaw)
         let environment = SupportMail.Environment(
             themeChosen: chosen.title,
-            themeEffective: colorScheme == .dark ? "Oscuro" : "Claro",
+            themeEffective: colorScheme == .dark ? String(localized: "Oscuro") : String(localized: "Claro"),
             textSize: String(describing: dynamicTypeSize),
             signedIn: session.me != nil,
             accountId: session.me?.id

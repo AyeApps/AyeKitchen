@@ -251,12 +251,12 @@ struct ReferencesSection: View {
                     if let data = try await item.loadTransferable(type: Data.self) {
                         _ = try await ReferenceStore.shared.add(imageData: data, to: owner)
                     } else {
-                        errorMessage = "No pudimos leer la imagen seleccionada. Intenta con otra foto."
+                        errorMessage = String(localized: "No pudimos leer la imagen seleccionada. Intenta con otra foto.")
                     }
                 } catch let error as DomainError {
                     errorMessage = error.detail
                 } catch {
-                    errorMessage = "No se pudo guardar la foto. Intenta de nuevo."
+                    errorMessage = String(localized: "No se pudo guardar la foto. Intenta de nuevo.")
                 }
                 pendingCount -= 1
             }
@@ -268,7 +268,7 @@ struct ReferencesSection: View {
             pendingCount += 1
             defer { pendingCount -= 1 }
             guard let data = image.jpegData(compressionQuality: 0.85) else {
-                errorMessage = "No pudimos procesar la foto tomada."
+                errorMessage = String(localized: "No pudimos procesar la foto tomada.")
                 return
             }
             do {
@@ -276,7 +276,7 @@ struct ReferencesSection: View {
             } catch let error as DomainError {
                 errorMessage = error.detail
             } catch {
-                errorMessage = "No se pudo guardar la foto. Intenta de nuevo."
+                errorMessage = String(localized: "No se pudo guardar la foto. Intenta de nuevo.")
             }
         }
     }

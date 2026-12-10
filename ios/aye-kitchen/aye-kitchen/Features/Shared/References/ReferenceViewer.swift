@@ -38,7 +38,7 @@ struct ReferenceViewer: View {
 
     private var titleText: String {
         guard references.count > 1 else { return "" }
-        return "\(currentIndex + 1) de \(references.count)"
+        return String(localized: "\(currentIndex + 1) de \(references.count)")
     }
 
     private func resolveImage(for id: String) -> UIImage? {
@@ -150,7 +150,7 @@ struct ReferenceViewer: View {
                 dismiss()
             }
         } catch {
-            deleteErrorMessage = "No se pudo quitar la foto. Intenta de nuevo."
+            deleteErrorMessage = String(localized: "No se pudo quitar la foto. Intenta de nuevo.")
         }
     }
 }

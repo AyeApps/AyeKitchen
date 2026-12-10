@@ -40,7 +40,7 @@ struct FinanceView: View {
             .toolbar {
                 if model.selectedTab == .month {
                     ToolbarItem(placement: .topBarTrailing) {
-                        AddToolbarButton(label: "Agregar gasto") {
+                        AddToolbarButton(label: String(localized: "Agregar gasto")) {
                             showingNewExpense = true
                         }
                     }
@@ -141,7 +141,7 @@ struct FinanceView: View {
     private var tabPicker: some View {
         Picker("Vista de Finanzas", selection: $model.selectedTab) {
             ForEach(FinanceTab.allCases) { tab in
-                Text(tab.rawValue).tag(tab)
+                Text(tab.title).tag(tab)
             }
         }
         .pickerStyle(.segmented)
@@ -278,20 +278,20 @@ struct FinanceView: View {
 
         return RowGroup {
             statRow(
-                title: "Vendiste",
-                subtitle: summary.ordersDelivered == 1 ? "1 pedido entregado" : "\(summary.ordersDelivered) pedidos entregados",
+                title: String(localized: "Vendiste"),
+                subtitle: summary.ordersDelivered == 1 ? String(localized: "1 pedido entregado") : String(localized: "\(summary.ordersDelivered) pedidos entregados"),
                 amountCents: summary.salesCents
             )
 
             statRow(
-                title: "Ganancia estimada",
+                title: String(localized: "Ganancia estimada"),
                 subtitle: nil,
                 amountCents: summary.estimatedProfitCents
             )
 
             statRow(
-                title: "Por cobrar",
-                subtitle: summary.ordersPending == 1 ? "1 pedido pendiente" : "\(summary.ordersPending) pedidos pendientes",
+                title: String(localized: "Por cobrar"),
+                subtitle: summary.ordersPending == 1 ? String(localized: "1 pedido pendiente") : String(localized: "\(summary.ordersPending) pedidos pendientes"),
                 amountCents: summary.receivableCents
             )
 

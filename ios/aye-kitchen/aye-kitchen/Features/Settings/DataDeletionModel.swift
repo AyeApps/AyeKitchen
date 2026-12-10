@@ -27,7 +27,7 @@ final class DataDeletionModel {
             return true
         } catch {
             if isNoInternet(error) {
-                errorMessage = "Necesitas internet para borrar tus datos. No se borró nada."
+                errorMessage = String(localized: "Necesitas internet para borrar tus datos. No se borró nada.")
             } else {
                 errorMessage = error.localizedDescription
             }
@@ -54,7 +54,7 @@ final class DataDeletionModel {
             try await NetworkService.shared.requestNoContent(.delete, "/me/")
         } catch {
             if isNoInternet(error) {
-                errorMessage = "Necesitas internet para borrar tus datos. No se borró nada."
+                errorMessage = String(localized: "Necesitas internet para borrar tus datos. No se borró nada.")
             } else {
                 errorMessage = error.localizedDescription
             }
@@ -65,7 +65,7 @@ final class DataDeletionModel {
         do {
             try await NetworkService.shared.deleteAyeAccount()
         } catch {
-            errorMessage = "Tus datos de AyeKitchen ya se borraron, pero no pudimos eliminar tu cuenta Aye. Intenta de nuevo."
+            errorMessage = String(localized: "Tus datos de AyeKitchen ya se borraron, pero no pudimos eliminar tu cuenta Aye. Intenta de nuevo.")
             return false
         }
 

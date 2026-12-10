@@ -72,11 +72,11 @@ struct LoginView: View {
     private var form: some View {
         VStack(spacing: Spacing.lg) {
             KitchenTextField(
-                label: "Correo", text: $email,
+                label: String(localized: "Correo"), text: $email,
                 keyboard: .emailAddress, contentType: .username, capitalization: .never, autocorrection: false
             )
             KitchenTextField(
-                label: "Contraseña", text: $password,
+                label: String(localized: "Contraseña"), text: $password,
                 isSecure: true, contentType: .password, capitalization: .never, autocorrection: false
             )
 
@@ -142,7 +142,7 @@ struct LoginView: View {
             case .failure(let error):
                 if (error as? ASAuthorizationError)?.code != .canceled {
                     withAnimation(Motion.animation(Motion.content, reduceMotion: reduceMotion)) {
-                        errorMessage = "No pudimos entrar con Apple. Intenta de nuevo."
+                        errorMessage = String(localized: "No pudimos entrar con Apple. Intenta de nuevo.")
                     }
                     Haptics.error()
                 }
@@ -164,12 +164,12 @@ struct LoginView: View {
             try await session.signIn(email: email.trimmingCharacters(in: .whitespaces), password: password)
         } catch let error as APIError {
             let message = switch error.status {
-            case 401: "Ese correo y esa contraseña no coinciden."
+            case 401: String(localized: "Ese correo y esa contraseña no coinciden.")
             // aye-auth rechazó la prueba de App Attest: misma salida que si el iPhone no pudiera darla.
             case 400 where error.code?.hasPrefix("ATTEST_") == true:
-                "Este iPhone no pudo verificar la app. Entra con Apple."
+                String(localized: "Este iPhone no pudo verificar la app. Entra con Apple.")
             case 400: error.localizedDescription
-            case 404: "No hay una cuenta con ese correo. Toca Crear una para hacerla."
+            case 404: String(localized: "No hay una cuenta con ese correo. Toca Crear una para hacerla.")
             default: error.localizedDescription
             }
             withAnimation(Motion.animation(Motion.content, reduceMotion: reduceMotion)) {
@@ -178,7 +178,7 @@ struct LoginView: View {
             Haptics.error()
         } catch is AppAttestError {
             withAnimation(Motion.animation(Motion.content, reduceMotion: reduceMotion)) {
-                errorMessage = "Este iPhone no pudo verificar la app. Entra con Apple."
+                errorMessage = String(localized: "Este iPhone no pudo verificar la app. Entra con Apple.")
             }
             Haptics.error()
         } catch {

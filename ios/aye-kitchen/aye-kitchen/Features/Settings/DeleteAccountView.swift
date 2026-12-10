@@ -100,9 +100,9 @@ struct DeleteAccountView: View {
                 .foregroundStyle(.inkPrimary)
 
             VStack(alignment: .leading, spacing: Spacing.md) {
-                bulletItem("Se borran para siempre tus datos de AyeKitchen, en este teléfono y en tus respaldos.")
-                bulletItem("Ya no podrás entrar a ninguna app Aye con esta cuenta.")
-                bulletItem("No se puede deshacer.")
+                bulletItem(String(localized: "Se borran para siempre tus datos de AyeKitchen, en este teléfono y en tus respaldos."))
+                bulletItem(String(localized: "Ya no podrás entrar a ninguna app Aye con esta cuenta."))
+                bulletItem(String(localized: "No se puede deshacer."))
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -162,7 +162,7 @@ struct DeleteAccountView: View {
                 .strokeBorder(.warningText.opacity(0.3), lineWidth: 1)
         }
         .opacity(model.isWorking ? 0.6 : 1)
-        .accessibilityLabel(model.isWorking ? "Eliminando cuenta" : "Eliminar mi cuenta")
+        .accessibilityLabel(model.isWorking ? String(localized: "Eliminando cuenta") : String(localized: "Eliminar mi cuenta"))
     }
 }
 

@@ -58,19 +58,19 @@ final class SettingsModel {
     /// - "Respaldado hace X min" / "hace un momento" (si está al día).
     var backupSummaryText: String {
         if hasUnbackedChanges {
-            return "Cambios sin respaldar"
+            return String(localized: "Cambios sin respaldar")
         }
         guard let lastBackupAt else {
-            return "Sin respaldo"
+            return String(localized: "Sin respaldo")
         }
         let elapsed = Date().timeIntervalSince(lastBackupAt)
         if elapsed < 60 && elapsed >= -10 {
-            return "Respaldado hace un momento"
+            return String(localized: "Respaldado hace un momento")
         }
         let formatter = RelativeDateTimeFormatter()
         formatter.locale = KitchenLocale.locale
         formatter.unitsStyle = .short
-        return "Respaldado \(formatter.localizedString(for: lastBackupAt, relativeTo: Date()))"
+        return String(localized: "Respaldado \(formatter.localizedString(for: lastBackupAt, relativeTo: Date()))")
     }
 
     func signOut(session: SessionStore) async {

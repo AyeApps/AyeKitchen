@@ -8,15 +8,23 @@ enum FinanceTab: String, CaseIterable, Identifiable, Sendable {
     case recipes = "Recetas"
 
     var id: String { rawValue }
+
+    /// Nombre visible de la pestaña.
+    var title: String {
+        switch self {
+        case .month: String(localized: "Mes")
+        case .recipes: String(localized: "Recetas")
+        }
+    }
 }
 
 extension CostDashboardSortOrder {
     var label: String {
         switch self {
-        case .needsReview: "Por revisar"
-        case .suggestedProfit: "Mayor ganancia"
-        case .batchCost: "Mayor costo"
-        case .name: "Nombre"
+        case .needsReview: String(localized: "Por revisar")
+        case .suggestedProfit: String(localized: "Mayor ganancia")
+        case .batchCost: String(localized: "Mayor costo")
+        case .name: String(localized: "Nombre")
         }
     }
 }

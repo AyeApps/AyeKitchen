@@ -54,7 +54,7 @@ struct HomeView: View {
                     AccountMenu(store: model.store)
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    AddToolbarButton(label: "Nuevo pedido") {
+                    AddToolbarButton(label: String(localized: "Nuevo pedido")) {
                         showingNewOrder = true
                     }
                 }
@@ -94,19 +94,19 @@ struct HomeView: View {
     /// Nombre de Ajustes (I50) si existe; si no, el de la cuenta; si no, solo "Hola".
     private var greeting: String {
         let owner = model.store.data.settings.ownerName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        if !owner.isEmpty { return "Hola, \(owner)" }
+        if !owner.isEmpty { return String(localized: "Hola, \(owner)") }
         let first = session.me?.firstName.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        return first.isEmpty ? "Hola" : "Hola, \(first)"
+        return first.isEmpty ? String(localized: "Hola") : String(localized: "Hola, \(first)")
     }
 
     private var deliveriesSubtitle: String {
         let count = model.deliveriesThisWeekCount
         if count == 0 {
-            return "No tienes entregas esta semana."
+            return String(localized: "No tienes entregas esta semana.")
         } else if count == 1 {
-            return "Tienes 1 entrega esta semana."
+            return String(localized: "Tienes 1 entrega esta semana.")
         } else {
-            return "Tienes \(count) entregas esta semana."
+            return String(localized: "Tienes \(count) entregas esta semana.")
         }
     }
 
@@ -115,7 +115,7 @@ struct HomeView: View {
     private var overdueBanner: some View {
         Group {
             let count = model.overdueOrders.count
-            let chipLabel = count == 1 ? "1 atrasado" : "\(count) atrasados"
+            let chipLabel = count == 1 ? String(localized: "1 atrasado") : String(localized: "\(count) atrasados")
 
             if dynamicTypeSize.isAccessibilitySize {
                 VStack(alignment: .leading, spacing: Spacing.xs) {
@@ -158,7 +158,7 @@ struct HomeView: View {
 
     @ViewBuilder
     private var firstStepsHeader: some View {
-        let countText = "\(model.completedFirstStepsCount) de \(model.firstSteps.count)"
+        let countText = String(localized: "\(model.completedFirstStepsCount) de \(model.firstSteps.count)")
 
         if dynamicTypeSize.isAccessibilitySize {
             VStack(alignment: .leading, spacing: Spacing.xs) {
@@ -338,9 +338,9 @@ struct HomeView: View {
         let calendar = Calendar.current
         let time = OrderDateFormatter.timeString(for: date)
         if calendar.isDateInToday(date) {
-            return "Hoy, \(time)"
+            return String(localized: "Hoy, \(time)")
         } else if calendar.isDateInTomorrow(date) {
-            return "Mañana, \(time)"
+            return String(localized: "Mañana, \(time)")
         } else {
             let str = Self.deliveryMomentFormatter.string(from: date)
             let capitalized = str.prefix(1).uppercased() + str.dropFirst()
@@ -425,9 +425,9 @@ struct HomeView: View {
 
                                 let daysText: String = {
                                     if let days = stale.presentation.priceAgeDays {
-                                        return "Precio de hace \(days) días"
+                                        return String(localized: "Precio de hace \(days) días")
                                     } else {
-                                        return "Precio viejo"
+                                        return String(localized: "Precio viejo")
                                     }
                                 }()
                                 Text(daysText)
@@ -478,7 +478,7 @@ struct HomeView: View {
                 if model.lowStock.count > 3 {
                     let remaining = model.lowStock.count - 3
                     HStack {
-                        Text(remaining == 1 ? "1 ingrediente más bajo el mínimo" : "\(remaining) ingredientes más bajo el mínimo")
+                        Text(remaining == 1 ? String(localized: "1 ingrediente más bajo el mínimo") : String(localized: "\(remaining) ingredientes más bajo el mínimo"))
                             .font(.subheadline.weight(.bold))
                             .foregroundStyle(.tint)
                         Spacer()
@@ -504,11 +504,11 @@ struct HomeView: View {
     private func lowStockSubtitle(for item: IngredientStock) -> String {
         let onHandDec = Qty.decimal(item.onHand) ?? 0
         let shownOnHand = onHandDec < 0 ? "0" : Quantity.format(item.onHand)
-        let unit = item.baseUnit.rawValue
+        let unit = item.baseUnit.symbol
         if let minStock = item.minStock {
-            return "Tienes \(shownOnHand) \(unit) · mínimo \(Quantity.format(minStock)) \(unit)"
+            return String(localized: "Tienes \(shownOnHand) \(unit) · mínimo \(Quantity.format(minStock)) \(unit)")
         }
-        return "Tienes \(shownOnHand) \(unit)"
+        return String(localized: "Tienes \(shownOnHand) \(unit)")
     }
 
     private var warningIconSquare: some View {

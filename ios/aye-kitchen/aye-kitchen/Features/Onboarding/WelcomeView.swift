@@ -25,22 +25,22 @@ struct WelcomeView: View {
             id: 0,
             showLogo: true,
             icon: "birthday.cake",
-            title: "Sabe cuánto te cuesta cada pastel",
-            phrase: "Arma tus recetas con los precios de tus tiendas y te decimos cuánto te cuesta y cuánto cobrar."
+            title: String(localized: "Sabe cuánto te cuesta cada pastel"),
+            phrase: String(localized: "Arma tus recetas con los precios de tus tiendas y te decimos cuánto te cuesta y cuánto cobrar.")
         ),
         PageItem(
             id: 1,
             showLogo: false,
             icon: "list.clipboard",
-            title: "Tus pedidos, en orden",
-            phrase: "Anota la fecha de entrega, el anticipo y lo que te falta cobrar. Todo en un solo lugar."
+            title: String(localized: "Tus pedidos, en orden"),
+            phrase: String(localized: "Anota la fecha de entrega, el anticipo y lo que te falta cobrar. Todo en un solo lugar.")
         ),
         PageItem(
             id: 2,
             showLogo: false,
             icon: "iphone",
-            title: "Todo vive en tu teléfono",
-            phrase: "Funciona sin internet. Tu información se respalda sola en tu cuenta Aye."
+            title: String(localized: "Todo vive en tu teléfono"),
+            phrase: String(localized: "Funciona sin internet. Tu información se respalda sola en tu cuenta Aye.")
         )
     ]
 
@@ -135,7 +135,7 @@ struct WelcomeView: View {
 
     private var bottomBar: some View {
         VStack(spacing: 0) {
-            Button(currentPage < 2 ? "Siguiente" : "Empezar") {
+            Button(currentPage < 2 ? String(localized: "Siguiente") : String(localized: "Empezar")) {
                 advance()
             }
             .buttonStyle(.kitchenPrimary)

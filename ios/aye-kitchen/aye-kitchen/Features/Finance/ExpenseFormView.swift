@@ -93,7 +93,7 @@ struct ExpenseFormView: View {
                             ProgressView()
                                 .tint(.accentInk)
                         } else {
-                            Text(isEditing ? "Guardar cambios" : "Guardar gasto")
+                            Text(isEditing ? String(localized: "Guardar cambios") : String(localized: "Guardar gasto"))
                         }
                     }
                     .buttonStyle(.kitchenPrimary)
@@ -103,7 +103,7 @@ struct ExpenseFormView: View {
             }
             .keyboardDismissable()
             .background(.canvasBackground)
-            .navigationTitle(isEditing ? "Editar gasto" : "Nuevo gasto")
+            .navigationTitle(isEditing ? String(localized: "Editar gasto") : String(localized: "Nuevo gasto"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -122,7 +122,7 @@ struct ExpenseFormView: View {
     private var descriptionSection: some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
             KitchenTextField(
-                label: "Descripción",
+                label: String(localized: "Descripción"),
                 text: $descriptionText,
                 capitalization: .sentences
             )
@@ -216,7 +216,7 @@ struct ExpenseFormView: View {
     private var categorySection: some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
             KitchenTextField(
-                label: "Categoría (opcional)",
+                label: String(localized: "Categoría (opcional)"),
                 text: $categoryText,
                 capitalization: .words
             )
@@ -268,7 +268,7 @@ struct ExpenseFormView: View {
                 }
             } label: {
                 HStack {
-                    Text(selectedSupplierName ?? "Elegir proveedor")
+                    Text(selectedSupplierName ?? String(localized: "Elegir proveedor"))
                         .font(.body)
                         .foregroundStyle(selectedSupplierId != nil ? .inkPrimary : .inkMuted)
 
@@ -286,7 +286,7 @@ struct ExpenseFormView: View {
                         .strokeBorder(Color.borderInput, lineWidth: 1.5)
                 }
             }
-            .accessibilityLabel("Proveedor: \(selectedSupplierName ?? "ninguno")")
+            .accessibilityLabel("Proveedor: \(selectedSupplierName ?? String(localized: "ninguno"))")
         }
     }
 
@@ -299,12 +299,12 @@ struct ExpenseFormView: View {
 
         let trimmedDesc = descriptionText.trimmingCharacters(in: .whitespacesAndNewlines)
         if trimmedDesc.isEmpty {
-            descriptionError = "La descripción es obligatoria"
+            descriptionError = String(localized: "La descripción es obligatoria")
         }
 
         let parsedCents = CurrencyMath.parseCents(from: amountText)
         if parsedCents == nil || (parsedCents ?? 0) <= 0 {
-            amountError = "El monto debe ser mayor que cero"
+            amountError = String(localized: "El monto debe ser mayor que cero")
         }
 
         guard descriptionError == nil, let cents = parsedCents, cents > 0 else {
@@ -349,9 +349,9 @@ struct ExpenseFormView: View {
         } catch let domainError as DomainError {
             isSaving = false
             if domainError.code == "INVALID_VALUE" {
-                if domainError.detail.localizedCaseInsensitiveContains("descripción") {
+                if domainError.detail.localizedCaseInsensitiveContains("descripción") || domainError.detail.localizedCaseInsensitiveContains("description") {
                     descriptionError = domainError.detail
-                } else if domainError.detail.localizedCaseInsensitiveContains("monto") {
+                } else if domainError.detail.localizedCaseInsensitiveContains("monto") || domainError.detail.localizedCaseInsensitiveContains("amount") {
                     amountError = domainError.detail
                 } else {
                     generalError = domainError.detail

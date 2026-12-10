@@ -15,11 +15,11 @@ struct AboutSection: View {
 
     var body: some View {
         Section {
-            row("Versión", value: AppInfo.version)
+            row(String(localized: "Versión"), value: AppInfo.version)
                 .id(Self.anchor)
-            row("Compilación", value: AppInfo.build)
-            row("Instalada el", value: AppInfo.installDate().map(AppInfo.format(date:)) ?? "No disponible")
-            row("Última actualización", value: AppInfo.lastUpdateDate().map(AppInfo.format(date:)) ?? "No disponible")
+            row(String(localized: "Compilación"), value: AppInfo.build)
+            row(String(localized: "Instalada el"), value: AppInfo.installDate().map(AppInfo.format(date:)) ?? String(localized: "No disponible"))
+            row(String(localized: "Última actualización"), value: AppInfo.lastUpdateDate().map(AppInfo.format(date:)) ?? String(localized: "No disponible"))
             updatesRow
 
             if !whatsNew.entries.isEmpty {
@@ -51,7 +51,7 @@ struct AboutSection: View {
             // cada fila y se pelean entre sí: la hoja se abría y se cerraba al instante.
             Text("Acerca de")
                 .sheet(isPresented: $showingWhatsNew) {
-                    WhatsNewView(entries: whatsNew.entries, closeTitle: "Listo") {
+                    WhatsNewView(entries: whatsNew.entries, closeTitle: String(localized: "Listo")) {
                         showingWhatsNew = false
                     }
                 }
@@ -76,9 +76,9 @@ struct AboutSection: View {
             newVersionRow(updates.latestVersion?.description)
         case .upToDate:
             if updates.lastCheckedAt == nil {
-                row("Actualizaciones", value: "No pudimos revisar ahora")
+                row(String(localized: "Actualizaciones"), value: String(localized: "No pudimos revisar ahora"))
             } else {
-                labeled("Actualizaciones") {
+                labeled(String(localized: "Actualizaciones")) {
                     HStack(spacing: Spacing.xs) {
                         Image(systemName: "checkmark.circle")
                             .foregroundStyle(.inkMuted)
@@ -93,7 +93,7 @@ struct AboutSection: View {
     }
 
     private func newVersionRow(_ version: String?) -> some View {
-        let text = version.map { "Hay una versión nueva (\($0))" } ?? "Hay una versión nueva"
+        let text = version.map { String(localized: "Hay una versión nueva (\($0))") } ?? String(localized: "Hay una versión nueva")
         return VStack(alignment: .leading, spacing: Spacing.sm) {
             Text("Actualizaciones")
                 .foregroundStyle(.inkPrimary)

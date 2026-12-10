@@ -9,8 +9,8 @@ struct UpdateRequiredView: View {
     let onUpdate: () -> Void
 
     init(title: String? = nil, message: String? = nil, onUpdate: @escaping () -> Void) {
-        self.title = title ?? "Actualiza AyeKitchen"
-        self.message = message ?? "Esta versión ya no se puede usar. Actualiza para seguir. Tus datos están a salvo en tu teléfono."
+        self.title = title ?? String(localized: "Actualiza AyeKitchen")
+        self.message = message ?? String(localized: "Esta versión ya no se puede usar. Actualiza para seguir. Tus datos están a salvo en tu teléfono.")
         self.onUpdate = onUpdate
     }
 

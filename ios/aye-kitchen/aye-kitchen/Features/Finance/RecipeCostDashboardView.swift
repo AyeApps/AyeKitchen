@@ -84,7 +84,7 @@ struct RecipeCostDashboardView: View {
 
     @ViewBuilder
     private func summaryBadges(totals: CostDashboardTotals) -> some View {
-        let recipeLabel = totals.totalRecipes == 1 ? "1 receta" : "\(totals.totalRecipes) recetas"
+        let recipeLabel = totals.totalRecipes == 1 ? String(localized: "1 receta") : String(localized: "\(totals.totalRecipes) recetas")
         Text(recipeLabel)
             .font(.subheadline.weight(.semibold))
             .foregroundStyle(.inkMuted)
@@ -93,7 +93,7 @@ struct RecipeCostDashboardView: View {
             Button {
                 model.setSortOrder(.needsReview)
             } label: {
-                Chip("\(totals.incompleteRecipes) con precios faltantes", tone: .warning)
+                Chip(String(localized: "\(totals.incompleteRecipes) con precios faltantes"), tone: .warning)
             }
             .buttonStyle(.plain)
             .accessibilityLabel("\(totals.incompleteRecipes) recetas con precios faltantes. Toca para ordenar por revisar.")
@@ -103,7 +103,7 @@ struct RecipeCostDashboardView: View {
             Button {
                 model.setSortOrder(.needsReview)
             } label: {
-                Chip("\(totals.stalePriceRecipes) con precios viejos", tone: .warning)
+                Chip(String(localized: "\(totals.stalePriceRecipes) con precios viejos"), tone: .warning)
             }
             .buttonStyle(.plain)
             .accessibilityLabel("\(totals.stalePriceRecipes) recetas con precios viejos. Toca para ordenar por revisar.")
@@ -240,9 +240,9 @@ struct RecipeCostRow: View {
     @ViewBuilder
     private var chipsView: some View {
         if !item.complete {
-            Chip("Falta precio", tone: .warning)
+            Chip(String(localized: "Falta precio"), tone: .warning)
         } else if item.hasStalePrices {
-            Chip("Precio viejo", tone: .warning)
+            Chip(String(localized: "Precio viejo"), tone: .warning)
         }
     }
 
@@ -265,26 +265,26 @@ struct RecipeCostRow: View {
             guard let cost = item.costPerYieldUnitCents else { return nil }
             let costStr = Money.format(cents: cost)
             if let suggested = item.suggestedPricePerYieldUnitCents {
-                return "Por pieza: \(costStr) · sugerido \(Money.format(cents: suggested))"
+                return String(localized: "Por pieza: \(costStr) · sugerido \(Money.format(cents: suggested))")
             }
-            return "Por pieza: \(costStr)"
+            return String(localized: "Por pieza: \(costStr)")
         }
 
         if let servings = item.servings, servings > 0, let cost = item.costPerServingCents {
             let costStr = Money.format(cents: cost)
             if let batchPrice = item.suggestedPriceCents {
                 let servSug = CostingMath.roundToCents(Decimal(batchPrice) / Decimal(servings))
-                return "Por porción: \(costStr) · sugerido \(Money.format(cents: servSug))"
+                return String(localized: "Por porción: \(costStr) · sugerido \(Money.format(cents: servSug))")
             }
-            return "Por porción: \(costStr)"
+            return String(localized: "Por porción: \(costStr)")
         }
 
         if let cost = item.costPerYieldUnitCents {
             let costStr = Money.format(cents: cost)
             if let suggested = item.suggestedPricePerYieldUnitCents {
-                return "Por \(item.yieldUnit.rawValue): \(costStr) · sugerido \(Money.format(cents: suggested))"
+                return String(localized: "Por \(item.yieldUnit.symbol): \(costStr) · sugerido \(Money.format(cents: suggested))")
             }
-            return "Por \(item.yieldUnit.rawValue): \(costStr)"
+            return String(localized: "Por \(item.yieldUnit.symbol): \(costStr)")
         }
 
         return nil

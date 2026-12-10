@@ -69,7 +69,7 @@ struct BusinessSetupView: View {
     private var nameSection: some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
             KitchenTextField(
-                label: "¿Cómo se llama tu negocio?",
+                label: String(localized: "¿Cómo se llama tu negocio?"),
                 text: $name,
                 capitalization: .words
             )
@@ -197,7 +197,7 @@ struct BusinessSetupView: View {
             onFinish()
         } catch let domainError as DomainError {
             if case .invalidValue(let detail) = domainError {
-                if detail.localizedCaseInsensitiveContains("nombre") {
+                if detail.localizedCaseInsensitiveContains("nombre") || detail.localizedCaseInsensitiveContains("name") {
                     nameError = detail
                 } else {
                     generalError = detail

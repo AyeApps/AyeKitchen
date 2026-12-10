@@ -3,7 +3,7 @@ import SwiftUI
 /// Hoja de novedades. Con una sola entrada es el aviso al actualizar; con varias, el historial.
 struct WhatsNewView: View {
     let entries: [WhatsNewEntry]
-    var closeTitle: String = "Entendido"
+    var closeTitle: String = String(localized: "Entendido")
     let onClose: () -> Void
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize

@@ -42,9 +42,9 @@ nonisolated enum BackupDateFormatter {
         let calendar = Calendar.current
         let time = timeString(for: date)
         if calendar.isDateInToday(date) {
-            return "hoy, \(time)"
+            return String(localized: "hoy, \(time)")
         } else if calendar.isDateInYesterday(date) {
-            return "ayer, \(time)"
+            return String(localized: "ayer, \(time)")
         } else if calendar.isDate(date, equalTo: Date(), toGranularity: .year) {
             let dayMonth = lowercasedInSpanish(dayMonthFormatter.string(from: date))
             return "\(dayMonth), \(time)"
@@ -59,15 +59,15 @@ nonisolated enum BackupDateFormatter {
         let calendar = Calendar.current
         let time = timeString(for: date)
         if calendar.isDateInToday(date) {
-            return "de hoy a las \(time)"
+            return String(localized: "de hoy a las \(time)")
         } else if calendar.isDateInYesterday(date) {
-            return "de ayer a las \(time)"
+            return String(localized: "de ayer a las \(time)")
         } else if calendar.isDate(date, equalTo: Date(), toGranularity: .year) {
             let dayMonth = lowercasedInSpanish(dayMonthFormatter.string(from: date))
-            return "del \(dayMonth) a las \(time)"
+            return String(localized: "del \(dayMonth) a las \(time)")
         } else {
             let full = lowercasedInSpanish(fullDateFormatter.string(from: date))
-            return "del \(full) a las \(time)"
+            return String(localized: "del \(full) a las \(time)")
         }
     }
 }
@@ -165,16 +165,16 @@ final class BackupModel {
     /// "Último respaldo: hoy, 4:32 pm" (o "Todavía no has respaldado").
     var lastBackupSummary: String {
         if let date = lastBackupAt {
-            return "Último respaldo: \(BackupDateFormatter.relativeDateTime(for: date))"
+            return String(localized: "Último respaldo: \(BackupDateFormatter.relativeDateTime(for: date))")
         } else {
-            return "Todavía no has respaldado"
+            return String(localized: "Todavía no has respaldado")
         }
     }
 
     /// Mensaje si el último intento falló: el texto del error y que se reintentará solo.
     var failedErrorText: String? {
         guard let detail = failedDetail else { return nil }
-        return "\(detail). Se reintentará solo."
+        return String(localized: "\(detail). Se reintentará solo.")
     }
 
     /// Fecha objetivo para restaurar (la fecha de `latestInfo()`).
@@ -186,9 +186,9 @@ final class BackupModel {
     /// "Esto reemplaza lo que hay en este teléfono por tu último respaldo del <fecha>. Lo que no se haya respaldado se pierde."
     var restoreConfirmationDetail: String {
         if let date = targetRestoreDate {
-            return "Esto reemplaza lo que hay en este teléfono por tu último respaldo \(BackupDateFormatter.restoreReference(for: date)). Lo que no se haya respaldado se pierde."
+            return String(localized: "Esto reemplaza lo que hay en este teléfono por tu último respaldo \(BackupDateFormatter.restoreReference(for: date)). Lo que no se haya respaldado se pierde.")
         } else {
-            return "Esto reemplaza lo que hay en este teléfono por tu último respaldo guardado en el servidor. Lo que no se haya respaldado se pierde."
+            return String(localized: "Esto reemplaza lo que hay en este teléfono por tu último respaldo guardado en el servidor. Lo que no se haya respaldado se pierde.")
         }
     }
 
@@ -196,7 +196,7 @@ final class BackupModel {
     var restoreConfirmationAttributedString: AttributedString {
         var result = AttributedString()
         if hasUnbackedChanges {
-            var warning = AttributedString("Tienes cambios sin respaldar.\n\n")
+            var warning = AttributedString(String(localized: "Tienes cambios sin respaldar.\n\n"))
             warning.foregroundColor = Color.warningText
             result.append(warning)
         }
@@ -208,11 +208,11 @@ final class BackupModel {
     var bringRemoteConfirmationAttributedString: AttributedString {
         var result = AttributedString()
         if hasUnbackedChanges {
-            var warning = AttributedString("Tienes cambios sin respaldar.\n\n")
+            var warning = AttributedString(String(localized: "Tienes cambios sin respaldar.\n\n"))
             warning.foregroundColor = Color.warningText
             result.append(warning)
         }
-        let body = "Esto reemplaza lo que hay en este teléfono por el respaldo más nuevo del servidor. Lo que no se haya respaldado se pierde."
+        let body = String(localized: "Esto reemplaza lo que hay en este teléfono por el respaldo más nuevo del servidor. Lo que no se haya respaldado se pierde.")
         result.append(AttributedString(body))
         return result
     }
@@ -270,7 +270,7 @@ final class BackupModel {
                 conflictResolvedLocally = true
                 await loadLatestInfo()
             } else {
-                restoreErrorMessage = "No hay ningún respaldo guardado en el servidor."
+                restoreErrorMessage = String(localized: "No hay ningún respaldo guardado en el servidor.")
             }
         } catch {
             restoreErrorMessage = error.localizedDescription

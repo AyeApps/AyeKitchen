@@ -36,7 +36,7 @@ struct CustomUnitsView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                AddToolbarButton(label: "Nueva unidad") {
+                AddToolbarButton(label: String(localized: "Nueva unidad")) {
                     showingCreateSheet = true
                 }
             }
@@ -62,7 +62,7 @@ struct CustomUnitsView: View {
             }
         } message: {
             if let unit = unitToDelete {
-                Text("¿Seguro que quieres borrar \"\(unit.name)\"? Si está en uso en ingredientes o recetas no se podrá borrar.")
+                Text("¿Seguro que quieres borrar \"\(unit.displayName)\"? Si está en uso en ingredientes o recetas no se podrá borrar.")
             }
         }
         .alert("No se pudo borrar", isPresented: Binding(
@@ -125,15 +125,15 @@ struct CustomUnitsView: View {
 
     private func unitRow(_ unit: KitchenUnit) -> some View {
         let factorFormatted = Quantity.format(unit.factorToBase)
-        let formula = "1 \(unit.abbreviation) = \(factorFormatted) \(unit.baseUnit.rawValue)"
+        let formula = "1 \(unit.displayAbbreviation) = \(factorFormatted) \(unit.baseUnit.symbol)"
 
         return Group {
             if dynamicTypeSize.isAccessibilitySize {
                 VStack(alignment: .leading, spacing: Spacing.xs) {
-                    Text(unit.name)
+                    Text(unit.displayName)
                         .font(.body.weight(.semibold))
                         .foregroundStyle(.inkPrimary)
-                    Text(unit.abbreviation)
+                    Text(unit.displayAbbreviation)
                         .font(.subheadline.weight(.medium))
                         .foregroundStyle(.inkMuted)
                     Text(formula)
@@ -143,11 +143,11 @@ struct CustomUnitsView: View {
             } else {
                 VStack(alignment: .leading, spacing: Spacing.xs) {
                     HStack {
-                        Text(unit.name)
+                        Text(unit.displayName)
                             .font(.body.weight(.semibold))
                             .foregroundStyle(.inkPrimary)
                         Spacer()
-                        Text(unit.abbreviation)
+                        Text(unit.displayAbbreviation)
                             .font(.subheadline.weight(.medium))
                             .foregroundStyle(.inkMuted)
                     }
@@ -171,9 +171,9 @@ struct CustomUnitsView: View {
         } catch let domainError as DomainError {
             switch domainError {
             case .inUse:
-                actionErrorMessage = "Esta unidad está en uso en tus ingredientes o recetas. Quítala de ahí antes de borrarla."
+                actionErrorMessage = String(localized: "Esta unidad está en uso en tus ingredientes o recetas. Quítala de ahí antes de borrarla.")
             case .duplicateName:
-                actionErrorMessage = "Ya existe una unidad con ese nombre o abreviatura."
+                actionErrorMessage = String(localized: "Ya existe una unidad con ese nombre o abreviatura.")
             default:
                 actionErrorMessage = domainError.detail
             }
