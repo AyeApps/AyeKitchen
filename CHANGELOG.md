@@ -15,7 +15,7 @@ Lo que ve el usuario dentro de la app (hoja de Novedades) vive aparte, en `Whats
 
 - Elige la moneda de tu negocio (pesos, dólares, euros y otras) en Ajustes y al configurar la app. Cambia el símbolo, no convierte tus precios.
 
-## 2.2.0 (en preparación)
+## 2.2.0 (publicada el 2026-12-11)
 
 ### Inventario
 - Inventario por fuente: cuánto hay de cada marca y de lo comprado a granel.
