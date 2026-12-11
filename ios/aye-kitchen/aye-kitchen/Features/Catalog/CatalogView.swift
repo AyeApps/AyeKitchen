@@ -194,7 +194,7 @@ struct CatalogView: View {
 
     private func formatCentsShort(_ cents: Int) -> String {
         if cents % 100 == 0 {
-            return "$\(cents / 100)"
+            return "\(Money.currentSymbol)\(cents / 100)"
         } else {
             return Money.format(cents: cents)
         }

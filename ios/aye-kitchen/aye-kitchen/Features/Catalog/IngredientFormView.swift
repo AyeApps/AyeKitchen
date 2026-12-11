@@ -1346,7 +1346,7 @@ struct IngredientFormView: View {
                 .accessibilityHidden(true)
 
             HStack(spacing: Spacing.xs) {
-                Text("$")
+                Text(verbatim: Money.currentSymbol)
                     .font(.body.weight(.semibold))
                     .foregroundStyle(.inkMuted)
                     .accessibilityHidden(true)

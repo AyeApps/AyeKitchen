@@ -13,6 +13,7 @@ struct BusinessSettingsView: View {
     @State private var marginText: String
     @State private var priceStaleDaysText: String
     @State private var staleDaysValue: Int
+    @State private var currency: String
 
     @State private var ownerNameError: String?
     @State private var nameError: String?
@@ -39,6 +40,7 @@ struct BusinessSettingsView: View {
         self._marginText = State(initialValue: "\(currentSettings.defaultMarginPercent)")
         self._priceStaleDaysText = State(initialValue: "\(currentSettings.priceStaleDays)")
         self._staleDaysValue = State(initialValue: currentSettings.priceStaleDays)
+        self._currency = State(initialValue: currentSettings.currency)
     }
 
     var body: some View {
@@ -85,7 +87,7 @@ struct BusinessSettingsView: View {
             nameField
             marginField
             staleDaysField
-            currencyField
+            CurrencyPickerField(selection: $currency, savedCode: store.data.settings.currency)
         }
     }
 
@@ -289,29 +291,6 @@ struct BusinessSettingsView: View {
         }
     }
 
-    // 4. Moneda (solo lectura por ahora)
-    private var currencyField: some View {
-        VStack(alignment: .leading, spacing: Spacing.sm) {
-            Text("Moneda")
-                .font(.subheadline.weight(.bold))
-                .foregroundStyle(.inkPrimary)
-
-            HStack {
-                Text(store.data.settings.currency)
-                    .font(.body)
-                    .foregroundStyle(.inkMuted)
-                Spacer()
-            }
-            .padding(.horizontal, 18)
-            .frame(minHeight: minHeight)
-            .background(.surfaceInput.opacity(0.6), in: .rect(cornerRadius: Radius.card))
-            .overlay {
-                RoundedRectangle(cornerRadius: Radius.card)
-                    .strokeBorder(Color.borderInput, lineWidth: 1.5)
-            }
-        }
-    }
-
     // MARK: - Guardar
 
     private func save() {
@@ -350,7 +329,7 @@ struct BusinessSettingsView: View {
             try store.mutate { data, ctx in
                 try data.updateSettings(
                     name: trimmedName,
-                    currency: "MXN",
+                    currency: currency,
                     defaultMarginPercent: marginInt,
                     priceStaleDays: daysInt,
                     ownerName: ownerName,
@@ -376,6 +355,71 @@ struct BusinessSettingsView: View {
             }
         } catch {
             generalError = error.localizedDescription
+        }
+    }
+}
+
+// MARK: - Selector de moneda
+
+/// Selector de moneda de "Tu negocio", en Ajustes y en la configuración inicial.
+struct CurrencyPickerField: View {
+    @Binding var selection: String
+    /// Moneda guardada: si no está en la lista, se ofrece también.
+    let savedCode: String
+
+    @ScaledMetric(relativeTo: .body) private var minHeight: CGFloat = 56
+
+    private var options: [KitchenCurrency] {
+        KitchenCurrency.options(including: savedCode)
+    }
+
+    private var selectedTitle: String {
+        options.first { $0.code == selection }.map { title($0) } ?? selection
+    }
+
+    private func title(_ currency: KitchenCurrency) -> String {
+        "\(currency.name) (\(currency.code))"
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Spacing.sm) {
+            Text("Moneda")
+                .font(.subheadline.weight(.bold))
+                .foregroundStyle(.inkPrimary)
+                .accessibilityHidden(true)
+
+            Menu {
+                Picker("Moneda", selection: $selection) {
+                    ForEach(options) { currency in
+                        Text(title(currency)).tag(currency.code)
+                    }
+                }
+            } label: {
+                HStack(spacing: Spacing.sm) {
+                    Text(selectedTitle)
+                        .font(.body)
+                        .foregroundStyle(.inkPrimary)
+                        .multilineTextAlignment(.leading)
+                    Spacer()
+                    Image(systemName: "chevron.up.chevron.down")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.inkMuted)
+                }
+                .padding(.horizontal, 18)
+                .padding(.vertical, Spacing.sm)
+                .frame(minHeight: minHeight)
+                .background(.surfaceInput, in: .rect(cornerRadius: Radius.card))
+                .overlay {
+                    RoundedRectangle(cornerRadius: Radius.card)
+                        .strokeBorder(Color.borderInput, lineWidth: 1.5)
+                }
+            }
+            .accessibilityLabel("Moneda")
+            .accessibilityValue(selectedTitle)
+
+            Text("Cambiar la moneda no convierte tus precios, solo cambia el símbolo.")
+                .font(.footnote)
+                .foregroundStyle(.inkMuted)
         }
     }
 }

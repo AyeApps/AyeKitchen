@@ -12,8 +12,7 @@ Lo que ve el usuario dentro de la app (hoja de Novedades) vive aparte, en `Whats
 - Sugerencias de ingredientes al escribir en inglés.
 - Toda la app traducida al inglés: pantallas, consejos, Novedades, recordatorios y permisos. Sigue el idioma del iPhone.
 
-### Pendiente antes de publicar
-- Elegir la moneda del negocio (pesos, dólares, euros y otras) en Ajustes y al configurar la app. Cambia el símbolo, no convierte los precios. Spec I78 escrito, sin ejecutar.
+- Elige la moneda de tu negocio (pesos, dólares, euros y otras) en Ajustes y al configurar la app. Cambia el símbolo, no convierte tus precios.
 
 ## 2.2.0 (en preparación)
 

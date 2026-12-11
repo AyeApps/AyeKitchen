@@ -141,7 +141,7 @@ struct CatalogFilterSheet: View {
                     .font(.body)
                     .foregroundStyle(.inkPrimary)
                 HStack(spacing: Spacing.xs) {
-                    Text("$")
+                    Text(verbatim: Money.currentSymbol)
                         .foregroundStyle(.inkSecondary)
                     TextField("0.00", text: $minPriceText)
                         .keyboardType(.decimalPad)
@@ -156,7 +156,7 @@ struct CatalogFilterSheet: View {
                     .font(.body)
                     .foregroundStyle(.inkPrimary)
                 HStack(spacing: Spacing.xs) {
-                    Text("$")
+                    Text(verbatim: Money.currentSymbol)
                         .foregroundStyle(.inkSecondary)
                     TextField("0.00", text: $maxPriceText)
                         .keyboardType(.decimalPad)
@@ -172,7 +172,7 @@ struct CatalogFilterSheet: View {
                     .foregroundStyle(.inkPrimary)
                 Spacer()
                 HStack(spacing: Spacing.xs) {
-                    Text("$")
+                    Text(verbatim: Money.currentSymbol)
                         .foregroundStyle(.inkSecondary)
                     TextField("0.00", text: $minPriceText)
                         .keyboardType(.decimalPad)
@@ -189,7 +189,7 @@ struct CatalogFilterSheet: View {
                     .foregroundStyle(.inkPrimary)
                 Spacer()
                 HStack(spacing: Spacing.xs) {
-                    Text("$")
+                    Text(verbatim: Money.currentSymbol)
                         .foregroundStyle(.inkSecondary)
                     TextField("0.00", text: $maxPriceText)
                         .keyboardType(.decimalPad)
@@ -210,10 +210,10 @@ struct CatalogFilterSheet: View {
 
     private func applyPriceRange() {
         guard priceOption == .range else { return }
-        let trimmedMin = minPriceText.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: "$", with: "")
+        let trimmedMin = Money.removingSymbol(from: minPriceText.trimmingCharacters(in: .whitespaces))
         let minCents = trimmedMin.isEmpty ? nil : RecordPriceModel.parsePriceCents(trimmedMin)
 
-        let trimmedMax = maxPriceText.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: "$", with: "")
+        let trimmedMax = Money.removingSymbol(from: maxPriceText.trimmingCharacters(in: .whitespaces))
         let maxCents = trimmedMax.isEmpty ? nil : RecordPriceModel.parsePriceCents(trimmedMax)
 
         model.filter.price = .range(minCents: minCents, maxCents: maxCents)

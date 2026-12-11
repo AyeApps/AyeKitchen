@@ -12,11 +12,17 @@ struct BusinessSetupView: View {
 
     @State private var name = ""
     @State private var selectedMargin = 40
+    @State private var currency = KitchenCurrency.suggestedCode(for: .current)
     @State private var nameError: String?
     @State private var generalError: String?
     @State private var isSaving = false
 
     private let marginOptions = [30, 40, 50, 60]
+
+    /// Símbolo de la moneda elegida aquí, que todavía no se guarda.
+    private var currencySymbol: String {
+        KitchenCurrency.symbol(for: currency, locale: KitchenLocale.locale)
+    }
 
     private var suggestedPriceFor100: Int {
         let cost = 100
@@ -28,6 +34,7 @@ struct BusinessSetupView: View {
             VStack(alignment: .leading, spacing: Spacing.section) {
                 header
                 nameSection
+                CurrencyPickerField(selection: $currency, savedCode: store.data.settings.currency)
                 marginSection
 
                 if let generalError {
@@ -111,7 +118,7 @@ struct BusinessSetupView: View {
                 }
             }
 
-            Text("Si una receta te cuesta $100, te sugerimos cobrar $\(suggestedPriceFor100).")
+            Text("Si una receta te cuesta \(currencySymbol)100, te sugerimos cobrar \(currencySymbol)\(suggestedPriceFor100).")
                 .font(.footnote)
                 .foregroundStyle(.inkMuted)
         }
@@ -190,6 +197,7 @@ struct BusinessSetupView: View {
             try store.mutate { data, ctx in
                 try data.updateSettings(
                     name: nameToSave,
+                    currency: currency,
                     defaultMarginPercent: selectedMargin,
                     ctx: ctx
                 )

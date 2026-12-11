@@ -31,6 +31,48 @@
         }
       }
     },
+    "Cambiar la moneda no convierte tus precios, solo cambia el símbolo." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changing the currency doesn't convert your prices, it only changes the symbol."
+          }
+        }
+      }
+    },
+    "Ejemplo: caja %@25 y gas %@10 → la receta te cuesta %@35 más." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Example: box %@25 and gas %@10 → the recipe costs you %@35 more."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Ejemplo: caja %1$@25 y gas %2$@10 → la receta te cuesta %3$@35 más."
+          }
+        }
+      }
+    },
+    "Si una receta te cuesta %@100, te sugerimos cobrar %@%lld." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If a recipe costs you %@100, we suggest charging %@%lld."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Si una receta te cuesta %1$@100, te sugerimos cobrar %2$@%3$lld."
+          }
+        }
+      }
+    },
     "¡Hola de nuevo!" : {
       "localizations" : {
         "en" : {
@@ -4479,16 +4521,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "E.g. Selecta, Lala…"
-          }
-        }
-      }
-    },
-    "Ejemplo: caja $25 y gas $10 → la receta te cuesta $35 más." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Example: box $25 and gas $10 → the recipe costs you $35 more."
           }
         }
       }
@@ -10551,16 +10583,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "If your recipes call for cups or tablespoons, tell us how much one weighs for this ingredient. Example: 1 cup of flour = 125 g; if you count it by the piece, 1 egg = 50 g."
-          }
-        }
-      }
-    },
-    "Si una receta te cuesta $100, te sugerimos cobrar $%lld." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "If a recipe costs you $100, we suggest charging $%lld."
           }
         }
       }

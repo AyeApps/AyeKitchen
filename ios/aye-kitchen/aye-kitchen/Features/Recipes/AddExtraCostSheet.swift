@@ -11,8 +11,7 @@ struct AddExtraCostSheet: View {
     let onAdd: @MainActor @Sendable (ExtraCost) -> Void
 
     private var parsedCents: Int? {
-        let clean = amountText.trimmingCharacters(in: .whitespacesAndNewlines)
-            .replacingOccurrences(of: "$", with: "")
+        let clean = Money.removingSymbol(from: amountText.trimmingCharacters(in: .whitespacesAndNewlines))
             .replacingOccurrences(of: " ", with: "")
             .replacingOccurrences(of: ",", with: ".")
         guard !clean.isEmpty,

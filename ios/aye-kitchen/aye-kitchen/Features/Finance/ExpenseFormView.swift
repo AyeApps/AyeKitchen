@@ -150,7 +150,7 @@ struct ExpenseFormView: View {
                     .accessibilityHidden(true)
 
                 HStack(spacing: Spacing.xs) {
-                    Text("$")
+                    Text(verbatim: Money.currentSymbol)
                         .font(.body.weight(.bold))
                         .foregroundStyle(.inkSecondary)
 

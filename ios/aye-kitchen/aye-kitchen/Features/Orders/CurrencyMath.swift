@@ -35,8 +35,7 @@ nonisolated enum CurrencyMath {
     /// Convierte texto de dinero ("$250", "250.50", "250,50") a centavos enteros con Decimal.
     /// Devuelve nil si no es un número válido mayor o igual a 0.
     static func parseCents(from text: String) -> Int? {
-        let clean = text.trimmingCharacters(in: .whitespacesAndNewlines)
-            .replacingOccurrences(of: "$", with: "")
+        let clean = Money.removingSymbol(from: text.trimmingCharacters(in: .whitespacesAndNewlines))
             .replacingOccurrences(of: " ", with: "")
             .replacingOccurrences(of: ",", with: ".")
         guard !clean.isEmpty,

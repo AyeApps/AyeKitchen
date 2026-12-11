@@ -77,6 +77,26 @@
         }
       }
     },
+    "Dólar canadiense" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Canadian dollar"
+          }
+        }
+      }
+    },
+    "Dólar estadounidense" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "US dollar"
+          }
+        }
+      }
+    },
     "El año debe estar entre 2000 y 2100" : {
       "localizations" : {
         "en" : {
@@ -487,6 +507,16 @@
         }
       }
     },
+    "Euro" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Euro"
+          }
+        }
+      }
+    },
     "Factor a base inválido en unidad: %@" : {
       "localizations" : {
         "en" : {
@@ -891,6 +921,16 @@
         }
       }
     },
+    "Libra esterlina" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "British pound"
+          }
+        }
+      }
+    },
     "Lo contado no puede ser negativo" : {
       "localizations" : {
         "en" : {
@@ -1095,6 +1135,36 @@
         }
       }
     },
+    "Peso argentino" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Argentine peso"
+          }
+        }
+      }
+    },
+    "Peso dominicano" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dominican peso"
+          }
+        }
+      }
+    },
+    "Peso mexicano" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mexican peso"
+          }
+        }
+      }
+    },
     "pinned_presentation_id solo se permite en líneas de ingrediente" : {
       "localizations" : {
         "en" : {
@@ -1151,6 +1221,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "You can save up to 5 photos"
+          }
+        }
+      }
+    },
+    "Quetzal guatemalteco" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guatemalan quetzal"
+          }
+        }
+      }
+    },
+    "Real brasileño" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brazilian real"
           }
         }
       }
@@ -1231,6 +1321,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No store"
+          }
+        }
+      }
+    },
+    "Sol peruano" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peruvian sol"
           }
         }
       }

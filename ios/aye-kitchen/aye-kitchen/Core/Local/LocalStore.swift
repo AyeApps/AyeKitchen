@@ -34,7 +34,10 @@ final class LocalStore {
     }
 
     private(set) var state: State = .idle
-    private(set) var data: KitchenData
+    private(set) var data: KitchenData {
+        // Cubre abrir, cambiar, restaurar, borrar y cerrar: `Money` siempre usa la moneda de estos datos.
+        didSet { Money.currentCurrency = data.settings.currency }
+    }
     /// Sube con cada cambio guardado.
     private(set) var revision = 0
     /// Hay cambios que todavía no se respaldan.
