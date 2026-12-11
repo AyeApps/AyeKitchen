@@ -33,7 +33,7 @@ Escrito el 2026-12-10. Va después de publicar la 2.2.0. Hoy la app solo tiene e
 - Mercado: ¿inglés de Estados Unidos? Afecta unidades (oz, lb, cups) y ejemplos. Las unidades imperiales serían una función aparte, no parte de la traducción.
 - Sugerencias de ingredientes: traducir la lista actual o hacer una propia en inglés.
 
-## Versión 3.0.0: bloques
+## Versión 2.3.0: bloques
 
 Specs en `docs/agy/2026-12-10/`, reglas y glosario en `docs/agy/_ingles.md`. Rama `ingles-3.0`.
 
@@ -42,7 +42,7 @@ Specs en `docs/agy/2026-12-10/`, reglas y glosario en `docs/agy/_ingles.md`. Ram
 3. En paralelo: I72 catálogo y compras, I73 recetas, I74 pedidos y clientes, I75 inicio y ajustes, K18 sugerencias en inglés.
 4. I76, consejos, novedades y avisos.
 5. Claude compila y exporta la lista de textos a `docs/i18n/llaves.md`.
-6. I77, traducción y versión 3.0.0.
+6. I77, traducción y versión 2.3.0.
 7. Recorrido en iPhone en inglés y en español; ficha y capturas.
 
 Se asume inglés de Estados Unidos, sin unidades nuevas. La moneda hoy es fija en MXN (solo lectura en Ajustes): en inglés se verá como "MX$". Poder elegir moneda queda por decidir.

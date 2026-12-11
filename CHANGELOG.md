@@ -4,7 +4,7 @@ Todos los cambios de AyeKitchen (iOS), de la versión más nueva a la más vieja
 
 Lo que ve el usuario dentro de la app (hoja de Novedades) vive aparte, en `WhatsNew.json`.
 
-## 3.0.0 (en preparación)
+## 2.3.0 (en preparación)
 
 ### Inglés
 - Base para mostrar la app en inglés: mensajes, recordatorios y unidades (cup, tbsp, pc).

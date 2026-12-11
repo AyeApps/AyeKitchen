@@ -1,11 +1,12 @@
 [
   {
-    "version": "3.0.0",
-    "date": "2026-12-10",
-    "title": "What's new in AyeKitchen 3.0",
+    "version": "2.3.0",
+    "date": "2026-12-11",
+    "title": "What's new in AyeKitchen 2.3",
     "showOnUpdate": true,
     "items": [
-      { "icon": "globe", "title": "Now in English", "body": "AyeKitchen follows your iPhone's language. Your data stays the way you typed it." }
+      { "icon": "globe", "title": "Now in English", "body": "AyeKitchen follows your iPhone's language, or choose it in Settings > Language. Your data stays the way you typed it." },
+      { "icon": "dollarsign.circle", "title": "Choose your currency", "body": "Pesos, dollars, euros and more, in Settings. It changes the symbol, it doesn't convert your prices." }
     ]
   },
   {

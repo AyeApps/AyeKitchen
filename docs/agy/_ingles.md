@@ -1,4 +1,4 @@
-# Reglas compartidas: AyeKitchen en inglés (versión 3.0.0)
+# Reglas compartidas: AyeKitchen en inglés (versión 2.3.0)
 
 Las usan todos los specs K17, I71 a I77 y K18. Plan general: `docs/i18n/plan-ingles.md`. Rama de trabajo: `ingles-3.0` (main queda para arreglos de la 2.2).
 

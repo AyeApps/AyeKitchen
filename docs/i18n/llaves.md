@@ -1,4 +1,4 @@
-# Textos por traducir (3.0.0)
+# Textos por traducir (2.3.0)
 
 Exportados el 2026-12-10 con `xcodebuild -exportLocalizations`; las llaves ya están dentro de cada catálogo.
 
