@@ -1925,6 +1925,16 @@
         }
       }
     },
+    "Abre los ajustes del iPhone" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens iPhone Settings"
+          }
+        }
+      }
+    },
     "Abre un correo con datos de diagnóstico" : {
       "localizations" : {
         "en" : {
@@ -6289,6 +6299,16 @@
         }
       }
     },
+    "Idioma" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Language"
+          }
+        }
+      }
+    },
     "Idioma y región: %@_%@" : {
       "localizations" : {
         "en" : {
@@ -10273,6 +10293,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your AyeKitchen data will be permanently deleted from this phone and from your backups."
+          }
+        }
+      }
+    },
+    "Se cambia en los ajustes del iPhone. Al volver, la app se abre en el idioma que elijas." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You change it in iPhone Settings. When you come back, the app opens in the language you chose."
           }
         }
       }

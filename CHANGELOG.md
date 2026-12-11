@@ -11,6 +11,7 @@ Lo que ve el usuario dentro de la app (hoja de Novedades) vive aparte, en `Whats
 - Fechas, números y permisos de cámara y ubicación según el idioma del iPhone.
 - Sugerencias de ingredientes al escribir en inglés.
 - Toda la app traducida al inglés: pantallas, consejos, Novedades, recordatorios y permisos. Sigue el idioma del iPhone.
+- Ajustes > Idioma: cambia el idioma de la app sin cambiar el del iPhone.
 
 - Elige la moneda de tu negocio (pesos, dólares, euros y otras) en Ajustes y al configurar la app. Cambia el símbolo, no convierte tus precios.
 

@@ -244,7 +244,7 @@ struct SettingsView: View {
 
     // 3. Ayuda
     private var appearanceSection: some View {
-        Section("Apariencia") {
+        Section {
             if dynamicTypeSize.isAccessibilitySize {
                 Picker("Tema", selection: $themeRaw) {
                     ForEach(AppTheme.allCases) { theme in
@@ -262,6 +262,29 @@ struct SettingsView: View {
                 .pickerStyle(.segmented)
                 .accessibilityLabel("Tema de la app")
             }
+            Button {
+                if let url = URL(string: UIApplication.openSettingsURLString) {
+                    openURL(url)
+                }
+            } label: {
+                HStack {
+                    Label("Idioma", systemImage: "globe")
+                        .foregroundStyle(.inkPrimary)
+                    Spacer()
+                    Text(verbatim: KitchenLocale.language == "en" ? "English" : "Español")
+                        .foregroundStyle(.secondary)
+                    Image(systemName: "arrow.up.forward")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .accessibilityHidden(true)
+                }
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityHint("Abre los ajustes del iPhone")
+        } header: {
+            Text("Apariencia")
+        } footer: {
+            Text("Se cambia en los ajustes del iPhone. Al volver, la app se abre en el idioma que elijas.")
         }
     }
 
